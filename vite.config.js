@@ -1,0 +1,34 @@
+import { defineConfig } from 'vite';
+import laravel from 'laravel-vite-plugin';
+import { bunny } from 'laravel-vite-plugin/fonts';
+import tailwindcss from '@tailwindcss/vite';
+import react from '@vitejs/plugin-react'
+
+export default defineConfig({
+    plugins: [
+        laravel({
+            input: 
+                [
+                    'resources/css/app.css',
+                    'resources/js/main.jsx'
+                ],
+            refresh: true,
+            fonts: [
+                bunny('Instrument Sans', {
+                    weights: [400, 500, 600],
+                }),
+            ],
+        }),
+        react(),
+        tailwindcss(),
+    ],
+    server: {
+        // Proxy API requests from the Vite dev server to the Laravel backend
+        proxy: {
+            '/api': 'http://localhost:8000',
+        },
+        watch: {
+            ignored: ['**/storage/framework/views/**'],
+        },
+    },
+});

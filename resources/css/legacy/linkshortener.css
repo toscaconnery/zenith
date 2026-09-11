@@ -1,0 +1,241 @@
+/* =========== Link Shortener Page — Modern Dark/Light Theme (matching ExpenseLedger) =========== */
+
+.shortener-page {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  color: #e2e8f0;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+.shortener-container {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 0 24px 48px;
+}
+
+/* ---- Hero ---- */
+
+.shortener-hero {
+  padding: 56px 0 32px;
+  text-align: center;
+  position: relative;
+}
+
+.shortener-hero::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 60px;
+  height: 3px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #818cf8, #6366f1);
+}
+
+.shortener-hero h1 {
+  font-size: 2.4rem;
+  font-weight: 700;
+  margin: 0 0 8px;
+  line-height: 0.98;
+  background: linear-gradient(135deg, #c7d2fe 0%, #818cf8 50%, #6366f1 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  letter-spacing: -0.02em;
+}
+
+.shortener-hero p {
+  margin: 0;
+  color: #94a3b8;
+  font-size: 1.05rem;
+  font-weight: 400;
+}
+
+/* ---- Card ---- */
+
+.shortener-card {
+  background: rgba(30, 41, 59, 0.6);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(100, 116, 139, 0.25);
+  border-radius: 18px;
+  padding: 32px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.3);
+  margin-top: 32px;
+}
+
+/* ---- Form rows ---- */
+
+.shortener-card .form-row {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 20px;
+}
+
+.shortener-card .form-row label {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.shortener-card .form-row input {
+  padding: 10px 14px;
+  border: 1px solid rgba(100, 116, 139, 0.3);
+  border-radius: 10px;
+  font-size: 0.92rem;
+  background: rgba(15, 23, 42, 0.6);
+  color: #e2e8f0;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  width: 100%;
+  height: auto;
+}
+
+.shortener-card .form-row input::placeholder {
+  color: #475569;
+}
+
+.shortener-card .form-row input:focus {
+  outline: none;
+  border-color: #6366f1;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+}
+
+/* ---- Inline input group (prefix + input) ---- */
+
+.inline-input-group {
+  display: flex;
+  gap: 0;
+  border: 1px solid rgba(100, 116, 139, 0.3);
+  border-radius: 10px;
+  overflow: hidden;
+  background: rgba(15, 23, 42, 0.6);
+}
+
+.inline-input-group .url-prefix {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  font-size: 0.85rem;
+  color: #94a3b8;
+  background: rgba(30, 41, 59, 0.8);
+  border-right: 1px solid rgba(100, 116, 139, 0.2);
+  white-space: nowrap;
+  user-select: none;
+}
+
+.inline-input-group input {
+  flex: 1;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+}
+
+.inline-input-group:focus-within {
+  border-color: #6366f1;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+}
+
+/* ---- Submit button ---- */
+
+.shortener-card .btn-submit {
+  width: 100%;
+  padding: 12px 32px;
+  background: linear-gradient(135deg, #6366f1, #4f46e5);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.2s;
+  box-shadow: 0 4px 14px rgba(99, 102, 241, 0.3);
+  margin-top: 4px;
+}
+
+.shortener-card .btn-submit:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
+}
+
+.shortener-card .btn-submit:active {
+  transform: translateY(0);
+}
+
+/* ---- Result box ---- */
+
+.shortener-result {
+  margin-top: 24px;
+  padding: 20px;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.5);
+  border: 1px solid rgba(99, 102, 241, 0.2);
+}
+
+.shortener-result-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #64748b;
+  margin-bottom: 8px;
+}
+
+.shortener-result-link {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: #818cf8;
+  word-break: break-all;
+}
+
+/* ---- Navigation link ---- */
+
+.shortener-nav-link {
+  margin-top: 20px;
+  text-align: left;
+}
+
+.shortener-nav-link a {
+  color: #818cf8;
+  text-decoration: none;
+  font-size: 0.85rem;
+  font-weight: 600;
+  transition: color 0.15s;
+}
+
+.shortener-nav-link a:hover {
+  color: #a5b4fc;
+}
+
+/* ---- Footer note ---- */
+
+.shortener-footer-note {
+  text-align: center;
+  margin-top: 24px;
+  color: #64748b;
+  font-size: 0.85rem;
+}
+
+/* ---- Responsive ---- */
+
+@media (max-width: 720px) {
+  .shortener-container {
+    padding: 0 16px 32px;
+  }
+
+  .shortener-hero {
+    padding: 36px 0 24px;
+  }
+
+  .shortener-hero h1 {
+    font-size: 1.7rem;
+  }
+
+  .shortener-card {
+    padding: 24px;
+  }
+}

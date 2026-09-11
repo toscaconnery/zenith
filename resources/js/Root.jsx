@@ -1,0 +1,54 @@
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import About from './pages/About'
+import FisheryPoolList from './pages/fishery/FisheryPoolList'
+import FisheryPoolAdd from './pages/fishery/FisheryPoolAdd'
+import AuthRegister from './pages/auth/AuthRegister';
+import AuthLogin from './pages/auth/AuthLogin';
+import RequireAuth from './components/RequireAuth';
+
+
+
+export default function Root() {
+    return (
+        <BrowserRouter>
+            <Routes>
+                {/* <Route path="/" element={<Home />} /> */}
+                <Route path="/about" element={<About />} />
+
+                <Route path="/auth/register" element={<AuthRegister />} />
+                <Route path="/auth/login" element={<AuthLogin />} />
+
+                {/* All /fishery/* pages are protected and only available to logged-in users */}
+                <Route path="/fishery" element={<RequireAuth />}>
+                    <Route path="pool/list" element={<FisheryPoolList />} />
+                    <Route path="pool" element={<FisheryPoolList />} />
+                    <Route path="pool/add" element={<FisheryPoolAdd />} />
+                    {/* Unknown fishery paths fall back to the pool list */}
+                    <Route path="*" element={<Navigate to="/fishery/pool" replace />} />
+
+                    {/* <Route path="pool/edit/:id" element={<FisheryPoolEdit />} />
+                    <Route path="pool/:id" element={<FisheryPoolDetail />} />
+                    <Route path="feed" element={<FisheryFeedList />} />
+                    <Route path="feed/add" element={<FisheryFeedAdd />} />
+                    <Route path="feed/:id" element={<FisheryFeedDetail />} />
+                    <Route path="cycle" element={<FisheryCycleList />} />
+                    <Route path="cycle/add" element={<FisheryCycleAdd />} />
+                    <Route path="cycle/:id" element={<FisheryCycleDetail />} /> */}
+
+                    {/* <Route path="" element={<Fishery />} /> */}
+                </Route>
+
+                {/* <Route path="/linky/shorten" element={<LinkyLinkShortener />} />
+                <Route path="/linky/list" element={<LinkyList />} />
+                <Route path="/ls/:shortCode" element={<LinkyAccess />} />
+                <Route path="/expense-ledger" element={<ExpenseLedger />} />
+                <Route path="/farm" element={<FarmList />} />
+                <Route path="/farm/add" element={<FarmAdd />} />
+                <Route path="/farm/edit/:id" element={<FarmEdit />} />
+                <Route path="/farm/:id" element={<FarmDetail />} />
+
+                <Route path="*" element={<NotFound />} /> */}
+            </Routes>
+        </BrowserRouter>
+    );
+}
