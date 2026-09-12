@@ -3,11 +3,12 @@ import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 
 const navLinks = [
-  { label: 'About', path: '/about' },
-  { label: 'Link Shortener', path: '/linky/shorten' },
-  { label: 'Linky List', path: '/linky/list' },
-  { label: 'Expense Ledger', path: '/expense-ledger' },
-  { label: 'My Plantations', path: '/farm' },
+  // { label: 'About', path: '/about' },
+  { label: 'Fishery', path: '/fishery' },
+  // { label: 'Link Shortener', path: '/linky/shorten' },
+  // { label: 'Linky List', path: '/linky/list' },
+  // { label: 'Expense Ledger', path: '/expense-ledger' },
+  // { label: 'My Plantations', path: '/farm' },
 ];
 
 function getUserName() {
@@ -50,7 +51,7 @@ export default function Header() {
     <nav className="navbar">
       <div className="navbar-inner">
         <Link to="/" className="navbar-brand" onClick={closeMenu}>
-          Lagrange
+          DevSystem
         </Link>
 
         {/* Hamburger toggle */}

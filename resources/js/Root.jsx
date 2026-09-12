@@ -1,4 +1,5 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import Home from './pages/Home';
 import About from './pages/About';
 import FisheryPoolList from './pages/fishery/FisheryPoolList';
 import FisheryPoolAdd from './pages/fishery/FisheryPoolAdd';
@@ -15,7 +16,7 @@ export default function Root() {
     return (
         <BrowserRouter>
             <Routes>
-                {/* <Route path="/" element={<Home />} /> */}
+                <Route path="/" element={<Home />} />
                 <Route path="/about" element={<About />} />
 
                 <Route path="/auth/register" element={<AuthRegister />} />
