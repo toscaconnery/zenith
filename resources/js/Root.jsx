@@ -1,7 +1,10 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import About from './pages/About'
-import FisheryPoolList from './pages/fishery/FisheryPoolList'
-import FisheryPoolAdd from './pages/fishery/FisheryPoolAdd'
+import About from './pages/About';
+import FisheryPoolList from './pages/fishery/FisheryPoolList';
+import FisheryPoolAdd from './pages/fishery/FisheryPoolAdd';
+import FisheryPoolDetail from './pages/fishery/FisheryPoolDetail';
+import FisheryFeedList from './pages/fishery/FisheryFeedList';
+import FisheryFeedAdd from './pages/fishery/FisheryFeedAdd';
 import AuthRegister from './pages/auth/AuthRegister';
 import AuthLogin from './pages/auth/AuthLogin';
 import RequireAuth from './components/RequireAuth';
@@ -23,13 +26,17 @@ export default function Root() {
                     <Route path="pool/list" element={<FisheryPoolList />} />
                     <Route path="pool" element={<FisheryPoolList />} />
                     <Route path="pool/add" element={<FisheryPoolAdd />} />
+                    <Route path="pool/:id" element={<FisheryPoolDetail />} />
+
+                    <Route path="feed" element={<FisheryFeedList />} />
+                    <Route path="feed/add" element={<FisheryFeedAdd />} />
+
                     {/* Unknown fishery paths fall back to the pool list */}
                     <Route path="*" element={<Navigate to="/fishery/pool" replace />} />
 
                     {/* <Route path="pool/edit/:id" element={<FisheryPoolEdit />} />
-                    <Route path="pool/:id" element={<FisheryPoolDetail />} />
-                    <Route path="feed" element={<FisheryFeedList />} />
-                    <Route path="feed/add" element={<FisheryFeedAdd />} />
+                    
+                    
                     <Route path="feed/:id" element={<FisheryFeedDetail />} />
                     <Route path="cycle" element={<FisheryCycleList />} />
                     <Route path="cycle/add" element={<FisheryCycleAdd />} />

@@ -7,6 +7,7 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
@@ -29,5 +30,25 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    /**
+     * Get the fishery pools that belong to the user.
+     *
+     * @return HasMany<FisheryPool, $this>
+     */
+    public function fisheryPools()
+    {
+        return $this->hasMany(FisheryPool::class, 'user_id');
+    }
+
+    /**
+     * Get the fishery pool cycles that belong to the user.
+     *
+     * @return HasMany<FisheryPoolCycle, $this>
+     */
+    public function fisheryPoolCycles()
+    {
+        return $this->hasMany(FisheryPoolCycle::class, 'user_id');
     }
 }

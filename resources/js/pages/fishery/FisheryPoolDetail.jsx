@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
-import '../../css/fishery.css';
+// import '../../css/fishery.css';
 import FisheryHeader from '../../components/FisheryHeader';
 
 
@@ -10,7 +10,9 @@ export default function FisheryPoolDetail() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch(`/api/v1/fishery/pool/${id}`)
+    fetch(`/api/v1/fishery/pool/${id}`, {
+      headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
+    })
       .then(res => res.json())
       .then(data => {
         if (data.success) setPool(data.data);
@@ -30,6 +32,7 @@ export default function FisheryPoolDetail() {
       <div className="fishery-page">
         <div className="fishery-header mb-20">
           <h1>{pool?.name}</h1>
+          <p>{pool?.status === 'active' ? 'Kolam aktif' : 'Kolam nonaktif'}</p>
         </div>
 
         {loading ? (
@@ -37,7 +40,18 @@ export default function FisheryPoolDetail() {
         ) : pool?.name ? (
           <div className="fishery-grid">
             <div className="fishery-card-detail">
-              <div>{pool.status}</div>
+              <div className="fishery-row-div">
+                <span>Nama</span>
+                <span>{pool.name}</span>
+              </div>
+              <div className="fishery-row-div">
+                <span>Status</span>
+                <span>{pool.status}</span>
+              </div>
+              <div className="fishery-row-div">
+                <span>Dibuat pada</span>
+                <span>{new Date(pool.created_at).toLocaleDateString('id-ID')}</span>
+              </div>
             </div>
           </div>
         ) : (

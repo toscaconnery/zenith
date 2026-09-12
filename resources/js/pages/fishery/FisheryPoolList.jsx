@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-// import { toast } from 'sonner';
+import { toast } from 'sonner';
 // import '../../css/fishery.css';
 import FisheryHeader from '../../components/FisheryHeader';
 
@@ -16,62 +16,16 @@ export default function FisheryPoolList() {
   const [deleteError, setDeleteError] = useState('');
 
   useEffect(() => {
-    // fetch('/api/v1/fishery/pool/list')
-    //   .then(res => res.json())
-    //   .then(data => {
-    //     if (data.success) setFisheries(data.data);
-    //   })
-    //   .catch(console.error)
-    //   .finally(() => setLoading(false));
-    const data = [
-      {
-        "id": 1,
-        "name": "Kolam B 1",
-        "user_id": 1,
-        "status": "inactive",
-        "created_at": "2026-08-19T14:47:16.000Z",
-        "updated_at": "2026-08-19T14:47:16.000Z",
-        "deleted_at": null
-      },
-      {
-        "id": 2,
-        "name": "Kolam A 1",
-        "user_id": 1,
-        "status": "inactive",
-        "created_at": "2026-08-19T14:47:23.000Z",
-        "updated_at": "2026-08-19T14:47:23.000Z",
-        "deleted_at": null
-      },
-      {
-        "id": 3,
-        "name": "Kolam C 2",
-        "user_id": 1,
-        "status": "inactive",
-        "created_at": "2026-08-19T14:47:31.000Z",
-        "updated_at": "2026-08-20T08:40:24.000Z",
-        "deleted_at": null
-      },
-      {
-        "id": 4,
-        "name": "Kolam D 3",
-        "user_id": 1,
-        "status": "inactive",
-        "created_at": "2026-08-19T14:48:05.000Z",
-        "updated_at": "2026-08-19T14:48:05.000Z",
-        "deleted_at": null
-      },
-      {
-        "id": 5,
-        "name": "Kolam Blok A",
-        "user_id": 1,
-        "status": "inactive",
-        "created_at": "2026-09-02T13:58:39.000Z",
-        "updated_at": "2026-09-02T13:58:39.000Z",
-        "deleted_at": null
-      }
-    ]
-    setFisheries(data)
-    setLoading(false)
+    fetch('/api/v1/fishery/pool/list', {
+      headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
+    })
+      .then(res => res.json())
+      .then(data => {
+        console.log('xxx', data)
+        if (data.success) setFisheries(data.data);
+      })
+      .catch(console.error)
+      .finally(() => setLoading(false));
   }, []);
 
   useEffect(() => {
@@ -107,7 +61,7 @@ export default function FisheryPoolList() {
       // setFisheries(prev => prev.filter(p => p.id !== deleteTarget));
       setShowDeleteModal(false);
       setDeleteTarget(null);
-      // toast.success('Fishery deleted');
+      toast.success('Fishery deleted');
     } catch {
       setDeleteError('Network error. Please try again.');
     } finally {

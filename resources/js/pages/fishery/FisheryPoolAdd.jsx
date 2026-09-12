@@ -18,7 +18,10 @@ export default function FisheryPoolAdd() {
     try {
       const res = await fetch('/api/v1/fishery/pool/add', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${localStorage.getItem('token')}`,
+        },
         body: JSON.stringify({ name: name.trim() }),
       });
 
