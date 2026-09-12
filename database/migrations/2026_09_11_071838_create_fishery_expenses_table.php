@@ -22,8 +22,7 @@ return new class extends Migration
             $table->string('unit', 20)->nullable()->comment('OH, Ekor, Bks, Kg, Sak, Bulan, Trip');
             $table->decimal('unit_price', 12, 0)->default(0);
             $table->decimal('amount', 14, 1)->default(0)->comment('Jumlah');
-            $table->timestamp('created_at')->useCurrent();
-            $table->timestamp('updated_at')->useCurrentOnUpdate();
+            $table->timestamps();
             $table->softDeletes();
         });
     }

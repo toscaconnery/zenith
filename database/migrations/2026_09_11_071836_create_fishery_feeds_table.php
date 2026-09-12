@@ -16,8 +16,7 @@ return new class extends Migration
             $table->string('name', 100);
             $table->enum('type', ['float', 'sink'])->nullable();
             $table->unsignedInteger('weight')->nullable();
-            $table->timestamp('created_at')->useCurrent();
-            $table->timestamp('updated_at')->useCurrentOnUpdate();
+            $table->timestamps();
             $table->softDeletes();
         });
     }

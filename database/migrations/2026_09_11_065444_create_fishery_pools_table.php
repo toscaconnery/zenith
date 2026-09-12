@@ -16,8 +16,7 @@ return new class extends Migration
             $table->string('name', 100);
             $table->foreignId('user_id')->constrained();
             $table->enum('status', ['active', 'inactive'])->default('inactive');
-            $table->timestamp('created_at')->useCurrent();
-            $table->timestamp('updated_at')->useCurrentOnUpdate();
+            $table->timestamps();
             $table->softDeletes();
         });
     }
