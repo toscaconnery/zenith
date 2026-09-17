@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Fishery;
 
 use App\Http\Controllers\Controller;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Database\Eloquent\Builder;
 
 class FisheryPoolController extends Controller
 {
@@ -43,7 +43,7 @@ class FisheryPoolController extends Controller
     {
         $query = $request->user()
             ->fisheryPools();
-            // ->where('status', 'active');
+        // ->where('status', 'active');
 
         if ($request->boolean('withNoCycle')) {
             $query->whereDoesntHave('poolCycles', function (Builder $subQuery) {
@@ -79,5 +79,32 @@ class FisheryPoolController extends Controller
             'message' => 'Kolam berhasil ditambahkan.',
             'data' => $pool,
         ], 201);
+    }
+
+    /**
+     * Soft delete a fishery pool for the authenticated user.
+     *
+     * URL: { id: int }
+     */
+    public function destroy(Request $request, int $id): JsonResponse
+    {
+        $pool = $request->user()
+            ->fisheryPools()
+            ->whereKey($id)
+            ->first();
+
+        if (! $pool) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Kolam tidak ditemukan.',
+            ], 404);
+        }
+
+        $pool->delete();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Kolam berhasil dihapus.',
+        ]);
     }
 }

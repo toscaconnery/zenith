@@ -39,3 +39,46 @@ export function formatRelativeDate(dateString) {
     year: 'numeric',
   });
 }
+
+export const formatDateIDN = (date) => {
+  if (date === null || date === undefined) {
+    return '-'
+  }
+
+  const dateObj = new Date(date)
+  const options = {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric'
+  }
+
+  const formattedDate = new Intl.DateTimeFormat('id-ID', options).format(dateObj)
+  return formattedDate
+}
+
+export const formatDateShort = (date) => {
+    if (date === null) {
+        return '-'
+    }
+
+    return new Intl.DateTimeFormat('id-ID', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric'
+    }).format(new Date(date))
+}
+
+export const formatStringToNumber = (value) => {
+    if (value === null || value === undefined || value === '') {
+        return '-';
+    }
+
+    return Number(value).toLocaleString('id-ID', {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 2,
+    });
+};
+
+export const formatCurrency = (amount) => {
+    return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(amount);
+}

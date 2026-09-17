@@ -71,6 +71,7 @@ export default function HarvestModal({
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
+            Authorization: `Bearer ${localStorage.getItem('token')}`,
           },
           body: JSON.stringify({
             harvest_id: harvest ? harvest.id : null,

@@ -63,6 +63,7 @@ export default function GeneralExpenseModal({
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
+            Authorization: `Bearer ${localStorage.getItem('token')}`,
           },
           body: JSON.stringify({
             expense_id: expense?.id,

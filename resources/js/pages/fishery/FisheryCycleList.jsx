@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import '../../css/fishery.css';
+import { formatDateIDN } from '../../utils/formatter';
+// import '../../css/fishery.css';
 import FisheryHeader from '../../components/FisheryHeader';
 
 
@@ -10,9 +11,12 @@ export default function FisheryCycleList() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch('/api/v1/fishery/cycle/list')
+    fetch('/api/v1/fishery/cycle/list', {
+      headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
+    })
       .then(res => res.json())
       .then(data => {
+        console.log('..... data : ', data)
         if (data.success) setCycles(data.data);
       })
       .catch(console.error)
@@ -40,6 +44,15 @@ export default function FisheryCycleList() {
           </button>
         </div>
 
+        {!loading && cycles.length > 0 && (
+          <div className="fishery-stats">
+            <div className="fishery-stat-card">
+              <div className="stat-value">{cycles.length}</div>
+              <div className="stat-label">Siklus</div>
+            </div>
+          </div>
+        )}
+
         {loading ? (
           <p className="fishery-empty">Loading...</p>
         ) : cycles.length === 0 ? (
@@ -49,6 +62,10 @@ export default function FisheryCycleList() {
             {cycles.map(c => (
               <div key={c.id} className="fishery-card" onClick={() => navigate(`/fishery/cycle/${c.id}`)}>
                 <h3 className="fishery-card-title">{c.label}</h3>
+                <div className="fishery-row-div">
+                  <div className="fishery-card-area">{c.pool?.name}</div>
+                  <div className="fishery-card-area">{formatDateIDN(c.seed_date)}</div>
+                </div>
                 <div className="fishery-row-div">
                   <div className="fishery-card-area">{c.status}</div>
                 </div>

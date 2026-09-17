@@ -4,7 +4,7 @@ import {
   formatDateShort,
   formatStringToNumber,
   formatCurrency,
-} from '../../../../../api/src/utils/formatter';
+} from '../../../utils/formatter';
 
 import GeneralExpenseModal from './GeneralExpenseModal';
 import FeedExpenseModal from './FeedExpenseModal';
@@ -26,7 +26,9 @@ export default function FisheryCycleExpenseTab({
   useEffect(() => {
     const loadFeeds = async () => {
       try {
-        const res = await fetch('/api/v1/fishery/feed/list');
+        const res = await fetch('/api/v1/fishery/feed/list', {
+          headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
+        });
         const json = await res.json();
         setFeeds(json.data || []);
       } catch (err) {
@@ -45,7 +47,9 @@ export default function FisheryCycleExpenseTab({
 
     const loadExpenses = async () => {
       try {
-        const res = await fetch(`/api/v1/fishery/cycle/expense/${cycleId}`);
+        const res = await fetch(`/api/v1/fishery/cycle/expense/${cycleId}`, {
+          headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
+        });
         const json = await res.json();
         onDataLoaded(json.data || []);
       } catch (err) {

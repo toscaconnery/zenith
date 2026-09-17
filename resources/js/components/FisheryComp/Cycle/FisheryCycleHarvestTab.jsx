@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { convertTimbangToKg } from '../../../../../api/src/utils/converter';
+import { convertTimbangToKg } from '../../../utils/converter';
 import HarvestModal from './HarvestModal';
 
 const CATEGORY_LABELS = {
@@ -25,7 +25,9 @@ export default function FisheryCycleHarvestTab({
 
     const loadHarvests = async () => {
       try {
-        const res = await fetch(`/api/v1/fishery/cycle/harvest/${cycleId}`);
+        const res = await fetch(`/api/v1/fishery/cycle/harvest/${cycleId}`, {
+          headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
+        });
         const json = await res.json();
         onDataLoaded(json.data || []);
       } catch (err) {

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
-import '../../css/fishery.css';
+// import '../../css/fishery.css';
 import FisheryHeader from '../../components/FisheryHeader';
 
 
@@ -10,7 +10,9 @@ export default function FisheryFeedDetail() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch(`/api/v1/fishery/feed/${id}`)
+    fetch(`/api/v1/fishery/feed/${id}`, {
+      headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
+    })
       .then(res => res.json())
       .then(data => {
         if (data.success) setFeed(data.data);

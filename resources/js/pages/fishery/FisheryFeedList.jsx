@@ -16,9 +16,12 @@ export default function FisheryFeedList() {
   const [deleteError, setDeleteError] = useState('');
 
   useEffect(() => {
-    fetch('/api/v1/fishery/feed/list')
+    fetch('/api/v1/fishery/feed/list', {
+      headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
+    })
       .then(res => res.json())
       .then(data => {
+        console.log('yyy ', data)
         if (data.success) setFeeds(data.data);
       })
       .catch(console.error)
@@ -47,7 +50,10 @@ export default function FisheryFeedList() {
     setDeleteError('');
 
     try {
-      const res = await fetch(`/api/v1/fishery/${deleteTarget}`, { method: 'DELETE' });
+      const res = await fetch(`/api/v1/fishery/feed/${deleteTarget}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
+      });
       const data = await res.json();
 
       if (!data.success) {
@@ -55,6 +61,7 @@ export default function FisheryFeedList() {
         return;
       }
 
+      setFeeds(prev => prev.filter(p => p.id != deleteTarget));
       setShowDeleteModal(false);
       setDeleteTarget(null);
       toast.success('Fishery deleted');
@@ -123,7 +130,7 @@ export default function FisheryFeedList() {
                         e.stopPropagation();
                         navigate(`/fishery/edit/${p.id}`);
                       }}>
-                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                           <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z" />
                         </svg>
                       </button>
@@ -135,7 +142,7 @@ export default function FisheryFeedList() {
                         e.stopPropagation();
                         deleteFishery(p.id)
                       }}>
-                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                           <path d="M3 6h18" />
                           <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
                           <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />

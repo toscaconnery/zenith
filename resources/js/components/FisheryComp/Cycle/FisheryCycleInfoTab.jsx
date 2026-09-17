@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { formatDateIDN } from '../../../../../api/src/utils/formatter';
+import { formatDateIDN } from '../../../utils/formatter';
 import { FileChartColumn } from 'lucide-react';
 
 export default function FisheryCycleInfoTab({cycleId, cycle, pool, onDataLoaded}) {
@@ -16,12 +16,16 @@ export default function FisheryCycleInfoTab({cycleId, cycle, pool, onDataLoaded}
     const loadData = async () => {
       try {
         // Fetch cycle data
-        const cycleRes = await fetch(`/api/v1/fishery/cycle/${cycleId}`);
+        const cycleRes = await fetch(`/api/v1/fishery/cycle/${cycleId}`, {
+          headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
+        });
         const cycleJson = await cycleRes.json();
         const fetchedCycle = cycleJson.data;
 
         // Fetch pool data using the cycle's pool_id
-        const poolRes = await fetch(`/api/v1/fishery/pool/${fetchedCycle.pool_id}`);
+        const poolRes = await fetch(`/api/v1/fishery/pool/${fetchedCycle.pool_id}`, {
+          headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
+        });
         const poolJson = await poolRes.json();
         const fetchedPool = poolJson.data;
 
@@ -47,7 +51,9 @@ export default function FisheryCycleInfoTab({cycleId, cycle, pool, onDataLoaded}
   const downloadBiayaReport = async () => {
     try {
       console.log('trying to download report')
-      const response = await fetch(`/api/v1/fishery/report/expense/${cycleId}`);
+      const response = await fetch(`/api/v1/fishery/report/expense/${cycleId}`, {
+        headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
+      });
       
       if (!response.ok) throw new Error('Failed to download');
 
@@ -75,7 +81,9 @@ export default function FisheryCycleInfoTab({cycleId, cycle, pool, onDataLoaded}
   const downloadPanenReport = async () => {
     try {
       console.log('trying to download report')
-      const response = await fetch(`/api/v1/fishery/report/harvest/${cycleId}`);
+      const response = await fetch(`/api/v1/fishery/report/harvest/${cycleId}`, {
+        headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
+      });
       
       if (!response.ok) throw new Error('Failed to download');
 

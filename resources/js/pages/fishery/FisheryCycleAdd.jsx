@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { formatDateIDN } from '../../../../api/src/utils/formatter';
-import '../../css/fishery.css';
+import { formatDateIDN } from '../../utils/formatter';
+// import '../../css/fishery.css';
 import FisheryHeader from '../../components/FisheryHeader';
 
 export default function FisheryCycleAdd() {
@@ -100,7 +100,10 @@ export default function FisheryCycleAdd() {
     try {
       const res = await fetch('/api/v1/fishery/cycle/add', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${localStorage.getItem('token')}`,
+        },
         body: JSON.stringify({ 
           pool_id: poolId,
           seed_date: seedDate,
@@ -130,7 +133,9 @@ export default function FisheryCycleAdd() {
   }, [])
 
   useEffect(() => {
-    fetch('/api/v1/fishery/pool/list?withNoCycle=true')
+    fetch('/api/v1/fishery/pool/list?withNoCycle=true', {
+      headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
+    })
       .then(res => res.json())
       .then(data => {
         if (data.success) {

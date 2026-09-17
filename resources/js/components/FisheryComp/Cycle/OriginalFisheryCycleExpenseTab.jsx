@@ -43,7 +43,9 @@ export default function FisheryCycleExpenseTab({cycleId, expenses, onDataLoaded}
     // Load feed list for the feed expense modal
     const loadFeeds = async () => {
       try {
-        const res = await fetch('/api/v1/fishery/feed/list');
+        const res = await fetch('/api/v1/fishery/feed/list', {
+          headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
+        });
         const json = await res.json();
         setFeeds(json.data || []);
       } catch (error) {
