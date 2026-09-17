@@ -48,6 +48,36 @@ export default function FisheryCycleInfoTab({cycleId, cycle, pool, onDataLoaded}
     return <p className="fishery-empty">Loading...</p>;
   }
 
+  const downloadKeuntunganReport = async () => {
+    try {
+      console.log('trying to download report')
+      const response = await fetch(`/api/v1/fishery/report/profit/${cycleId}`, {
+        headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
+      });
+      
+      if (!response.ok) throw new Error('Failed to download');
+
+      // Convert response to blob
+      const blob = await response.blob();
+      
+      // Create a temporary link element
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Profit_${cycle.label}.xlsx`; // Or set based on headers
+      
+      // Append to body, click, and remove
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      
+      // Clean up the object URL
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error('Download error:', error);
+    }
+  }
+
   const downloadBiayaReport = async () => {
     try {
       console.log('trying to download report')
@@ -139,6 +169,10 @@ export default function FisheryCycleInfoTab({cycleId, cycle, pool, onDataLoaded}
                   <button className="fishery-add-btn mr-10" onClick={() => downloadPanenReport()}>
                     <FileChartColumn size={15}/>
                     Panen
+                  </button>
+                  <button className="fishery-add-btn mr-10" onClick={() => downloadKeuntunganReport()}>
+                    <FileChartColumn size={15}/>
+                    Keuntungan
                   </button>
                 </div>
               </div>

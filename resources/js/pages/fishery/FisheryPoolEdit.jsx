@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import '../../css/fishery.css';
 import FisheryHeader from '../../components/FisheryHeader';
 
 export default function FisheryPoolEdit() {
@@ -9,6 +8,7 @@ export default function FisheryPoolEdit() {
   const [name, setName] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(true);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -20,7 +20,10 @@ export default function FisheryPoolEdit() {
     try {
       const res = await fetch(`/api/v1/fishery/pool/edit/${id}`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${localStorage.getItem('token')}`
+        },
         body: JSON.stringify({ name: name.trim() }),
       });
 
@@ -41,9 +44,13 @@ export default function FisheryPoolEdit() {
   };
 
   useEffect(() => {
-    fetch(`/api/v1/fishery/pool/${id}`)
+    console.log('🚀', id)
+    fetch(`/api/v1/fishery/pool/${id}`, {
+      headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
+    })
       .then(res => res.json())
       .then(data => {
+        console.log('x', data)
         if (data.success) {
           setName(data.data.name);
         }
@@ -66,7 +73,35 @@ export default function FisheryPoolEdit() {
           </div>
         </div>
 
-        <form className="fishery-form" onSubmit={handleSubmit}>
+        {loading ? (
+          <p className="fishery-empty">Loading...</p>
+        ) : name ? (
+          <form className="fishery-form" onSubmit={handleSubmit}>
+            {error && <p className="fishery-error">{error}</p>}
+            <div className="fishery-form-group">
+              <label htmlFor="name">Nama kolam</label>
+              <input
+                id="name"
+                type="text"
+                value={name}
+                onChange={e => setName(e.target.value)}
+                required
+              />
+            </div>
+            <div className="fishery-form-actions">
+              <button type="button" className="fishery-btn-secondary" onClick={() => navigate('/fishery/pool')} disabled={saving}>
+                Batal
+              </button>
+              <button type="submit" className="fishery-add-btn" disabled={saving}>
+                {saving ? 'Menyimpan...' : 'Simpan'}
+              </button>
+            </div>
+          </form>
+        ) : (
+          <p className="fishery-empty">Kolam tidak ditemukan.</p>
+        )}
+
+        {/* <form className="fishery-form" onSubmit={handleSubmit}>
           {error && <p className="fishery-error">{error}</p>}
           <div className="fishery-form-group">
             <label htmlFor="name">Nama kolam</label>
@@ -86,7 +121,7 @@ export default function FisheryPoolEdit() {
               {saving ? 'Menyimpan...' : 'Simpan'}
             </button>
           </div>
-        </form>
+        </form> */}
       </div>
     </>
   );

@@ -19,6 +19,7 @@ return new class extends Migration
             $table->string('name', 100);
             $table->integer('scale_count')->default(0)->comment('Jumlah Timbang (1 timbang = x kg)');
             $table->integer('extra_kg')->default(0)->comment('penggenap di luar timbangan');
+            $table->decimal('price_per_kg', 12, 0)->default(0);
             $table->timestamps();
             $table->softDeletes();
         });

@@ -82,6 +82,41 @@ class FisheryPoolController extends Controller
     }
 
     /**
+     * Update the name of a fishery pool owned by the authenticated user.
+     *
+     * URL: { id: int }
+     * Body: { "name": string }
+     */
+    public function edit(Request $request, int $id): JsonResponse
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:100'],
+        ]);
+
+        $pool = $request->user()
+            ->fisheryPools()
+            ->whereKey($id)
+            ->first();
+
+        if (! $pool) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Kolam tidak ditemukan.',
+            ], 404);
+        }
+
+        $pool->update([
+            'name' => $validated['name'],
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Kolam berhasil diperbarui.',
+            'data' => $pool,
+        ]);
+    }
+
+    /**
      * Soft delete a fishery pool for the authenticated user.
      *
      * URL: { id: int }

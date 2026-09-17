@@ -1,9 +1,11 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Home from './pages/Home';
 import About from './pages/About';
+import Fishery from './pages/fishery/Fishery';
 import FisheryPoolList from './pages/fishery/FisheryPoolList';
 import FisheryPoolAdd from './pages/fishery/FisheryPoolAdd';
 import FisheryPoolDetail from './pages/fishery/FisheryPoolDetail';
+import FisheryPoolEdit from './pages/fishery/FisheryPoolEdit';
 import FisheryFeedList from './pages/fishery/FisheryFeedList';
 import FisheryFeedAdd from './pages/fishery/FisheryFeedAdd';
 import FisheryFeedDetail from './pages/fishery/FisheryFeedDetail';
@@ -28,12 +30,15 @@ export default function Root() {
 
                 {/* All /fishery/* pages are protected and only available to logged-in users */}
                 <Route path="/fishery" element={<RequireAuth />}>
+                    <Route index element={<Fishery />} />
                     <Route path="pool" element={<FisheryPoolList />} />
                     <Route path="pool/list" element={<FisheryPoolList />} />
                     <Route path="pool/add" element={<FisheryPoolAdd />} />
+                    <Route path="pool/edit/:id" element={<FisheryPoolEdit />} />
                     <Route path="pool/:id" element={<FisheryPoolDetail />} />
 
                     <Route path="feed" element={<FisheryFeedList />} />
+                    <Route path="feed/list" element={<FisheryFeedList />} />
                     <Route path="feed/add" element={<FisheryFeedAdd />} />
                     <Route path="feed/:id" element={<FisheryFeedDetail />} />
 
@@ -41,10 +46,12 @@ export default function Root() {
                     <Route path="cycle/add" element={<FisheryCycleAdd />} />
                     <Route path="cycle/:id" element={<FisheryCycleDetail />} />
 
+                    <Route path="report" element={<FisheryCycleDetail />} />
+
                     {/* Unknown fishery paths fall back to the pool list */}
                     <Route path="*" element={<Navigate to="/fishery/pool" replace />} />
 
-                    {/* <Route path="pool/edit/:id" element={<FisheryPoolEdit />} />
+                    {/* 
                     
                     
                     

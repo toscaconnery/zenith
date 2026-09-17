@@ -20,6 +20,7 @@ Route::post('/v1/auth/logout', [AuthController::class, 'logout'])->middleware('a
 Route::get('/v1/fishery/pool/list', [FisheryPoolController::class, 'index'])->middleware('auth:sanctum');
 Route::get('/v1/fishery/pool/{id}', [FisheryPoolController::class, 'show'])->middleware('auth:sanctum');
 Route::post('/v1/fishery/pool/add', [FisheryPoolController::class, 'store'])->middleware('auth:sanctum');
+Route::put('/v1/fishery/pool/edit/{id}', [FisheryPoolController::class, 'edit'])->middleware('auth:sanctum');
 Route::delete('/v1/fishery/pool/{id}', [FisheryPoolController::class, 'destroy'])->middleware('auth:sanctum');
 
 // Fishery feed endpoints (require an authenticated user; data is shared across users)
@@ -41,3 +42,5 @@ Route::post('/v1/fishery/cycle/expense/edit', [FisheryCycleController::class, 'u
 
 // Fishery report endpoints
 Route::get('/v1/fishery/report/expense/{cycleId}', [FisheryReportController::class, 'expenseReport'])->middleware('auth:sanctum');
+Route::get('/v1/fishery/report/harvest/{cycleId}', [FisheryReportController::class, 'harvestReport'])->middleware('auth:sanctum');
+// Route::get('/v1/fishery/report/profit/{cycleId}', [FisheryReportController::class, 'harvestReport'])->middleware('auth:sanctum');

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Fishery;
 
 use App\Http\Controllers\Controller;
 use App\Models\FisheryExpense;
+use App\Models\FisheryHarvest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -70,6 +71,43 @@ class FisheryReportController extends Controller
         'U' => 4, 'V' => 4, 'W' => 4, 'X' => 4,
     ];
 
+    /** Rows of the harvest ("PANEN") report sheet. */
+    private const HARVEST_TITLE_ROW = 2;
+
+    /** First row of the two-row header (rows 4-5). */
+    private const HARVEST_HEADER_ROW = 4;
+
+    /** First row holding harvest data. */
+    private const HARVEST_FIRST_DATA_ROW = 6;
+
+    /** Last column of the harvest table ("H"). */
+    private const HARVEST_LAST_COLUMN = 8;
+
+    /** One "timbang" equals this many kilograms (see resources/js/utils/converter.js). */
+    private const HARVEST_KG_PER_TIMBANG = 45;
+
+    /** Row heights (in points) taken from excel/Panen.xlsx. */
+    private const HARVEST_TITLE_ROW_HEIGHT = 20.4;
+
+    private const HARVEST_HEADER_FIRST_ROW_HEIGHT = 23.25;
+
+    private const HARVEST_HEADER_SECOND_ROW_HEIGHT = 27.75;
+
+    private const HARVEST_DATA_ROW_HEIGHT = 24.95;
+
+    /** "Kg" number format used by excel/Panen.xlsx. */
+    private const KG_FORMAT = '_(* #,##0_);_(* \(#,##0\);_(* "-"??_);_(@_)';
+
+    /**
+     * Column widths of the harvest report, matching excel/Panen.xlsx.
+     *
+     * @var array<string, float>
+     */
+    private const HARVEST_COLUMN_WIDTHS = [
+        'A' => 5, 'B' => 19.71, 'C' => 21, 'D' => 4.57,
+        'E' => 13.29, 'F' => 5.57, 'G' => 7.57, 'H' => 10.29,
+    ];
+
     /**
      * Download an XLSX expense (biaya) report for a fishery pool cycle
      * owned by the authenticated user.
@@ -116,6 +154,213 @@ class FisheryReportController extends Controller
         }, $fileName, [
             'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         ]);
+    }
+
+    /**
+     * Download an XLSX harvest (panen) report for a fishery pool cycle
+     * owned by the authenticated user.
+     *
+     * URL: GET /v1/fishery/report/harvest/{cycleId}
+     */
+    public function harvestReport(Request $request, int $cycleId): Response
+    {
+        $cycle = $request->user()
+            ->fisheryPoolCycles()
+            ->with('pool')
+            ->whereKey($cycleId)
+            ->first();
+
+        if (! $cycle) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Siklus tidak ditemukan.',
+            ], 404);
+        }
+
+        // The report lists the big-fish harvests only, like the original report did.
+        $harvests = $cycle->harvests()
+            ->where('category', 'besar')
+            ->orderBy('id')
+            ->get();
+
+        $spreadsheet = new Spreadsheet;
+        $sheet = $spreadsheet->getActiveSheet();
+        $sheet->setTitle('PANEN');
+
+        $this->buildHarvestSheet($sheet, $cycle->label, $harvests);
+
+        $fileName = "Panen {$cycle->label}.xlsx";
+
+        return response()->streamDownload(function () use ($spreadsheet) {
+            $writer = new XlsxWriter($spreadsheet);
+
+            $writer->save('php://output');
+        }, $fileName, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ]);
+    }
+
+    /**
+     * Draw the "PANEN" worksheet, mirroring excel/Panen.xlsx: a two-row header
+     * with every cell outlined in thin borders, Calibri fonts and the
+     * "timbang -> kg" conversion (one timbang equals 45 kg).
+     *
+     * @param  Collection<int, FisheryHarvest>  $harvests
+     */
+    private function buildHarvestSheet(Worksheet $sheet, string $cycleLabel, Collection $harvests): void
+    {
+        $thin = ['borderStyle' => Border::BORDER_THIN, 'color' => ['rgb' => 'FF000000']];
+        $none = ['borderStyle' => Border::BORDER_NONE];
+
+        // --- Column widths ---
+        foreach (self::HARVEST_COLUMN_WIDTHS as $column => $width) {
+            $sheet->getColumnDimension($column)->setWidth($width);
+        }
+
+        $sheet->getDefaultRowDimension()->setRowHeight(15);
+
+        /**
+         * Border a full table row. Merged cells need their inner edges set too, but the
+         * D:E and F:G "value + unit" pairs keep no vertical line between them.
+         */
+        $borderTableRow = function (int $rowNo) use ($sheet, $thin, $none) {
+            foreach (range(1, self::HARVEST_LAST_COLUMN) as $column) {
+                $borders = $sheet->getCell(Coordinate::stringFromColumnIndex($column).$rowNo)
+                    ->getStyle()
+                    ->getBorders();
+
+                $borders->getTop()->applyFromArray($thin);
+                $borders->getBottom()->applyFromArray($thin);
+                $borders->getLeft()->applyFromArray(in_array($column, [5, 7], true) ? $none : $thin);
+                $borders->getRight()->applyFromArray(in_array($column, [4, 6], true) ? $none : $thin);
+            }
+        };
+
+        // --- Title ---
+        $titleRow = self::HARVEST_TITLE_ROW;
+        $sheet->getRowDimension($titleRow)->setRowHeight(self::HARVEST_TITLE_ROW_HEIGHT);
+        $sheet->mergeCells("A{$titleRow}:H{$titleRow}");
+        $sheet->setCellValue("A{$titleRow}", "RINCIAN PANEN KOLAM {$cycleLabel}");
+
+        $sheet->getStyle("A{$titleRow}:H{$titleRow}")->getFont()
+            ->setName('Calibri')->setSize(14)->setBold(true);
+        $sheet->getStyle("A{$titleRow}:H{$titleRow}")->getAlignment()
+            ->setHorizontal(Alignment::HORIZONTAL_CENTER);
+
+        // --- Two-row header (rows 4 and 5) ---
+        $firstHeaderRow = self::HARVEST_HEADER_ROW;
+        $secondHeaderRow = $firstHeaderRow + 1;
+
+        $sheet->getRowDimension($firstHeaderRow)->setRowHeight(self::HARVEST_HEADER_FIRST_ROW_HEIGHT);
+        $sheet->getRowDimension($secondHeaderRow)->setRowHeight(self::HARVEST_HEADER_SECOND_ROW_HEIGHT);
+
+        foreach (['A', 'B', 'C', 'H'] as $column) {
+            $sheet->mergeCells("{$column}{$firstHeaderRow}:{$column}{$secondHeaderRow}");
+        }
+
+        $sheet->mergeCells("D{$firstHeaderRow}:G{$firstHeaderRow}");
+        $sheet->mergeCells("D{$secondHeaderRow}:E{$secondHeaderRow}");
+        $sheet->mergeCells("F{$secondHeaderRow}:G{$secondHeaderRow}");
+
+        $sheet->setCellValue("A{$firstHeaderRow}", 'NO.');
+        $sheet->setCellValue("B{$firstHeaderRow}", 'HARI/TGL.');
+        $sheet->setCellValue("C{$firstHeaderRow}", 'PEMBELI');
+        $sheet->setCellValue("D{$firstHeaderRow}", 'JUMLAH');
+        $sheet->setCellValue("H{$firstHeaderRow}", 'TOTAL KG');
+        $sheet->setCellValue("D{$secondHeaderRow}", 'Jumlah Timbang');
+        $sheet->setCellValue("F{$secondHeaderRow}", 'Jumlah Kg');
+
+        foreach ([$firstHeaderRow, $secondHeaderRow] as $headerRowNo) {
+            $style = $sheet->getStyle("A{$headerRowNo}:H{$headerRowNo}");
+            $style->getFont()->setName('Calibri')->setSize(11);
+            $style->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER)->setVertical(Alignment::VERTICAL_CENTER);
+
+            // Range border application is unreliable across merged cells; set them
+            // cell by cell so every edge of every header cell is thin.
+            for ($column = 1; $column <= self::HARVEST_LAST_COLUMN; $column++) {
+                $borders = $sheet->getCell(Coordinate::stringFromColumnIndex($column).$headerRowNo)
+                    ->getStyle()
+                    ->getBorders();
+
+                $borders->getTop()->applyFromArray($thin);
+                $borders->getBottom()->applyFromArray($thin);
+                $borders->getLeft()->applyFromArray($thin);
+                $borders->getRight()->applyFromArray($thin);
+            }
+        }
+
+        // --- Harvest rows ---
+        $startRow = self::HARVEST_FIRST_DATA_ROW;
+        $rowNo = $startRow;
+
+        foreach ($harvests as $index => $harvest) {
+            $sheet->getRowDimension($rowNo)->setRowHeight(self::HARVEST_DATA_ROW_HEIGHT);
+
+            $sheet->setCellValue("A{$rowNo}", $index + 1);
+            $sheet->setCellValue("B{$rowNo}", $harvest->harvest_date ? $this->formatDateWithDayIDN($harvest->harvest_date) : '-');
+            $sheet->setCellValue("C{$rowNo}", $harvest->name);
+            $sheet->setCellValue("D{$rowNo}", (float) $harvest->scale_count);
+            $sheet->setCellValue("E{$rowNo}", 'Timbang');
+            $sheet->setCellValue("F{$rowNo}", (float) $harvest->extra_kg);
+            $sheet->setCellValue("G{$rowNo}", 'Kg');
+            $sheet->setCellValue("H{$rowNo}", '=('."D{$rowNo}*".self::HARVEST_KG_PER_TIMBANG.')+F'.$rowNo);
+
+            $style = $sheet->getStyle("A{$rowNo}:G{$rowNo}");
+            $style->getFont()->setName('Calibri')->setSize(12);
+            $style->getAlignment()->setVertical(Alignment::VERTICAL_CENTER);
+            $sheet->getStyle("A{$rowNo}:B{$rowNo}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+            $sheet->getStyle("D{$rowNo}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+            $sheet->getStyle("F{$rowNo}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+
+            $style = $sheet->getStyle("H{$rowNo}");
+            $style->getFont()->setName('Calibri')->setSize(12);
+            $style->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT)->setVertical(Alignment::VERTICAL_BOTTOM);
+
+            $borderTableRow($rowNo);
+
+            $rowNo++;
+        }
+
+        // --- Total row ---
+        $lastDataRow = $rowNo - 1;
+        $sheet->getRowDimension($rowNo)->setRowHeight(self::HARVEST_DATA_ROW_HEIGHT);
+
+        $sheet->mergeCells("B{$rowNo}:C{$rowNo}");
+        $sheet->setCellValue("B{$rowNo}", 'JUMLAH KOLAM');
+        $sheet->setCellValue("D{$rowNo}", "=SUM(D{$startRow}:D{$lastDataRow})");
+        $sheet->setCellValue("E{$rowNo}", 'Timbang');
+        $sheet->setCellValue("F{$rowNo}", "=SUM(F{$startRow}:F{$lastDataRow})");
+        $sheet->setCellValue("G{$rowNo}", 'Kg');
+        $sheet->setCellValue("H{$rowNo}", "=SUM(H{$startRow}:H{$lastDataRow})");
+
+        $style = $sheet->getStyle("A{$rowNo}:H{$rowNo}");
+        $style->getFont()->setName('Calibri')->setSize(12)->setBold(true);
+        $style->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER)->setVertical(Alignment::VERTICAL_CENTER);
+        $sheet->getStyle("E{$rowNo}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_LEFT);
+        $sheet->getStyle("G{$rowNo}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_LEFT);
+        $sheet->getStyle("H{$rowNo}")->getNumberFormat()->setFormatCode(self::KG_FORMAT);
+
+        $borderTableRow($rowNo);
+
+        // --- Page setup ---
+        $sheet->getPageSetup()
+            ->setPaperSize(PageSetup::PAPERSIZE_A4)
+            ->setOrientation(PageSetup::ORIENTATION_PORTRAIT)
+            ->setFitToPage(true)
+            ->setFitToWidth(1)
+            ->setFitToHeight(0)
+            ->setPrintArea('A1:H'.($rowNo + 2))
+            ->setHorizontalCentered(true);
+
+        $sheet->getPageMargins()
+            ->setLeft(0.3)
+            ->setRight(0.3)
+            ->setTop(0.4)
+            ->setBottom(0.4)
+            ->setHeader(0.2)
+            ->setFooter(0.2);
+
+        $sheet->getSheetView()->setView(SheetView::SHEETVIEW_PAGE_BREAK_PREVIEW);
     }
 
     /**
@@ -363,5 +608,18 @@ class FisheryReportController extends Controller
         ];
 
         return $date->day.' '.$months[$date->month].' '.$date->year;
+    }
+
+    /**
+     * Format a date as an Indonesian day + short date, e.g. "Rabu, 02/09/2026".
+     */
+    private function formatDateWithDayIDN(Carbon $date): string
+    {
+        $days = [
+            0 => 'Minggu', 1 => 'Senin', 2 => 'Selasa', 3 => 'Rabu',
+            4 => 'Kamis', 5 => 'Jumat', 6 => 'Sabtu',
+        ];
+
+        return $days[$date->dayOfWeek].', '.$date->format('d/m/Y');
     }
 }

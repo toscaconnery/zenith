@@ -23,7 +23,7 @@ const tools = [
         title: 'Fishery',
         short: 'Fishery',
         text: 'Stock your ponds, plan the cycles, and keep feed on budget with a clear pool-by-pool view of the whole operation.',
-        path: '/fishery',
+        path: '/fishery/pool',
         tone: 'cyan',
         icon: Fish,
     },
