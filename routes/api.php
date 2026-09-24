@@ -7,6 +7,7 @@ use App\Http\Controllers\Fishery\FisheryHarvestController;
 use App\Http\Controllers\Fishery\FisheryHarvestItemController;
 use App\Http\Controllers\Fishery\FisheryPoolController;
 use App\Http\Controllers\Fishery\FisheryReportController;
+use App\Http\Controllers\Fishery\FisheryReportExcelController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -49,6 +50,6 @@ Route::post('/v1/fishery/harvest-item/edit', [FisheryHarvestItemController::clas
 
 // Fishery report endpoints
 Route::get('/v1/fishery/report/general/{cycleId}', [FisheryReportController::class, 'generalPageReport'])->middleware('auth:sanctum');
-Route::get('/v1/fishery/report/expense/{cycleId}', [FisheryReportExcelController::class, 'expenseReport'])->middleware('auth:sanctum');
-Route::get('/v1/fishery/report/harvest/{cycleId}', [FisheryReportExcelController::class, 'harvestReport'])->middleware('auth:sanctum');
+Route::get('/v1/fishery/report/excel/expense/{cycleId}', [FisheryReportExcelController::class, 'expenseExcelReport'])->middleware('auth:sanctum');
+Route::get('/v1/fishery/report/excel/harvest/{cycleId}', [FisheryReportExcelController::class, 'harvestExcelReport'])->middleware('auth:sanctum');
 // Route::get('/v1/fishery/report/profit/{cycleId}', [FisheryReportController::class, 'harvestReport'])->middleware('auth:sanctum');

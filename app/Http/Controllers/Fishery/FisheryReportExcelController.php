@@ -112,9 +112,9 @@ class FisheryReportExcelController extends Controller
      * Download an XLSX expense (biaya) report for a fishery pool cycle
      * owned by the authenticated user.
      *
-     * URL: GET /v1/fishery/report/expense/{cycleId}
+     * URL: GET /v1/fishery/report/excel/expense/{cycleId}
      */
-    public function expenseReport(Request $request, int $cycleId): Response
+    public function expenseExcelReport(Request $request, int $cycleId): Response
     {
         $cycle = $request->user()
             ->fisheryPoolCycles()
@@ -160,9 +160,9 @@ class FisheryReportExcelController extends Controller
      * Download an XLSX harvest (panen) report for a fishery pool cycle
      * owned by the authenticated user.
      *
-     * URL: GET /v1/fishery/report/harvest/{cycleId}
+     * URL: GET /v1/fishery/report/excel/harvest/{cycleId}
      */
-    public function harvestReport(Request $request, int $cycleId): Response
+    public function harvestExcelReport(Request $request, int $cycleId): Response
     {
         $cycle = $request->user()
             ->fisheryPoolCycles()
@@ -178,7 +178,7 @@ class FisheryReportExcelController extends Controller
         }
 
         // The report lists the big-fish harvests only, like the original report did.
-        $harvests = $cycle->harvests()
+        $harvestItems = $cycle->harvestItems()
             ->where('category', 'besar')
             ->orderBy('id')
             ->get();
@@ -187,7 +187,7 @@ class FisheryReportExcelController extends Controller
         $sheet = $spreadsheet->getActiveSheet();
         $sheet->setTitle('PANEN');
 
-        $this->buildHarvestSheet($sheet, $cycle->label, $harvests);
+        $this->buildHarvestSheet($sheet, $cycle->label, $harvestItems);
 
         $fileName = "Panen {$cycle->label}.xlsx";
 
@@ -207,7 +207,7 @@ class FisheryReportExcelController extends Controller
      *
      * @param  Collection<int, FisheryHarvest>  $harvests
      */
-    private function buildHarvestSheet(Worksheet $sheet, string $cycleLabel, Collection $harvests): void
+    private function buildHarvestSheet(Worksheet $sheet, string $cycleLabel, Collection $harvestItems): void
     {
         $thin = ['borderStyle' => Border::BORDER_THIN, 'color' => ['rgb' => 'FF000000']];
         $none = ['borderStyle' => Border::BORDER_NONE];
@@ -293,7 +293,7 @@ class FisheryReportExcelController extends Controller
         $startRow = self::HARVEST_FIRST_DATA_ROW;
         $rowNo = $startRow;
 
-        foreach ($harvests as $index => $harvest) {
+        foreach ($harvestItems as $index => $harvest) {
             $sheet->getRowDimension($rowNo)->setRowHeight(self::HARVEST_DATA_ROW_HEIGHT);
 
             $sheet->setCellValue("A{$rowNo}", $index + 1);

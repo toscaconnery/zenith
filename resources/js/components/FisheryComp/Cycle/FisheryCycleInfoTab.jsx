@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import { formatDateIDN } from '../../../utils/formatter';
 import { FileChartColumn } from 'lucide-react';
+import DownloadExpenseReportButton from '../Report/DownloadExpenseReportButton';
+import SingleExcelReportDownloadBtn from '../Report/SingleExcelReportDownloadBtn';
 
 export default function FisheryCycleInfoTab({cycleId, cycle, pool, onDataLoaded}) {
 
@@ -81,7 +83,7 @@ export default function FisheryCycleInfoTab({cycleId, cycle, pool, onDataLoaded}
   const downloadBiayaReport = async () => {
     try {
       console.log('trying to download report')
-      const response = await fetch(`/api/v1/fishery/report/expense/${cycleId}`, {
+      const response = await fetch(`/api/v1/fishery/report/excel/expense/${cycleId}`, {
         headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
       });
       
@@ -162,14 +164,12 @@ export default function FisheryCycleInfoTab({cycleId, cycle, pool, onDataLoaded}
               <div className="fishery-section-header">
                 <div></div>
                 <div>
-                  <button className="fishery-add-btn mr-10" onClick={() => downloadBiayaReport()}>
-                    <FileChartColumn size={15}/>
-                    Biaya
-                  </button>
-                  <button className="fishery-add-btn mr-10" onClick={() => downloadPanenReport()}>
+                  <SingleExcelReportDownloadBtn cycleId={cycleId} cycle={cycle} type={'expense'} label={'Biaya'}/>
+                  <SingleExcelReportDownloadBtn cycleId={cycleId} cycle={cycle} type={'harvest'} label={'Panen'}/> 
+                  {/* <button className="fishery-add-btn mr-10" onClick={() => downloadPanenReport()}>
                     <FileChartColumn size={15}/>
                     Panen
-                  </button>
+                  </button> */}
                   <button className="fishery-add-btn mr-10" onClick={() => downloadKeuntunganReport()}>
                     <FileChartColumn size={15}/>
                     Keuntungan

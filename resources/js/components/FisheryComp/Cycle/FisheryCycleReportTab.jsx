@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
-import { formatDateIDN } from '../../../utils/formatter';
 import { FileChartColumn } from 'lucide-react';
+import DownloadExpenseReportButton from '../Report/DownloadExpenseReportButton';
 
 export default function FisheryCycleReportTab({cycleId, cycle, pool, onDataLoaded}) {
   const ADULT_SCALE_WEIGHT = 45;
@@ -188,10 +188,11 @@ export default function FisheryCycleReportTab({cycleId, cycle, pool, onDataLoade
               <div className="fishery-section-header">
                 <div></div>
                 <div>
-                  <button className="fishery-add-btn mr-10" onClick={() => downloadBiayaReport()}>
+                  <DownloadExpenseReportButton cycleId={cycleId} cycle={cycle}/> 
+                  {/* <button className="fishery-add-btn mr-10" onClick={() => downloadBiayaReport()}>
                     <FileChartColumn size={15}/>
                     Biaya
-                  </button>
+                  </button> */}
                   <button className="fishery-add-btn mr-10" onClick={() => downloadPanenReport()}>
                     <FileChartColumn size={15}/>
                     Panen
