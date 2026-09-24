@@ -1,7 +1,5 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { formatDateIDN } from '../../utils/formatter';
-// import '../../css/fishery.css';
 import FisheryHeader from '../../components/FisheryHeader';
 
 export default function FisheryCycleAdd() {
@@ -16,6 +14,7 @@ export default function FisheryCycleAdd() {
   );
   const [seedCount, setSeedCount] = useState('');
   const [seedPrice, setSeedPrice] = useState('');
+  // const [totalSeedPrice, setTotalSeedPrice] = useState('');
 
   const [pools, setPools] = useState([]);
 
@@ -31,28 +30,30 @@ export default function FisheryCycleAdd() {
   const handleSeedCountChange = (s) => {
     setSeedCount(s);
     setSeedCountError('');
+
+    if (seedPrice > 0) {
+      // setTotalSeedPrice(seedCount * seedPrice);
+    }
   }
 
   const handleSeedPriceChange = (s) => {
     setSeedPrice(s);
     setSeedPriceError('');
+
+    if (seedCount > 0) {
+      // setTotalSeedPrice(seedCount * seedPrice);
+    }
   }
 
   const handlePoolChange = (p) => {
     const matchedPool = pools.find((f) => (p == f.id))
-    console.log('--- selected pool: ', matchedPool)
     setSelectedPool(matchedPool)
     setPoolId(p)
-    const newLabel = `${matchedPool.name}${seedDate ? ' - ' + formatDateIDN(seedDate) : ''}`
-    console.log('label : ', newLabel)
+    const newLabel = `${matchedPool.name}`
     setLabel(newLabel)
   } 
 
   const handleSeedDateChange = (s) => {
-    console.log('s1', s)
-    console.log('s2', formatDateIDN(s))
-    const newLabel = `${selectedPool ? selectedPool.name + ' - ' : ''}${formatDateIDN(s)}`
-    setLabel(newLabel)
     setSeedDate(s)
   }
 
@@ -128,6 +129,9 @@ export default function FisheryCycleAdd() {
     }
   };
 
+  const totalSeedPrice = Number(seedCount) * Number(seedPrice);
+
+
   useEffect(() => {
     document.title = 'Tambah Siklus Budidaya';
   }, [])
@@ -161,8 +165,6 @@ export default function FisheryCycleAdd() {
             <p>Tambahkan siklus budidaya baru untuk digunakan.</p>
           </div>
         </div>
-
-        <div style={{color: 'red'}}>When adding new cycle, directly add seed to expenses</div>
 
         {
           loading ? 
@@ -220,7 +222,7 @@ export default function FisheryCycleAdd() {
               {seedCountError && <p className="fishery-error">{seedCountError}</p>}
 
               <div className="fishery-form-group">
-                <label htmlFor="seed_count">Biaya bibit</label>
+                <label htmlFor="seed_count">Biaya bibit / ekor</label>
                 <input
                   id="seed_price"
                   type="number"
@@ -231,6 +233,17 @@ export default function FisheryCycleAdd() {
                 />
               </div>
               {seedPriceError && <p className="fishery-error">{seedPriceError}</p>}
+
+              <div className="fishery-form-group">
+                <label htmlFor="seed_count">Total biaya bibit</label>
+                <input
+                  id="total_seed_price"
+                  type="number"
+                  disabled
+                  value={totalSeedPrice}
+                  min={0}
+                />
+              </div>
 
               <div className="fishery-form-actions">
                 <button type="button" className="fishery-btn-secondary" onClick={() => navigate('/fishery/cycle')} disabled={saving}>

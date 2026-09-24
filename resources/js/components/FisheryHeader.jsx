@@ -89,19 +89,19 @@ export default function FisheryHeader({ backTo, compact }) {
           >
             Siklus
           </button>
-          <button 
+          {/* <button 
             className={`fishery-navbar-link ${
-              currentPath.startsWith('/fishery/report') ? 'fishery-navbar-active' : ''
+              currentPath.startsWith('/fishery/period') ? 'fishery-navbar-active' : ''
             }`} 
-            onClick={() => navigate('/fishery/report')}
+            onClick={() => navigate('/fishery/period')}
           >
-            Laporan
-          </button>
+            Periode
+          </button> */}
         </div>
 
         {user && (
           <div className="fishery-navbar-user">
-            <span className="fishery-navbar-username">{user.name}</span>
+            {/* <span className="fishery-navbar-username">{user.name}</span> */}
             <button className="fishery-navbar-logout" onClick={handleLogout}>
               <LogOut size={14} />
               <span>Logout</span>

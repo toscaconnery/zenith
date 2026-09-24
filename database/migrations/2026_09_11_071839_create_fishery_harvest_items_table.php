@@ -11,15 +11,15 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('fishery_harvests', function (Blueprint $table) {
+        Schema::create('fishery_harvest_items', function (Blueprint $table) {
             $table->id();
             $table->foreignId('pool_cycle_id')->constrained('fishery_pool_cycles');
+            $table->foreignId('harvest_id')->constrained('fishery_harvests');
             $table->enum('category', ['besar', 'salai', 'langsir']);
             $table->date('harvest_date');
             $table->string('name', 100);
             $table->integer('scale_count')->default(0)->comment('Jumlah Timbang (1 timbang = x kg)');
             $table->integer('extra_kg')->default(0)->comment('penggenap di luar timbangan');
-            $table->decimal('price_per_kg', 12, 0)->default(0);
             $table->timestamps();
             $table->softDeletes();
         });
@@ -30,6 +30,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('fishery_harvests');
+        Schema::dropIfExists('fishery_harvest_items');
     }
 };

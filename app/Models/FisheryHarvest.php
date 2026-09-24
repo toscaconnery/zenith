@@ -1,5 +1,4 @@
 <?php
-// FisheryHarvest.php model
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -7,22 +6,10 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-#[Fillable(['pool_cycle_id', 'category', 'harvest_date', 'name', 'scale_count', 'extra_kg', 'price_per_kg'])]
+#[Fillable(['pool_cycle_id', 'adult_price', 'smoked_price', 'transfer_price'])]
 class FisheryHarvest extends Model
 {
     use SoftDeletes;
-
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
-    protected function casts(): array
-    {
-        return [
-            'harvest_date' => 'date',
-        ];
-    }
 
     /**
      * Get the pool cycle that the harvest belongs to.
@@ -32,5 +19,15 @@ class FisheryHarvest extends Model
     public function poolCycle()
     {
         return $this->belongsTo(FisheryPoolCycle::class, 'pool_cycle_id');
+    }
+
+    /**
+     * Get the harvest items associated with the harvest.
+     *
+     * @return HasMany<FisheryHarvestItem, $this>
+     */
+    public function harvestItems()
+    {
+        return $this->hasMany(FisheryHarvestItem::class, 'harvest_id');
     }
 }

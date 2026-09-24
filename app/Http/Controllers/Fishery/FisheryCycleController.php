@@ -220,35 +220,37 @@ class FisheryCycleController extends Controller
         ]);
     }
 
+    // DELETED
     /**
      * List the harvests for a fishery pool cycle owned by the authenticated user.
      *
      * URL: { cycleId: int }
      */
-    public function harvests(Request $request, int $cycleId): JsonResponse
-    {
-        $cycle = $request->user()
-            ->fisheryPoolCycles()
-            ->whereKey($cycleId)
-            ->first();
+    // public function harvests(Request $request, int $cycleId): JsonResponse
+    // {
+    //     $cycle = $request->user()
+    //         ->fisheryPoolCycles()
+    //         ->whereKey($cycleId)
+    //         ->first();
 
-        if (! $cycle) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Siklus tidak ditemukan.',
-            ], 404);
-        }
+    //     if (! $cycle) {
+    //         return response()->json([
+    //             'success' => false,
+    //             'message' => 'Siklus tidak ditemukan.',
+    //         ], 404);
+    //     }
 
-        $harvests = $cycle->harvests()
-            ->orderBy('id')
-            ->get();
+    //     $harvests = $cycle->harvests()
+    //         ->orderBy('id')
+    //         ->get();
 
-        return response()->json([
-            'success' => true,
-            'data' => $harvests,
-        ]);
-    }
+    //     return response()->json([
+    //         'success' => true,
+    //         'data' => $harvests,
+    //     ]);
+    // }
 
+    // DELETED
     /**
      * Create a new harvest for a fishery pool cycle owned by the authenticated user.
      *
@@ -263,44 +265,45 @@ class FisheryCycleController extends Controller
      *   "extra_kg": int
      * }
      */
-    public function storeHarvest(Request $request): JsonResponse
-    {
-        $validated = $request->validate([
-            'pool_cycle_id' => ['required', 'integer'],
-            'category' => ['required', 'in:besar,salai,langsir'],
-            'harvest_date' => ['required', 'date'],
-            'name' => ['required', 'string', 'max:100'],
-            'scale_count' => ['required', 'integer', 'min:0'],
-            'extra_kg' => ['required', 'integer', 'min:0'],
-        ]);
+    // public function storeHarvest(Request $request): JsonResponse
+    // {
+    //     $validated = $request->validate([
+    //         'pool_cycle_id' => ['required', 'integer'],
+    //         'category' => ['required', 'in:besar,salai,langsir'],
+    //         'harvest_date' => ['required', 'date'],
+    //         'name' => ['required', 'string', 'max:100'],
+    //         'scale_count' => ['required', 'integer', 'min:0'],
+    //         'extra_kg' => ['required', 'integer', 'min:0'],
+    //     ]);
 
-        $cycle = $request->user()
-            ->fisheryPoolCycles()
-            ->whereKey($validated['pool_cycle_id'])
-            ->first();
+    //     $cycle = $request->user()
+    //         ->fisheryPoolCycles()
+    //         ->whereKey($validated['pool_cycle_id'])
+    //         ->first();
 
-        if (! $cycle) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Siklus tidak ditemukan.',
-            ], 404);
-        }
+    //     if (! $cycle) {
+    //         return response()->json([
+    //             'success' => false,
+    //             'message' => 'Siklus tidak ditemukan.',
+    //         ], 404);
+    //     }
 
-        $harvest = $cycle->harvests()->create([
-            'category' => $validated['category'],
-            'harvest_date' => $validated['harvest_date'],
-            'name' => $validated['name'],
-            'scale_count' => (int) $validated['scale_count'],
-            'extra_kg' => (int) $validated['extra_kg'],
-        ]);
+    //     $harvest = $cycle->harvests()->create([
+    //         'category' => $validated['category'],
+    //         'harvest_date' => $validated['harvest_date'],
+    //         'name' => $validated['name'],
+    //         'scale_count' => (int) $validated['scale_count'],
+    //         'extra_kg' => (int) $validated['extra_kg'],
+    //     ]);
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Data panen berhasil ditambahkan.',
-            'data' => ['harvestId' => $harvest->id],
-        ], 201);
-    }
+    //     return response()->json([
+    //         'success' => true,
+    //         'message' => 'Data panen berhasil ditambahkan.',
+    //         'data' => ['harvestId' => $harvest->id],
+    //     ], 201);
+    // }
 
+    // DELETED
     /**
      * Update an existing harvest for a fishery pool cycle owned by the authenticated user.
      *
@@ -312,55 +315,55 @@ class FisheryCycleController extends Controller
      *   ...same fields as add
      * }
      */
-    public function updateHarvest(Request $request): JsonResponse
-    {
-        $validated = $request->validate([
-            'harvest_id' => ['required', 'integer'],
-            'pool_cycle_id' => ['required', 'integer'],
-            'category' => ['required', 'in:besar,salai,langsir'],
-            'harvest_date' => ['required', 'date'],
-            'name' => ['required', 'string', 'max:100'],
-            'scale_count' => ['required', 'integer', 'min:0'],
-            'extra_kg' => ['required', 'integer', 'min:0'],
-        ]);
+    // public function updateHarvest(Request $request): JsonResponse
+    // {
+    //     $validated = $request->validate([
+    //         'harvest_id' => ['required', 'integer'],
+    //         'pool_cycle_id' => ['required', 'integer'],
+    //         'category' => ['required', 'in:besar,salai,langsir'],
+    //         'harvest_date' => ['required', 'date'],
+    //         'name' => ['required', 'string', 'max:100'],
+    //         'scale_count' => ['required', 'integer', 'min:0'],
+    //         'extra_kg' => ['required', 'integer', 'min:0'],
+    //     ]);
 
-        $cycle = $request->user()
-            ->fisheryPoolCycles()
-            ->whereKey($validated['pool_cycle_id'])
-            ->first();
+    //     $cycle = $request->user()
+    //         ->fisheryPoolCycles()
+    //         ->whereKey($validated['pool_cycle_id'])
+    //         ->first();
 
-        if (! $cycle) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Siklus tidak ditemukan.',
-            ], 404);
-        }
+    //     if (! $cycle) {
+    //         return response()->json([
+    //             'success' => false,
+    //             'message' => 'Siklus tidak ditemukan.',
+    //         ], 404);
+    //     }
 
-        $harvest = $cycle->harvests()
-            ->whereKey($validated['harvest_id'])
-            ->first();
+    //     $harvest = $cycle->harvests()
+    //         ->whereKey($validated['harvest_id'])
+    //         ->first();
 
-        if (! $harvest) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Data panen tidak ditemukan.',
-            ], 404);
-        }
+    //     if (! $harvest) {
+    //         return response()->json([
+    //             'success' => false,
+    //             'message' => 'Data panen tidak ditemukan.',
+    //         ], 404);
+    //     }
 
-        $harvest->update([
-            'category' => $validated['category'],
-            'harvest_date' => $validated['harvest_date'],
-            'name' => $validated['name'],
-            'scale_count' => (int) $validated['scale_count'],
-            'extra_kg' => (int) $validated['extra_kg'],
-        ]);
+    //     $harvest->update([
+    //         'category' => $validated['category'],
+    //         'harvest_date' => $validated['harvest_date'],
+    //         'name' => $validated['name'],
+    //         'scale_count' => (int) $validated['scale_count'],
+    //         'extra_kg' => (int) $validated['extra_kg'],
+    //     ]);
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Data panen berhasil diperbarui.',
-            'data' => ['harvestId' => $harvest->id],
-        ]);
-    }
+    //     return response()->json([
+    //         'success' => true,
+    //         'message' => 'Data panen berhasil diperbarui.',
+    //         'data' => ['harvestId' => $harvest->id],
+    //     ]);
+    // }
 
     /**
      * Create a new fishery pool cycle for the authenticated user,
@@ -417,8 +420,14 @@ class FisheryCycleController extends Controller
                 'expense_date' => $validated['seed_date'],
                 'volume' => $seedCount,
                 'unit' => 'Ekor',
-                'unit_price' => (int) floor($seedPrice / $seedCount),
-                'amount' => $seedPrice,
+                'unit_price' => $seedPrice,
+                'amount' => (int) $seedPrice * $seedCount,
+            ]);
+
+            $cycle->harvest()->create([
+                'adult_price' => 0,
+                'smoked_price' => 0,
+                'transfer_price' => 0
             ]);
 
             return $cycle;

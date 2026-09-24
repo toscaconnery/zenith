@@ -1,4 +1,5 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { Toaster } from 'sonner';
 import Home from './pages/Home';
 import About from './pages/About';
 import Fishery from './pages/fishery/Fishery';
@@ -12,6 +13,7 @@ import FisheryFeedDetail from './pages/fishery/FisheryFeedDetail';
 import FisheryCycleList from './pages/fishery/FisheryCycleList';
 import FisheryCycleAdd from './pages/fishery/FisheryCycleAdd';
 import FisheryCycleDetail from './pages/fishery/FisheryCycleDetail';
+import FisheryPeriodList from './pages/fishery/FisheryPeriodList';
 import AuthRegister from './pages/auth/AuthRegister';
 import AuthLogin from './pages/auth/AuthLogin';
 import RequireAuth from './components/RequireAuth';
@@ -21,6 +23,8 @@ import RequireAuth from './components/RequireAuth';
 export default function Root() {
     return (
         <BrowserRouter>
+            <Toaster richColors position="top-right" />
+
             <Routes>
                 <Route path="/" element={<Home />} />
                 <Route path="/about" element={<About />} />
@@ -46,7 +50,8 @@ export default function Root() {
                     <Route path="cycle/add" element={<FisheryCycleAdd />} />
                     <Route path="cycle/:id" element={<FisheryCycleDetail />} />
 
-                    <Route path="report" element={<FisheryCycleDetail />} />
+                    <Route path="period" element={<FisheryPeriodList />} />
+                    <Route path="period/list" element={<FisheryPeriodList />} />
 
                     {/* Unknown fishery paths fall back to the pool list */}
                     <Route path="*" element={<Navigate to="/fishery/pool" replace />} />

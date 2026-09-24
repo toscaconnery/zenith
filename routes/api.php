@@ -3,6 +3,8 @@
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Fishery\FisheryCycleController;
 use App\Http\Controllers\Fishery\FisheryFeedController;
+use App\Http\Controllers\Fishery\FisheryHarvestController;
+use App\Http\Controllers\Fishery\FisheryHarvestItemController;
 use App\Http\Controllers\Fishery\FisheryPoolController;
 use App\Http\Controllers\Fishery\FisheryReportController;
 use Illuminate\Http\Request;
@@ -34,11 +36,16 @@ Route::get('/v1/fishery/cycle/list', [FisheryCycleController::class, 'index'])->
 Route::post('/v1/fishery/cycle/add', [FisheryCycleController::class, 'store'])->middleware('auth:sanctum');
 Route::get('/v1/fishery/cycle/{id}', [FisheryCycleController::class, 'show'])->middleware('auth:sanctum');
 Route::get('/v1/fishery/cycle/expense/{cycleId}', [FisheryCycleController::class, 'expenses'])->middleware('auth:sanctum');
-Route::get('/v1/fishery/cycle/harvest/{cycleId}', [FisheryCycleController::class, 'harvests'])->middleware('auth:sanctum');
-Route::post('/v1/fishery/cycle/harvest/add', [FisheryCycleController::class, 'storeHarvest'])->middleware('auth:sanctum');
-Route::post('/v1/fishery/cycle/harvest/edit', [FisheryCycleController::class, 'updateHarvest'])->middleware('auth:sanctum');
+
 Route::post('/v1/fishery/cycle/expense/add', [FisheryCycleController::class, 'storeExpense'])->middleware('auth:sanctum');
 Route::post('/v1/fishery/cycle/expense/edit', [FisheryCycleController::class, 'updateExpense'])->middleware('auth:sanctum');
+
+Route::get('/v1/fishery/harvest/{cycleId}', [FisheryHarvestController::class, 'getHarvestByCycle'])->middleware('auth:sanctum');
+Route::post('/v1/fishery/harvest-price', [FisheryHarvestController::class, 'updateHarvestPrice'])->middleware('auth:sanctum');
+
+Route::get('/v1/fishery/harvest-item/{cycleId}', [FisheryHarvestItemController::class, 'getHarvestItemByCycle'])->middleware('auth:sanctum');
+Route::post('/v1/fishery/harvest-item/add', [FisheryHarvestItemController::class, 'store'])->middleware('auth:sanctum');     // probably need to update to harvest item
+Route::post('/v1/fishery/harvest-item/edit', [FisheryHarvestController::class, 'update'])->middleware('auth:sanctum');    // probably need to update to harvest item
 
 // Fishery report endpoints
 Route::get('/v1/fishery/report/expense/{cycleId}', [FisheryReportController::class, 'expenseReport'])->middleware('auth:sanctum');

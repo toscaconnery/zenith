@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-// import '../../css/fishery.css';
 import FisheryHeader from '../../components/FisheryHeader';
 
 export default function FisheryFeedAdd() {
@@ -13,8 +12,9 @@ export default function FisheryFeedAdd() {
   const [error, setError] = useState('');
 
   const handleWeightChange = (w) => {
-    setWeight(w);
     setWeightError('');
+    const cleanValue = w.replace(/^0+(?=\d)/, '');
+    setWeight(cleanValue)
   }
 
   const handleSubmit = async (e) => {
@@ -88,11 +88,37 @@ export default function FisheryFeedAdd() {
             />
           </div>
           <div className="fishery-form-group">
-            <label htmlFor="type">Tipe</label>
-            <select onChange={e => setType(e.target.value)}>
-              <option value="sink">Tenggelam</option>
-              <option value="float">Mengapung</option>
-            </select>
+            <label>Tipe</label>
+            <div className="fishery-radio-group">
+              <label
+                className={`fishery-radio-option ${type === 'sink' ? 'active' : ''}`}
+                htmlFor="type-sink"
+              >
+                <input
+                  id="type-sink"
+                  type="radio"
+                  name="type"
+                  value="sink"
+                  checked={type === 'sink'}
+                  onChange={() => setType('sink')}
+                />
+                Tenggelam
+              </label>
+              <label
+                className={`fishery-radio-option ${type === 'float' ? 'active' : ''}`}
+                htmlFor="type-float"
+              >
+                <input
+                  id="type-float"
+                  type="radio"
+                  name="type"
+                  value="float"
+                  checked={type === 'float'}
+                  onChange={() => setType('float')}
+                />
+                Mengapung
+              </label>
+            </div>
           </div>
           <div className="fishery-form-group">
             <label htmlFor="weight">Berat (kg)</label>

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { convertTimbangToKg } from '../../../utils/converter';
-import HarvestModal from './HarvestModal';
+import HarvestItemModal from './HarvestItemModal';
+import HarvestPriceModal from './HarvestPriceModal';
 
 const CATEGORY_LABELS = {
   besar: 'Panen Besar',
@@ -11,60 +12,128 @@ const CATEGORY_LABELS = {
 export default function FisheryCycleHarvestTab({
   cycleId,
   harvest,
-  onDataLoaded,
+  harvestItems,
+  onHarvestLoaded,
+  onHarvestItemsLoaded,
 }) {
-  const [loading, setLoading] = useState(harvest === null);
+  // const [loading, setLoading] = useState(harvest === null);
+  const [harvestLoading, setHarvestLoading] = useState(harvest === null);
+  const [harvestItemLoading, setHarvestItemLoading] = useState(harvestItems === null);
 
-  const [modal, setModal] = useState({
+  const [itemModal, setItemModal] = useState({
     category: null, // "besar" | "salai" | "langsir"
-    harvest: null,
+    harvest: null,  // still needed?
+    harvestItem: null,
   });
+
+  const [priceModal, setPriceModal] = useState({
+    category: null, // "besar" | "salai" | "langsir"
+    price: null,
+    harvest: null
+  })
 
   useEffect(() => {
     if (harvest !== null) return;
 
-    const loadHarvests = async () => {
+    const loadHarvest = async () => {
       try {
-        const res = await fetch(`/api/v1/fishery/cycle/harvest/${cycleId}`, {
+        const res = await fetch(`/api/v1/fishery/harvest/${cycleId}`, {
           headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
         });
         const json = await res.json();
-        onDataLoaded(json.data || []);
+        console.log('--- harvest : ', json)
+        onHarvestLoaded(json.data || []);
       } catch (err) {
         console.error(err);
       } finally {
-        setLoading(false);
+        setHarvestLoading(false);
       }
     };
 
-    loadHarvests();
-  }, [harvest, cycleId, onDataLoaded]);
+    loadHarvest();
+  }, [harvest, cycleId, onHarvestLoaded]);
 
-  const list = harvest || [];
+  useEffect(() => {
+    if (harvest == null) return;
+    if (!harvest?.pool_cycle_id) return;
+    if (harvestItems !== null) return;
 
-  const besarHarvests = list.filter((h) => h.category === 'besar');
-  const salaiHarvests = list.filter((h) => h.category === 'salai');
-  const langsirHarvests = list.filter((h) => h.category === 'langsir');
+    const loadHarvestItems = async () => {
+      try {
+        const res = await fetch(`/api/v1/fishery/harvest-item/${cycleId}`, {
+          headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
+        });
+        const json = await res.json();
+        console.log('--- harvest item: ', json)
+        onHarvestItemsLoaded(json.data || []);
+
+      } catch (err) {
+        console.error(err);
+      } finally {
+        setHarvestItemLoading(false);
+      }
+    }
+
+    loadHarvestItems();
+  }, [harvest, harvestItems, onHarvestItemsLoaded])
+
+  const harvestItemList = harvestItems || [];
+
+  const adultHarvests = harvestItemList.filter((h) => h.category === 'besar');
+  const smokedHarvests = harvestItemList.filter((h) => h.category === 'salai');
+  const transferHarvests = harvestItemList.filter((h) => h.category === 'langsir');
 
   function openModal({category, existing}) {
-    setModal({ category: category, harvest: existing });
+    setItemModal({ category: category, harvest: existing, harvestItem: existing });
   }
 
   function closeModal() {
-    setModal({ category: null, harvest: null })
+    setItemModal({ category: null, harvest: null, harvestItem: null });
   }
 
-  function upsertHarvest(updatedHarvest) {
-    const current = harvest || [];
+  function openPriceModal({category, price}) {
+    setPriceModal({
+      category: category,
+      price: price
+    })
+  }
+
+  function closePriceModal() {
+    setPriceModal({ category: null, price: null })
+  }
+
+  function upsertHarvestItem(updatedHarvest) {
+    const current = harvestItems || [];
     const exists = current.some((h) => h.id === updatedHarvest.id);
 
     if (exists) {
-      onDataLoaded(
+      onHarvestItemsLoaded(
         current.map((h) => (h.id === updatedHarvest.id ? updatedHarvest : h))
       );
     } else {
-      onDataLoaded([...current, updatedHarvest]);
+      onHarvestItemsLoaded([...current, updatedHarvest]);
     }
+  }
+
+  // function upsertHarvest(updatedHarvest) {
+  //   const current = harvest || [];
+  //   const exists = current.some((h) => h.id === updatedHarvest.id);
+
+  //   if (exists) {
+  //     onDataLoaded(
+  //       current.map((h) => (h.id === updatedHarvest.id ? updatedHarvest : h))
+  //     );
+  //   } else {
+  //     onDataLoaded([...current, updatedHarvest]);
+  //   }
+  // }
+
+  function updateHarvestPrice(updatedHarvestPrice) {
+    const newHarvestData = {
+      ...harvest,
+      ...updatedHarvestPrice
+    }
+    onHarvestLoaded(newHarvestData);
   }
 
   function formatHarvestDay(dateStr) {
@@ -87,13 +156,39 @@ export default function FisheryCycleHarvestTab({
     );
   }
 
+  
+
+  function getCategoryPrice(category) {
+    if (harvest !== null) {
+      if (category == 'besar') {
+        return harvest.adult_price;
+      }
+      if (category == 'salai') {
+        return harvest.smoked_price;
+      }
+      if (category == 'langsir') {
+        return harvest.transfer_price;
+      }
+    }
+    return '';
+  }
+
   function renderCategorySection(category, items) {
     const title = CATEGORY_LABELS[category];
+    const price = getCategoryPrice(category);
+    console.log('GGGGG ITEMS: ', items)
 
     return (
-      <div className="fishery-detail-section">
-        <div className="fishery-section-header">
+      <div className="fishery-detail-section fishery-detail-harvest-section">
+        <div className="fishery-section-header-title">
           <h2 className="fishery-detail-section-title">{title}</h2>
+        </div>
+        <div className="fishery-section-header">
+          {/* <h2 className="fishery-detail-section-title">{title}</h2> */}
+          <div className="fishery-harvest-price-container">
+            <div className="fishery-harvest-price-label">Harga</div>
+            <div className="fishery-harvest-price" onClick={() => openPriceModal({category: category, price: price})}>RP.{price}</div>
+          </div>
           <button className="fishery-add-btn" onClick={() => openModal({category: category, existing: null})}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
               <line x1="12" y1="5" x2="12" y2="19" />
@@ -114,8 +209,8 @@ export default function FisheryCycleHarvestTab({
                   <tr>
                     <th>Hari/Tgl</th>
                     <th>Pembeli</th>
-                    <th className="text-right">Jumlah timbang</th>
-                    <th className="text-right">Jumlah KG</th>
+                    <th className="text-right">Jml timbang</th>
+                    <th className="text-right">Jml KG</th>
                     <th className="text-right">Total KG</th>
                   </tr>
                 </thead>
@@ -139,7 +234,7 @@ export default function FisheryCycleHarvestTab({
                     <td className="text-right fishery-table-grand-total">
                       {items.reduce((sum, h) => sum + Number(h.extra_kg), 0)} KG
                     </td>
-                    <td className="text-right fishery-table-grand-total">
+                    <td className="text-right fishery-table-grand-total underline">
                       {items.reduce((sum, h) => sum + totalHarvestKg(h), 0)} KG
                     </td>
                   </tr>
@@ -154,31 +249,59 @@ export default function FisheryCycleHarvestTab({
 
   return (
     <>
-      {loading ? (
+      {harvestLoading ? (
         <div className="fishery-detail-section">
           <div className="fishery-info-card">
-            <p className="fishery-empty">Loading...</p>
+            <p className="fishery-empty">Loading harvest data...</p>
           </div>
         </div>
       ) : (
         <>
-          {renderCategorySection('besar', besarHarvests)}
-
-          {renderCategorySection('salai', salaiHarvests)}
-
-          {renderCategorySection('langsir', langsirHarvests)}
+          <>
+            {harvest?.pool_cycle_id ? (
+              <>
+                {
+                  harvestItemLoading ? (
+                    <p>Loading Harvest Item...</p>
+                  ) : (
+                    <>
+                      {renderCategorySection('besar', adultHarvests)}
+                      {renderCategorySection('salai', smokedHarvests)}
+                      {renderCategorySection('langsir', transferHarvests)}
+                    </>
+                  )
+                }
+              </>
+            ) : (
+              <>
+                <div>HARVEST NOT EXISTS</div>
+              </>
+            )}
+          </>
         </>
       )}
 
-      <HarvestModal
-        open={modal.category !== null}
-        harvest={modal.harvest}
+      <HarvestItemModal
+        open={itemModal.category !== null}
+        // harvest={itemModal.harvest}
+        harvestItem={itemModal.harvestItem}
+        harvestId={harvest?.id}
         cycleId={cycleId}
         onClose={closeModal}
-        onSaved={upsertHarvest}
-        category={modal.category}
+        onSaved={upsertHarvestItem}
+        category={itemModal.category}
       />
-      
+
+      <HarvestPriceModal
+        open={priceModal.category !== null}
+        price={priceModal.price}
+        harvest={harvest}
+        cycleId={cycleId}
+        onClose={closePriceModal}
+        onSaved={updateHarvestPrice}
+        category={priceModal.category}
+      />
+
     </>
   );
 }

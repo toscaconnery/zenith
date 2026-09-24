@@ -8,37 +8,38 @@ const getDefaultForm = () => ({
   extra_kg: 0,
 });
 
-export default function HarvestModal({
+export default function HarvestItemModal({
   open,
-  harvest,
+  harvestItem,
   cycleId,
+  harvestId,
   onClose,
   onSaved,
   category,
 }) {
   const [form, setForm] = useState(getDefaultForm());
   const [error, setError] = useState('');
-  const isEdit = !!harvest;
-  const editId = harvest ? harvest.id : null;
+  const isEdit = !!harvestItem;
+  const editId = harvestItem ? harvestItem.id : null;
 
   useEffect(() => {
     if (!open) return;
 
-    if (harvest) {
+    if (harvestItem) {
       setForm({
-        harvest_date: new Date(harvest.harvest_date)
+        harvest_date: new Date(harvestItem.harvest_date)
           .toISOString()
           .split('T')[0],
-        name: harvest.name,
-        scale_count: Number(harvest.scale_count),
-        extra_kg: Number(harvest.extra_kg),
+        name: harvestItem.name,
+        scale_count: Number(harvestItem.scale_count),
+        extra_kg: Number(harvestItem.extra_kg),
       });
     } else {
       setForm(getDefaultForm());
     }
 
     setError('');
-  }, [open, harvest]);
+  }, [open, harvestItem]);
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -59,14 +60,24 @@ export default function HarvestModal({
     }
 
     try {
-      if (harvest) {
-        console.log('>> harvest : ', harvest.volume)
+      if (harvestItem) {
+        console.log('>> harvest : ', harvestItem.volume)
       }
+
+      console.log('AAAAAA', {
+        harvest_id: harvestId,
+        category: category,
+        pool_cycle_id: cycleId,
+        harvest_date: form.harvest_date,
+        name: form.name,
+        scale_count: form.scale_count,
+        extra_kg: form.extra_kg
+      })
 
       const res = await fetch(
         isEdit
-          ? '/api/v1/fishery/cycle/harvest/edit'
-          : '/api/v1/fishery/cycle/harvest/add',
+          ? '/api/v1/fishery/harvest-item/edit'
+          : '/api/v1/fishery/harvest-item/add',
         {
           method: 'POST',
           headers: {
@@ -74,7 +85,7 @@ export default function HarvestModal({
             Authorization: `Bearer ${localStorage.getItem('token')}`,
           },
           body: JSON.stringify({
-            harvest_id: harvest ? harvest.id : null,
+            harvest_id: harvestId,
             category: category,
             pool_cycle_id: cycleId,
             harvest_date: form.harvest_date,
@@ -87,14 +98,18 @@ export default function HarvestModal({
 
       const json = await res.json();
 
+      console.log('DATA AFTER ITEM CREATION:', json)
+
       if (!json.success) {
         setError(json.message || 'Gagal menyimpan data panen.');
         toast.error(json.message || 'Gagal menyimpan data panen.');
         return;
       }
 
-      const updatedHarvest = {
-        id: harvest ? harvest.id : json.data.harvestId,
+      const updatedHarvestItem = {
+        id: harvestItem ? harvestItem.id : json.data.harvestItemId,
+        pool_cycle_id: parseInt(cycleId),
+        harvest_id: harvestId,
         category: category,
         harvest_date: form.harvest_date,
         name: form.name,
@@ -102,7 +117,7 @@ export default function HarvestModal({
         extra_kg: Number(form.extra_kg),
       }
 
-      onSaved(updatedHarvest);
+      onSaved(updatedHarvestItem);
       onClose();
 
       toast.success(
@@ -161,7 +176,10 @@ export default function HarvestModal({
                 type="number"
                 min="0"
                 value={form.scale_count}
-                onChange={e => setForm({ ...form, scale_count: e.target.value })}
+                onChange={e => {
+                  const cleanValue = e.target.value.replace(/^0+(?=\d)/, '');
+                  setForm({ ...form, scale_count: cleanValue });
+                }}
                 placeholder="mis. 6"
                 required
               />
@@ -173,7 +191,10 @@ export default function HarvestModal({
                 type="number"
                 min="0"
                 value={form.extra_kg}
-                onChange={e => setForm({ ...form, extra_kg: e.target.value })}
+                onChange={e => {
+                  const cleanValue = e.target.value.replace(/^0+(?=\d)/, '');
+                  setForm({ ...form, extra_kg: cleanValue });
+                }}
                 placeholder="mis. 15"
                 required
               />

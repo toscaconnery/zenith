@@ -152,10 +152,10 @@ export default function FisheryCycleInfoTab({cycleId, cycle, pool, onDataLoaded}
                 <div className="stat-value">3</div>
                 <div className="stat-label">Bulan</div>
               </div>
-              <div className="fishery-stat-card fishery-stat-cycle-card">
+              {/* <div className="fishery-stat-card fishery-stat-cycle-card">
                 <div className="stat-value">10.000</div>
                 <div className="stat-label">Ekor</div>
-              </div>
+              </div> */}
             </div>
 
             <div className="fishery-detail-section">
