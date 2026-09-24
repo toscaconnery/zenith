@@ -115,19 +115,6 @@ export default function FisheryCycleHarvestTab({
     }
   }
 
-  // function upsertHarvest(updatedHarvest) {
-  //   const current = harvest || [];
-  //   const exists = current.some((h) => h.id === updatedHarvest.id);
-
-  //   if (exists) {
-  //     onDataLoaded(
-  //       current.map((h) => (h.id === updatedHarvest.id ? updatedHarvest : h))
-  //     );
-  //   } else {
-  //     onDataLoaded([...current, updatedHarvest]);
-  //   }
-  // }
-
   function updateHarvestPrice(updatedHarvestPrice) {
     const newHarvestData = {
       ...harvest,
@@ -139,10 +126,10 @@ export default function FisheryCycleHarvestTab({
   function formatHarvestDay(dateStr) {
     if (!dateStr) return '-';
     return new Intl.DateTimeFormat('id-ID', {
-      weekday: 'long',
+      weekday: 'short',
       day: '2-digit',
       month: '2-digit',
-      year: 'numeric',
+      year: '2-digit',
     }).format(new Date(dateStr));
   }
 
@@ -176,7 +163,6 @@ export default function FisheryCycleHarvestTab({
   function renderCategorySection(category, items) {
     const title = CATEGORY_LABELS[category];
     const price = getCategoryPrice(category);
-    console.log('GGGGG ITEMS: ', items)
 
     return (
       <div className="fishery-detail-section fishery-detail-harvest-section">
@@ -184,7 +170,6 @@ export default function FisheryCycleHarvestTab({
           <h2 className="fishery-detail-section-title">{title}</h2>
         </div>
         <div className="fishery-section-header">
-          {/* <h2 className="fishery-detail-section-title">{title}</h2> */}
           <div className="fishery-harvest-price-container">
             <div className="fishery-harvest-price-label">Harga</div>
             <div className="fishery-harvest-price" onClick={() => openPriceModal({category: category, price: price})}>RP.{price}</div>
