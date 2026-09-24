@@ -86,6 +86,7 @@ export default function HarvestItemModal({
           },
           body: JSON.stringify({
             harvest_id: harvestId,
+            harvest_item_id: harvestItem?.id,
             category: category,
             pool_cycle_id: cycleId,
             harvest_date: form.harvest_date,
@@ -97,8 +98,6 @@ export default function HarvestItemModal({
       );
 
       const json = await res.json();
-
-      console.log('DATA AFTER ITEM CREATION:', json)
 
       if (!json.success) {
         setError(json.message || 'Gagal menyimpan data panen.');

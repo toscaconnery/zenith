@@ -43,11 +43,12 @@ Route::post('/v1/fishery/cycle/expense/edit', [FisheryCycleController::class, 'u
 Route::get('/v1/fishery/harvest/{cycleId}', [FisheryHarvestController::class, 'getHarvestByCycle'])->middleware('auth:sanctum');
 Route::post('/v1/fishery/harvest-price', [FisheryHarvestController::class, 'updateHarvestPrice'])->middleware('auth:sanctum');
 
-Route::get('/v1/fishery/harvest-item/{cycleId}', [FisheryHarvestItemController::class, 'getHarvestItemByCycle'])->middleware('auth:sanctum');
-Route::post('/v1/fishery/harvest-item/add', [FisheryHarvestItemController::class, 'store'])->middleware('auth:sanctum');     // probably need to update to harvest item
-Route::post('/v1/fishery/harvest-item/edit', [FisheryHarvestController::class, 'update'])->middleware('auth:sanctum');    // probably need to update to harvest item
+Route::get('/v1/fishery/harvest-item/{cycleId}', [FisheryHarvestItemController::class, 'getHarvestItemsByCycle'])->middleware('auth:sanctum');
+Route::post('/v1/fishery/harvest-item/add', [FisheryHarvestItemController::class, 'store'])->middleware('auth:sanctum');
+Route::post('/v1/fishery/harvest-item/edit', [FisheryHarvestItemController::class, 'update'])->middleware('auth:sanctum');    // probably need to update to harvest item
 
 // Fishery report endpoints
-Route::get('/v1/fishery/report/expense/{cycleId}', [FisheryReportController::class, 'expenseReport'])->middleware('auth:sanctum');
-Route::get('/v1/fishery/report/harvest/{cycleId}', [FisheryReportController::class, 'harvestReport'])->middleware('auth:sanctum');
+Route::get('/v1/fishery/report/general/{cycleId}', [FisheryReportController::class, 'generalPageReport'])->middleware('auth:sanctum');
+Route::get('/v1/fishery/report/expense/{cycleId}', [FisheryReportExcelController::class, 'expenseReport'])->middleware('auth:sanctum');
+Route::get('/v1/fishery/report/harvest/{cycleId}', [FisheryReportExcelController::class, 'harvestReport'])->middleware('auth:sanctum');
 // Route::get('/v1/fishery/report/profit/{cycleId}', [FisheryReportController::class, 'harvestReport'])->middleware('auth:sanctum');

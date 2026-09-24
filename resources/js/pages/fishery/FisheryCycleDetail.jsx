@@ -80,12 +80,12 @@ export default function FisheryCycleDetail() {
           >
             Panen
           </button>
-          {/* <button
+          <button
             className={`fishery-tab ${activeTab === 'laporan' ? 'fishery-tab--active' : ''}`}
             onClick={() => setActiveTab('laporan')}
           >
             Laporan
-          </button> */}
+          </button>
         </div>
 
         {activeTab === 'info' && (

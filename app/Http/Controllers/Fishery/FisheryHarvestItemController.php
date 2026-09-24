@@ -22,7 +22,7 @@ class FisheryHarvestItemController extends Controller
      *
      * URL: { cycleId: int }
      */
-    public function getHarvestItemByCycle(Request $request, int $cycleId): JsonResponse
+    public function getHarvestItemsByCycle(Request $request, int $cycleId): JsonResponse
     {
         $cycle = $request->user()
             ->fisheryPoolCycles()
@@ -47,11 +47,12 @@ class FisheryHarvestItemController extends Controller
     }
 
     /**
-     * Create a new harvest for a fishery pool cycle owned by the authenticated user.
+     * Create a new harvest item for a fishery pool cycle owned by the authenticated user.
      *
      * URL: POST /v1/fishery/harvest-item/add
      *
      * Body: {
+     *   "harvest_id": int,
      *   "pool_cycle_id": int,
      *   "category": "besar"|"salai"|"langsir",
      *   "harvest_date": "Y-m-d",
@@ -101,22 +102,25 @@ class FisheryHarvestItemController extends Controller
     }
 
     /**
-     * Update an existing harvest for a fishery pool cycle owned by the authenticated user.
+     * Update an existing harvest item for a fishery pool cycle owned by the authenticated user.
      *
-     * URL: POST /v1/fishery/harvest/edit
+     * URL: POST /v1/fishery/harvest-item/edit
      *
      * Body: {
+     *   "harvest_item_id": int,
      *   "harvest_id": int,
      *   "pool_cycle_id": int,
-     *   ...same fields as add
+     *   "harvest_date": "Y-m-d",
+     *   "name": string,
+     *   "scale_count": int,
+     *   "extra_kg": int
      * }
      */
     public function update(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'harvest_id' => ['required', 'integer'],
+            'harvest_item_id' => ['required', 'integer'],
             'pool_cycle_id' => ['required', 'integer'],
-            'category' => ['required', 'in:besar,salai,langsir'],
             'harvest_date' => ['required', 'date'],
             'name' => ['required', 'string', 'max:100'],
             'scale_count' => ['required', 'integer', 'min:0'],
@@ -135,19 +139,18 @@ class FisheryHarvestItemController extends Controller
             ], 404);
         }
 
-        $harvest = $cycle->harvests()
-            ->whereKey($validated['harvest_id'])
+        $harvestItem = $cycle->harvestItems()
+            ->whereKey($validated['harvest_item_id'])
             ->first();
 
-        if (! $harvest) {
+        if (! $harvestItem) {
             return response()->json([
                 'success' => false,
                 'message' => 'Data panen tidak ditemukan.',
             ], 404);
         }
 
-        $harvest->update([
-            'category' => $validated['category'],
+        $harvestItem->update([
             'harvest_date' => $validated['harvest_date'],
             'name' => $validated['name'],
             'scale_count' => (int) $validated['scale_count'],
@@ -157,7 +160,7 @@ class FisheryHarvestItemController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Data panen berhasil diperbarui.',
-            'data' => ['harvestId' => $harvest->id],
+            'data' => ['harvestItemId' => $harvestItem->id],
         ]);
     }
 }

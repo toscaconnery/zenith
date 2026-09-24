@@ -103,7 +103,7 @@ export default function FisheryHeader({ backTo, compact }) {
           <div className="fishery-navbar-user">
             {/* <span className="fishery-navbar-username">{user.name}</span> */}
             <button className="fishery-navbar-logout" onClick={handleLogout}>
-              <LogOut size={14} />
+              <LogOut className="navbar-logout-icon" size={14} />
               <span>Logout</span>
             </button>
           </div>

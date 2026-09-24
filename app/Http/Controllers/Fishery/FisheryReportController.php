@@ -21,99 +21,41 @@ use Symfony\Component\HttpFoundation\Response;
 
 class FisheryReportController extends Controller
 {
-    /** Row holding the report title. */
-    private const TITLE_ROW = 5;
+    public function generalPageReport(Request $request, int $cycleId): Response
+    {
+        $cycle = $request->user()
+            ->fisheryPoolCycles()
+            ->with('pool')
+            ->whereKey($cycleId)
+            ->first();
 
-    /** Row holding the table header ("No.", "Hari/Tanggal", ...). */
-    private const HEADER_ROW = 12;
+        if (! $cycle) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Siklus tidak ditemukan.',
+            ], 404);
+        }
 
-    /** First row holding expense data. */
-    private const FIRST_DATA_ROW = 13;
+        $expenses = $cycle->expenses()
+            ->get();
 
-    /** Last column of the table ("X"). */
-    private const LAST_COLUMN = 24;
+        $harvest = $cycle->harvest()
+            ->first();
 
-    /** First column of the "Jumlah" (amount) block ("U"). */
-    private const AMOUNT_FIRST_COLUMN = 21;
+        $harvestItems = $cycle->harvestItems()
+            ->get();
 
-    /** Number of empty spacer rows above the title. */
-    private const SPACER_ROWS = 4;
+        
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'expenses' => $expenses,
+                'harvest' => $harvest,
+                'harvestItems' => $harvestItems,
+            ],
+        ]);
+    }
 
-    /** Row heights (in points) taken from excel/Biaya.xlsx. */
-    private const SPACER_ROW_HEIGHT = 9;
-
-    private const TITLE_ROW_HEIGHT = 20.4;
-
-    private const HEADER_ROW_HEIGHT = 31.5;
-
-    private const DATA_ROW_HEIGHT = 16;
-
-    private const DEFAULT_ROW_HEIGHT = 16.8;
-
-    /** Roughly how many characters fit on a single line of the merged "Uraian" column. */
-    private const DESCRIPTION_CHARS_PER_LINE = 40;
-
-    /** Rupiah number format used by the reference workbook. */
-    private const CURRENCY_FORMAT = '_-* #,##0_-;\-* #,##0_-;_-* "-"_-;_-@_-';
-
-    /**
-     * Column widths, matching excel/Biaya.xlsx. Only the leading column of each
-     * merged group determines the visual width.
-     *
-     * @var array<string, float>
-     */
-    private const COLUMN_WIDTHS = [
-        'A' => 6, 'B' => 4, 'C' => 4, 'D' => 4,
-        'E' => 3, 'F' => 3, 'G' => 3, 'H' => 3, 'I' => 3,
-        'J' => 4, 'K' => 4, 'L' => 4, 'M' => 4,
-        'N' => 4, 'O' => 4, 'P' => 4, 'Q' => 4,
-        'R' => 4, 'S' => 4, 'T' => 4,
-        'U' => 4, 'V' => 4, 'W' => 4, 'X' => 4,
-    ];
-
-    /** Rows of the harvest ("PANEN") report sheet. */
-    private const HARVEST_TITLE_ROW = 2;
-
-    /** First row of the two-row header (rows 4-5). */
-    private const HARVEST_HEADER_ROW = 4;
-
-    /** First row holding harvest data. */
-    private const HARVEST_FIRST_DATA_ROW = 6;
-
-    /** Last column of the harvest table ("H"). */
-    private const HARVEST_LAST_COLUMN = 8;
-
-    /** One "timbang" equals this many kilograms (see resources/js/utils/converter.js). */
-    private const HARVEST_KG_PER_TIMBANG = 45;
-
-    /** Row heights (in points) taken from excel/Panen.xlsx. */
-    private const HARVEST_TITLE_ROW_HEIGHT = 20.4;
-
-    private const HARVEST_HEADER_FIRST_ROW_HEIGHT = 23.25;
-
-    private const HARVEST_HEADER_SECOND_ROW_HEIGHT = 27.75;
-
-    private const HARVEST_DATA_ROW_HEIGHT = 24.95;
-
-    /** "Kg" number format used by excel/Panen.xlsx. */
-    private const KG_FORMAT = '_(* #,##0_);_(* \(#,##0\);_(* "-"??_);_(@_)';
-
-    /**
-     * Column widths of the harvest report, matching excel/Panen.xlsx.
-     *
-     * @var array<string, float>
-     */
-    private const HARVEST_COLUMN_WIDTHS = [
-        'A' => 5, 'B' => 19.71, 'C' => 21, 'D' => 4.57,
-        'E' => 13.29, 'F' => 5.57, 'G' => 7.57, 'H' => 10.29,
-    ];
-
-    /**
-     * Download an XLSX expense (biaya) report for a fishery pool cycle
-     * owned by the authenticated user.
-     *
-     * URL: GET /v1/fishery/report/expense/{cycleId}
-     */
     public function expenseReport(Request $request, int $cycleId): Response
     {
         $cycle = $request->user()
@@ -128,6 +70,7 @@ class FisheryReportController extends Controller
                 'message' => 'Siklus tidak ditemukan.',
             ], 404);
         }
+        
 
         $expenses = $cycle->expenses()
             ->orderBy('id')
