@@ -9,6 +9,22 @@ const CATEGORY_LABELS = {
   langsir: 'Panen Langsir',
 };
 
+function useIsMobile() {
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined' && window.matchMedia('(max-width: 640px)').matches
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia('(max-width: 640px)');
+    const onChange = (e) => setIsMobile(e.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  return isMobile;
+}
+
 export default function FisheryCycleHarvestTab({
   cycleId,
   harvest,
@@ -31,6 +47,8 @@ export default function FisheryCycleHarvestTab({
     price: null,
     harvest: null
   })
+
+  const isMobile = useIsMobile();
 
   useEffect(() => {
     if (harvest !== null) return;
@@ -164,6 +182,10 @@ export default function FisheryCycleHarvestTab({
     const title = CATEGORY_LABELS[category];
     const price = getCategoryPrice(category);
 
+    const totalTimbang = items.reduce((sum, h) => sum + Number(h.scale_count), 0);
+    const totalExtraKg = items.reduce((sum, h) => sum + Number(h.extra_kg), 0);
+    const totalAllKg = items.reduce((sum, h) => sum + totalHarvestKg(h), 0);
+
     return (
       <div className="fishery-detail-section fishery-detail-harvest-section">
         <div className="fishery-section-header-title">
@@ -189,42 +211,95 @@ export default function FisheryCycleHarvestTab({
             </div>
           ) : (
             <div className="fishery-table-wrap">
-              <table className="fishery-table">
-                <thead>
-                  <tr>
-                    <th>Hari/Tgl</th>
-                    <th>Pembeli</th>
-                    <th className="text-right">Jml timbang</th>
-                    <th className="text-right">Jml KG</th>
-                    <th className="text-right">Total KG</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {sortByDate(items).map((h) => (
-                    <tr key={h.id} onClick={() => openModal({category: category, existing: h})} style={{ cursor: 'pointer' }}>
-                      <td>{formatHarvestDay(h.harvest_date)}</td>
-                      <td>{h.name}</td>
-                      <td className="text-right">{h.scale_count} Timbang</td>
-                      <td className="text-right">{h.extra_kg} KG</td>
-                      <td className="text-right fishery-table-total">{totalHarvestKg(h)} KG</td>
+              {isMobile ? (
+                <table className="fishery-table fishery-table-harvest-mobile">
+                  <thead>
+                    <tr>
+                      <th>Pembeli / Tanggal</th>
+                      <th className="text-right">Timbang / KG</th>
+                      <th className="text-right">Total KG</th>
                     </tr>
-                  ))}
-                </tbody>
-                <tfoot>
-                  <tr>
-                    <td colSpan="2" className="text-right fishery-table-grand-label">Total</td>
-                    <td className="text-right fishery-table-grand-total">
-                      {items.reduce((sum, h) => sum + Number(h.scale_count), 0)} Timbang
-                    </td>
-                    <td className="text-right fishery-table-grand-total">
-                      {items.reduce((sum, h) => sum + Number(h.extra_kg), 0)} KG
-                    </td>
-                    <td className="text-right fishery-table-grand-total underline">
-                      {items.reduce((sum, h) => sum + totalHarvestKg(h), 0)} KG
-                    </td>
-                  </tr>
-                </tfoot>
-              </table>
+                  </thead>
+                  <tbody>
+                    {sortByDate(items).map((h) => (
+                      <tr key={h.id} onClick={() => openModal({category: category, existing: h})} style={{ cursor: 'pointer' }}>
+                        <td>
+                          <div className="fishery-table-cell-name">{h.name}</div>
+                          <div className="fishery-table-cell-date">{formatHarvestDay(h.harvest_date)}</div>
+                        </td>
+                        <td className="text-right">
+                          <div className="table-inner-cell-number-container">
+                            <div className="text-bold">{h.scale_count}</div> 
+                            <div className="ml-3">Timbang</div>
+                          </div>
+                          <div className="table-inner-cell-number-container">
+                            <div className="text-bold">{h.extra_kg}</div> 
+                            <div className="ml-3">KG</div>
+                          </div>
+                        </td>
+                        <td className="text-right fishery-table-total">{totalHarvestKg(h)} KG</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                  <tfoot>
+                    <tr>
+                      <td className="text-right fishery-table-grand-label">Total</td>
+                      {/* <td className="text-right fishery-table-grand-total">
+                        <div>{totalTimbang} Timbang</div>
+                        <div className="fishery-table-grand-sub">{totalExtraKg} KG</div>
+                      </td> */}
+                      <td className="text-right">
+                          <div className="table-inner-cell-number-container">
+                            <div className="text-bold">{totalTimbang}</div> 
+                            <div className="ml-3">Timbang</div>
+                          </div>
+                          <div className="table-inner-cell-number-container">
+                            <div className="text-bold">{totalExtraKg}</div> 
+                            <div className="ml-3">KG</div>
+                          </div>
+                        </td>
+                      <td className="text-right fishery-table-grand-total underline">{totalAllKg} KG</td>
+                    </tr>
+                  </tfoot>
+                </table>
+              ) : (
+                <table className="fishery-table">
+                  <thead>
+                    <tr>
+                      <th>Hari/Tgl</th>
+                      <th>Pembeli</th>
+                      <th className="text-right">Jml timbang</th>
+                      <th className="text-right">Jml KG</th>
+                      <th className="text-right">Total KG</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {sortByDate(items).map((h) => (
+                      <tr key={h.id} onClick={() => openModal({category: category, existing: h})} style={{ cursor: 'pointer' }}>
+                        <td>{formatHarvestDay(h.harvest_date)}</td>
+                        <td>{h.name}</td>
+                        <td className="text-right">{h.scale_count} Timbang</td>
+                        <td className="text-right">{h.extra_kg} KG</td>
+                        <td className="text-right fishery-table-total">{totalHarvestKg(h)} KG</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                  <tfoot>
+                    <tr>
+                      <td colSpan="2" className="text-right fishery-table-grand-label">Total</td>
+                      <td className="text-right fishery-table-grand-total">
+                        {totalTimbang} Timbang
+                      </td>
+                      <td className="text-right fishery-table-grand-total">
+                        {totalExtraKg} KG
+                      </td>
+                      <td className="text-right fishery-table-grand-total underline">
+                        {totalAllKg} KG
+                      </td>
+                    </tr>
+                  </tfoot>
+                </table>
+              )}
             </div>
           )}
         </div>
