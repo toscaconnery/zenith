@@ -3,9 +3,10 @@ import { formatDateIDN } from '../../../utils/formatter';
 import SingleExcelReportDownloadBtn from '../Report/SingleExcelReportDownloadBtn';
 import EndCycleBtn from './EndCycleBtn';
 
-export default function FisheryCycleInfoTab({cycleId, cycle, pool, onDataLoaded}) {
+export default function FisheryCycleInfoTab({cycleId, cycle, pool, onDataLoaded, feedWeight}) {
 
   const [loading, setLoading] = useState(!(cycle && pool));
+  // const [totalFeed, setTotalFeed] = useState(feedWeight);
 
   useEffect(() => {
     // If we already have the data, no need to fetch again
@@ -23,17 +24,18 @@ export default function FisheryCycleInfoTab({cycleId, cycle, pool, onDataLoaded}
         const cycleJson = await cycleRes.json();
         const fetchedCycle = cycleJson.data;
 
-        // Fetch pool data using the cycle's pool_id
-        const poolRes = await fetch(`/api/v1/fishery/pool/${fetchedCycle.pool_id}`, {
+        const feedRes = await fetch(`/api/v1/fishery/cycle/feeds-used/${cycleId}`, {
           headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
-        });
-        const poolJson = await poolRes.json();
-        const fetchedPool = poolJson.data;
+        })
+        const feedJson = await feedRes.json();
+
+        const totalFeedWeight = feedJson.data.reduce((sumWeight, item) => sumWeight + (item.volume * item.feed.weight), 0);
 
         // Pass both up to the parent so it can cache them
         onDataLoaded({
           cycle: fetchedCycle,
-          pool: fetchedPool,
+          pool: fetchedCycle.pool,
+          feedWeight: totalFeedWeight,
         });
       } catch (error) {
         console.error(error);
@@ -49,6 +51,23 @@ export default function FisheryCycleInfoTab({cycleId, cycle, pool, onDataLoaded}
     return <p className="fishery-empty">Loading...</p>;
   }
 
+  function formatFeedWeight (totalWeight) {
+    let total = totalWeight
+    let unit = 'KG'
+
+    if (totalWeight >= 10000) {
+      total = totalWeight / 1000
+      unit = 'Ton'
+    }
+    
+    return {
+      total,
+      unit
+    }
+  }
+
+  const displayedFeedWeight = formatFeedWeight(feedWeight);
+
   return (
     <>
       {
@@ -56,17 +75,13 @@ export default function FisheryCycleInfoTab({cycleId, cycle, pool, onDataLoaded}
           <>
             <div className="fishery-stats-cycle">
               <div className="fishery-stat-card fishery-stat-cycle-card">
-                <div className="stat-value">12 ton</div>
+                <div className="stat-value">{displayedFeedWeight.total} {displayedFeedWeight.unit}</div>
                 <div className="stat-label">Pakan</div>
               </div>
               <div className="fishery-stat-card fishery-stat-cycle-card">
                 <div className="stat-value">3</div>
                 <div className="stat-label">Bulan</div>
               </div>
-              {/* <div className="fishery-stat-card fishery-stat-cycle-card">
-                <div className="stat-value">10.000</div>
-                <div className="stat-label">Ekor</div>
-              </div> */}
             </div>
 
             <div className="fishery-detail-section">
