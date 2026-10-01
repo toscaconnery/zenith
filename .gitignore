@@ -7,6 +7,7 @@
 .phpunit.result.cache
 /.codex
 /.cursor/
+/.claude/
 /.idea
 /.nova
 /.phpunit.cache
@@ -28,3 +29,6 @@ Thumbs.db
 /tests/Feature/*
 /tests/Unit/*
 /excel/*
+.mcp.json
+boost.json
+.github/skills/

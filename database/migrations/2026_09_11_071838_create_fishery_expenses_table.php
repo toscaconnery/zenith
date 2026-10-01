@@ -18,10 +18,10 @@ return new class extends Migration
             $table->foreignId('feed_id')->nullable()->constrained('fishery_feeds');
             $table->string('description', 255)->comment('Uraian');
             $table->date('expense_date')->nullable();
-            $table->decimal('volume', 12, 1)->default(0);
+            $table->decimal('volume', 9, 2)->default(0);
             $table->string('unit', 20)->nullable()->comment('OH, Ekor, Bks, Kg, Sak, Bulan, Trip');
-            $table->decimal('unit_price', 12, 0)->default(0);
-            $table->decimal('amount', 14, 1)->default(0)->comment('Jumlah');
+            $table->integer('unit_price')->default(0);
+            $table->integer('amount')->default(0)->comment('Jumlah');
             $table->timestamps();
             $table->softDeletes();
         });

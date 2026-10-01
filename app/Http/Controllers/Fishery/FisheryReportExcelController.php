@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Fishery;
 use App\Http\Controllers\Controller;
 use App\Models\FisheryExpense;
 use App\Models\FisheryHarvest;
+use App\Models\FisheryHarvestItem;
+use App\Models\FisheryPoolCycle;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -108,6 +110,146 @@ class FisheryReportExcelController extends Controller
         'E' => 13.29, 'F' => 5.57, 'G' => 7.57, 'H' => 10.29,
     ];
 
+    /** Row holding the title of the profit report ("REKAP OK"). */
+    private const PROFIT_TITLE_ROW = 2;
+
+    /** Row holding the "PERIODE PEMELIHARAAN ..." line. */
+    private const PROFIT_PERIOD_ROW = 3;
+
+    /** First row of the two-row profit header (rows 6 and 7). */
+    private const PROFIT_HEADER_ROW = 6;
+
+    /** First row holding profit data. */
+    private const PROFIT_FIRST_DATA_ROW = 8;
+
+    /** First column of the profit table ("A"). */
+    private const PROFIT_FIRST_COLUMN = 1;
+
+    /** Last column of the profit table ("AG"). */
+    private const PROFIT_LAST_COLUMN = 33;
+
+    /** First column of the "BIAYA"/"PANEN" data grid ("D"). */
+    private const PROFIT_GRID_FIRST_COLUMN = 4;
+
+    /** Last column of the "BIAYA"/"PANEN" data grid ("AA"). */
+    private const PROFIT_GRID_LAST_COLUMN = 27;
+
+    /** Description ("Uraian") group of an expense row ("D:J"). */
+    private const PROFIT_EXPENSE_DESCRIPTION = [4, 10];
+
+    /** Volume column of an expense row ("K"). */
+    private const PROFIT_EXPENSE_VOLUME = 11;
+
+    /** Unit price ("Harga") column of an expense row ("L"). */
+    private const PROFIT_EXPENSE_PRICE = 12;
+
+    /** Amount ("Jumlah") group of an expense row ("M:P"). */
+    private const PROFIT_EXPENSE_AMOUNT = [13, 16];
+
+    /** Description ("Uraian") group of a harvest row ("Q:U"). */
+    private const PROFIT_HARVEST_DESCRIPTION = [17, 21];
+
+    /** Volume column of a harvest row ("V"). */
+    private const PROFIT_HARVEST_VOLUME = 22;
+
+    /** Unit price ("Harga") column of a harvest row ("W"). */
+    private const PROFIT_HARVEST_PRICE = 23;
+
+    /** Amount ("Jumlah") group of a harvest row ("X:AA"). */
+    private const PROFIT_HARVEST_AMOUNT = [24, 27];
+
+    /** "KEUNTUNGAN (Rp)" label column ("AB"). */
+    private const PROFIT_PROFIT_LABEL = 28;
+
+    /** "KEUNTUNGAN (Rp)" value column ("AD"). */
+    private const PROFIT_PROFIT_VALUE = 30;
+
+    /** "FCR (%)" label column ("AE"). */
+    private const PROFIT_FCR_LABEL = 31;
+
+    /** "FCR (%)" value column ("AG"). */
+    private const PROFIT_FCR_VALUE = 33;
+
+    /** Height of the row above the title, in points. */
+    private const PROFIT_SPACER_ROW_HEIGHT = 9.75;
+
+    /** Height of the title and the period row, in points. */
+    private const PROFIT_TITLE_ROW_HEIGHT = 17.6;
+
+    /** Height of the empty row between the period and the header, in points. */
+    private const PROFIT_PERIOD_SPACER_ROW_HEIGHT = 17.55;
+
+    /** Height of the first header row, in points. */
+    private const PROFIT_HEADER_ROW_HEIGHT = 31.5;
+
+    /** Height of the second header row, in points. */
+    private const PROFIT_HEADER_SECOND_ROW_HEIGHT = 18;
+
+    /** Height of a profit data row, in points. */
+    private const PROFIT_DATA_ROW_HEIGHT = 15.95;
+
+    /** Height of the "JUMLAH" row, in points. */
+    private const PROFIT_TOTAL_ROW_HEIGHT = 21.95;
+
+    /** Height of the first row below the "JUMLAH" row, in points. */
+    private const PROFIT_FOOTER_ROW_HEIGHT = 18;
+
+    /** Height of the closing row of the profit table, in points. */
+    private const PROFIT_LAST_FOOTER_ROW_HEIGHT = 15;
+
+    /** Default row height of the profit sheet, in points. */
+    private const PROFIT_DEFAULT_ROW_HEIGHT = 15;
+
+    /** One "timbang" of big-sized fish equals this many kilograms. */
+    private const PROFIT_BIG_FISH_KG_PER_TIMBANG = 45;
+
+    /** One "timbang" of fish transferred to another pool equals this many kilograms. */
+    private const PROFIT_TRANSFER_FISH_KG_PER_TIMBANG = 45;
+
+    /** One "timbang" of smoked (salai) fish equals this many kilograms. */
+    private const PROFIT_SMOKED_FISH_KG_PER_TIMBANG = 50;
+
+    /** Roughly how many characters fit on one line of the merged "Uraian" cell ("D:J"). */
+    private const PROFIT_DESCRIPTION_CHARS_PER_LINE = 26;
+
+    /** Volume number format of the "REKAP OK" sheet (a single decimal). */
+    // private const PROFIT_VOLUME_FORMAT = '_-* #,##0.0_-;\-* #,##0.0_-;_-* "-"_-;_-@_-';
+    // private const PROFIT_VOLUME_FORMAT = '#,##0.##';
+    private const PROFIT_VOLUME_FORMAT = '#,##0[.]##';
+
+    /** Percentage number format used for the FCR cell. */
+    private const PROFIT_FCR_FORMAT = '0.00%';
+
+    /**
+     * Column widths of the "REKAP OK" sheet, shifted left so the report starts at A.
+     *
+     * @var array<string, float>
+     */
+    private const PROFIT_COLUMN_WIDTHS = [
+        'A' => 5.7109375, 'B' => 5.140625, 'C' => 13.859375,
+        'D' => 3.7109375, 'E' => 3.7109375, 'F' => 3.7109375, 'G' => 3.7109375,
+        'H' => 3.7109375, 'I' => 3.7109375, 'J' => 3.7109375,
+        'K' => 8.140625, 'L' => 10.2890625,
+        'M' => 3.7109375, 'N' => 3.7109375, 'O' => 2.4296875, 'P' => 3.7109375,
+        'Q' => 3.7109375, 'R' => 3.7109375, 'S' => 3.7109375, 'T' => 3.7109375,
+        'U' => 3.7109375,
+        'V' => 8, 'W' => 8.7109375,
+        'X' => 3.7109375, 'Y' => 3.7109375, 'Z' => 2.5703125, 'AA' => 3.7109375,
+        'AB' => 8.7109375, 'AC' => 1.5703125, 'AD' => 14,
+        'AE' => 11.859375, 'AF' => 1.5703125, 'AG' => 7.5703125,
+    ];
+
+    /**
+     * Indonesian month names, indexed by the month number.
+     *
+     * @var array<int, string>
+     */
+    private const MONTH_NAMES_IDN = [
+        1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
+        5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
+        9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember',
+    ];
+
     /**
      * Download an XLSX expense (biaya) report for a fishery pool cycle
      * owned by the authenticated user.
@@ -198,6 +340,535 @@ class FisheryReportExcelController extends Controller
         }, $fileName, [
             'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         ]);
+    }
+
+    /**
+     * Download an XLSX profit (keuntungan) report for a fishery pool cycle
+     * owned by the authenticated user.
+     *
+     * URL: GET /v1/fishery/report/excel/profit/{cycleId}
+     */
+    public function profitExcelReport(Request $request, int $cycleId): Response
+    {
+        $cycle = $request->user()
+            ->fisheryPoolCycles()
+            ->with('pool')
+            ->whereKey($cycleId)
+            ->first();
+
+        if (! $cycle) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Siklus tidak ditemukan.',
+            ], 404);
+        }
+
+        // The report lists all harvests and every expense of the cycle; the feed of a
+        // feed expense is needed to turn a number of sacks into kilograms (FCR).
+        $harvestItems = $cycle->harvestItems()
+            ->orderBy('id')
+            ->get();
+
+        $expenses = $cycle->expenses()
+            ->with('feed')
+            ->orderBy('id')
+            ->get();
+
+        $spreadsheet = new Spreadsheet;
+        $sheet = $spreadsheet->getActiveSheet();
+        $sheet->setTitle('REKAP KEUNTUNGAN');
+
+        $this->buildProfitSheet($sheet, $cycle, $expenses, $harvestItems);
+
+        $fileName = "Rekap Keuntungan {$cycle->label}.xlsx";
+
+        return response()->streamDownload(function () use ($spreadsheet) {
+            $writer = new XlsxWriter($spreadsheet);
+
+            $writer->save('php://output');
+        }, $fileName, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ]);
+    }
+
+    /**
+     * Draw the "REKAP KEUNTUNGAN" worksheet, mirroring the "REKAP OK" sheet of
+     * excel/test.xlsx for a single cycle: the expenses ("BIAYA") on the left, the
+     * harvest ("PANEN") in the middle and the resulting profit ("KEUNTUNGAN") and
+     * feed conversion ratio ("FCR") of the cycle on the right.
+     *
+     * @param  Collection<int, FisheryExpense>  $expenses
+     * @param  Collection<int, FisheryHarvestItem>  $harvestItems
+     */
+    private function buildProfitSheet(
+        Worksheet $sheet,
+        FisheryPoolCycle $cycle,
+        Collection $expenses,
+        Collection $harvestItems,
+    ): void {
+        $medium = ['borderStyle' => Border::BORDER_MEDIUM, 'color' => ['rgb' => 'FF000000']];
+        $thin = ['borderStyle' => Border::BORDER_THIN, 'color' => ['rgb' => 'FF000000']];
+        $hair = ['borderStyle' => Border::BORDER_HAIR, 'color' => ['rgb' => 'FF000000']];
+        $none = ['borderStyle' => Border::BORDER_NONE];
+        $borderStyles = ['none' => $none, 'hair' => $hair, 'thin' => $thin, 'medium' => $medium];
+
+        // --- Column widths ---
+        foreach (self::PROFIT_COLUMN_WIDTHS as $column => $width) {
+            $sheet->getColumnDimension($column)->setWidth($width);
+        }
+
+        $sheet->getDefaultRowDimension()->setRowHeight(self::PROFIT_DEFAULT_ROW_HEIGHT);
+
+        /** Turn a block of the table into an A1-style range, e.g. "A8:G8". */
+        $range = fn (int $fromColumn, int $fromRow, int $toColumn, int $toRow): string => Coordinate::stringFromColumnIndex($fromColumn).$fromRow.':'.Coordinate::stringFromColumnIndex($toColumn).$toRow;
+
+        /** Apply an alignment (and optionally a number format) to a whole range. */
+        $alignRange = function (string $range, string $horizontal, string $vertical, bool $wrap = false, ?string $format = null) use ($sheet) {
+            $alignment = $sheet->getStyle($range)->getAlignment();
+
+            $alignment->setHorizontal($horizontal)->setVertical($vertical)->setWrapText($wrap);
+
+            if ($format !== null) {
+                $sheet->getStyle($range)->getNumberFormat()->setFormatCode($format);
+            }
+        };
+
+        /** Give a whole range the report font: Arial 11, optionally bold and/or larger. */
+        $fontRange = function (string $range, bool $bold = false, float $size = 11) use ($sheet) {
+            $sheet->getStyle($range)->getFont()->setName('Arial')->setSize($size)->setBold($bold);
+        };
+
+        /**
+         * Paint every cell of a profit row. `$kind` selects the horizontal outline of
+         * the row: the table rows only draw lines inside the "BIAYA"/"PANEN" grid,
+         * while the header and footer rows frame the table as a whole. Merged cells
+         * need their inner edges set too, so the outline is applied cell by cell.
+         */
+        $borderRow = function (int $rowNo, string $kind) use ($sheet, $borderStyles, $none) {
+            for ($column = self::PROFIT_FIRST_COLUMN; $column <= self::PROFIT_LAST_COLUMN; $column++) {
+                $inGrid = $column >= self::PROFIT_GRID_FIRST_COLUMN && $column <= self::PROFIT_GRID_LAST_COLUMN;
+
+                [$left, $right] = match ($kind) {
+                    // The two closing rows are single merged blocks without a grid.
+                    'footer_first' => $column === self::PROFIT_FIRST_COLUMN
+                        ? ['medium', null]
+                        : ($column === self::PROFIT_LAST_COLUMN ? [null, 'medium'] : [null, null]),
+                    'footer_last' => $column === self::PROFIT_LAST_COLUMN ? [null, 'thin'] : [null, null],
+                    default => $this->profitVerticalBorders($column),
+                };
+
+                [$top, $bottom] = match ($kind) {
+                    'header_first' => ['medium', 'thin'],
+                    'header_second' => ['hair', 'thin'],
+                    'data' => [$inGrid ? 'hair' : 'none', $inGrid ? 'hair' : 'none'],
+                    // The first data row closes the header with a thin line.
+                    'data_first' => ['thin', $inGrid ? 'hair' : 'none'],
+                    'total' => ['hair', 'thin'],
+                    'footer_first' => ['thin', 'thin'],
+                    'footer_last' => ['medium', 'none'],
+                    default => ['none', 'none'],
+                };
+
+                $borders = $sheet->getCell(Coordinate::stringFromColumnIndex($column).$rowNo)
+                    ->getStyle()
+                    ->getBorders();
+
+                $borders->getTop()->applyFromArray($borderStyles[$top]);
+                $borders->getBottom()->applyFromArray($borderStyles[$bottom]);
+                $borders->getLeft()->applyFromArray($left === null ? $none : $borderStyles[$left]);
+                $borders->getRight()->applyFromArray($right === null ? $none : $borderStyles[$right]);
+            }
+        };
+
+        // --- Title and period ---
+        $titleRow = self::PROFIT_TITLE_ROW;
+        $periodRow = self::PROFIT_PERIOD_ROW;
+
+        $sheet->getRowDimension(1)->setRowHeight(self::PROFIT_SPACER_ROW_HEIGHT);
+        $sheet->getRowDimension($titleRow)->setRowHeight(self::PROFIT_TITLE_ROW_HEIGHT);
+        $sheet->getRowDimension($periodRow)->setRowHeight(self::PROFIT_TITLE_ROW_HEIGHT);
+        $sheet->getRowDimension(5)->setRowHeight(self::PROFIT_PERIOD_SPACER_ROW_HEIGHT);
+
+        $sheet->mergeCells($range(self::PROFIT_FIRST_COLUMN, $titleRow, self::PROFIT_LAST_COLUMN, $titleRow));
+        $sheet->setCellValue('A'.$titleRow, 'REKAPITULASI USAHA KOLAM IKAN PATIN PEMBESARAN');
+
+        $sheet->mergeCells($range(self::PROFIT_FIRST_COLUMN, $periodRow, self::PROFIT_LAST_COLUMN, $periodRow));
+        $sheet->setCellValue('A'.$periodRow, 'PERIODE PEMELIHARAAN BULAN '.$this->profitPeriod($cycle));
+
+        foreach ([$titleRow, $periodRow] as $rowNo) {
+            $titleRange = $range(self::PROFIT_FIRST_COLUMN, $rowNo, self::PROFIT_LAST_COLUMN, $rowNo);
+
+            $fontRange($titleRange, bold: true, size: 12);
+            $alignRange($titleRange, Alignment::HORIZONTAL_CENTER, Alignment::VERTICAL_BOTTOM);
+        }
+
+        // --- Two-row header ---
+        $headerRow = self::PROFIT_HEADER_ROW;
+        $secondHeaderRow = $headerRow + 1;
+
+        $sheet->getRowDimension($headerRow)->setRowHeight(self::PROFIT_HEADER_ROW_HEIGHT);
+        $sheet->getRowDimension($secondHeaderRow)->setRowHeight(self::PROFIT_HEADER_SECOND_ROW_HEIGHT);
+
+        // "NO.", "KOLAM" and "SUMBER BIBIT" span both header rows.
+        foreach ([self::PROFIT_FIRST_COLUMN, self::PROFIT_FIRST_COLUMN + 1, self::PROFIT_FIRST_COLUMN + 2] as $column) {
+            $sheet->mergeCells($range($column, $headerRow, $column, $secondHeaderRow));
+        }
+
+        // The "BIAYA", "PANEN (Kg)", "KEUNTUNGAN (Rp)" and "FCR (%)" blocks span them too.
+        $sheet->mergeCells($range(self::PROFIT_GRID_FIRST_COLUMN, $headerRow, self::PROFIT_EXPENSE_AMOUNT[1], $headerRow));
+        $sheet->mergeCells($range(self::PROFIT_HARVEST_DESCRIPTION[0], $headerRow, self::PROFIT_GRID_LAST_COLUMN, $headerRow));
+        $sheet->mergeCells($range(self::PROFIT_PROFIT_LABEL, $headerRow, self::PROFIT_PROFIT_VALUE, $secondHeaderRow));
+        $sheet->mergeCells($range(self::PROFIT_FCR_LABEL, $headerRow, self::PROFIT_FCR_VALUE, $secondHeaderRow));
+
+        $headerLabels = [
+            self::PROFIT_FIRST_COLUMN => 'NO.',
+            self::PROFIT_FIRST_COLUMN + 1 => 'KOLAM',
+            self::PROFIT_FIRST_COLUMN + 2 => 'SUMBER BIBIT',
+            self::PROFIT_GRID_FIRST_COLUMN => 'BIAYA',
+            self::PROFIT_HARVEST_DESCRIPTION[0] => 'PANEN (Kg)',
+            self::PROFIT_PROFIT_LABEL => 'KEUNTUNGAN (Rp)',
+            self::PROFIT_FCR_LABEL => 'FCR (%)',
+        ];
+
+        foreach ($headerLabels as $column => $label) {
+            $sheet->setCellValue(Coordinate::stringFromColumnIndex($column).$headerRow, $label);
+        }
+
+        // Second header row: the "Uraian / Volume / Harga / Jumlah" group headers.
+        $subHeaderLabels = [
+            self::PROFIT_EXPENSE_DESCRIPTION[0] => 'Uraian',
+            self::PROFIT_EXPENSE_VOLUME => 'Volume',
+            self::PROFIT_EXPENSE_PRICE => 'Harga',
+            self::PROFIT_EXPENSE_AMOUNT[0] => 'Jumlah',
+            self::PROFIT_HARVEST_DESCRIPTION[0] => 'Uraian',
+            self::PROFIT_HARVEST_VOLUME => 'Volume',
+            self::PROFIT_HARVEST_PRICE => 'Harga',
+            self::PROFIT_HARVEST_AMOUNT[0] => 'Jumlah',
+        ];
+
+        foreach ($subHeaderLabels as $column => $label) {
+            $sheet->setCellValue(Coordinate::stringFromColumnIndex($column).$secondHeaderRow, $label);
+        }
+
+        // "Uraian" covers the description block, "Jumlah" the money block of its table.
+        foreach ([self::PROFIT_EXPENSE_DESCRIPTION, self::PROFIT_EXPENSE_AMOUNT, self::PROFIT_HARVEST_DESCRIPTION, self::PROFIT_HARVEST_AMOUNT] as [$from, $to]) {
+            $sheet->mergeCells($range($from, $secondHeaderRow, $to, $secondHeaderRow));
+        }
+
+        foreach ([$headerRow, $secondHeaderRow] as $rowNo) {
+            $headerRange = $range(self::PROFIT_FIRST_COLUMN, $rowNo, self::PROFIT_LAST_COLUMN, $rowNo);
+
+            $fontRange($headerRange);
+            $alignRange($headerRange, Alignment::HORIZONTAL_CENTER, Alignment::VERTICAL_CENTER, true);
+        }
+
+        $borderRow($headerRow, 'header_first');
+        $borderRow($secondHeaderRow, 'header_second');
+
+        // --- Data rows of the table ---
+        $harvestRows = $this->profitHarvestRows($cycle, $harvestItems);
+
+        // Every harvest category occupies two rows, like the reference workbook, so
+        // the table is as tall as the longer of the expense and harvest block.
+        $dataRowCount = max($expenses->count(), count($harvestRows) * 2);
+        $firstDataRow = self::PROFIT_FIRST_DATA_ROW;
+        $lastDataRow = $firstDataRow + $dataRowCount - 1;
+        $totalRow = $lastDataRow + 1;
+
+        for ($rowNo = $firstDataRow; $rowNo <= $lastDataRow; $rowNo++) {
+            $sheet->getRowDimension($rowNo)->setRowHeight(self::PROFIT_DATA_ROW_HEIGHT);
+
+            $sheet->mergeCells($range(self::PROFIT_EXPENSE_DESCRIPTION[0], $rowNo, self::PROFIT_EXPENSE_DESCRIPTION[1], $rowNo));
+            $sheet->mergeCells($range(self::PROFIT_EXPENSE_AMOUNT[0], $rowNo, self::PROFIT_EXPENSE_AMOUNT[1], $rowNo));
+
+            $borderRow($rowNo, $rowNo === $firstDataRow ? 'data_first' : 'data');
+        }
+
+        // The pool of the cycle and its seed date, like the reference lists the pool
+        // under "KOLAM" and the date the seed arrived under "SUMBER BIBIT".
+        $sheet->setCellValue('A'.$firstDataRow, 1);
+        $sheet->setCellValue('B'.$firstDataRow, $cycle->pool?->name ?? $cycle->label);
+        $sheet->setCellValue('C'.$firstDataRow, $cycle->seed_date ? $this->formatDateIDN($cycle->seed_date) : '-');
+
+        $fontRange('A'.$firstDataRow, bold: true);
+        $alignRange($range(self::PROFIT_FIRST_COLUMN, $firstDataRow, self::PROFIT_FIRST_COLUMN + 2, $firstDataRow), Alignment::HORIZONTAL_CENTER, Alignment::VERTICAL_CENTER);
+
+        // --- Expense ("BIAYA") rows, one row per expense ---
+        foreach ($expenses as $index => $expense) {
+            $rowNo = $firstDataRow + $index;
+            $volume = $expense->volume;
+
+            $sheet->setCellValue('D'.$rowNo, $expense->description);
+            $sheet->setCellValue('K'.$rowNo, $volume);
+            // $sheet->setCellValue('K'.$rowNo, (int) $volume == $volume ? (int) $volume : $volume);
+            $sheet->setCellValue('L'.$rowNo, (float) $expense->unit_price);
+            $sheet->setCellValue('M'.$rowNo, "=K{$rowNo}*L{$rowNo}");
+
+            $sheet->getStyle('K'.$rowNo)
+                ->getNumberFormat()
+                ->setFormatCode(
+                    ((float) $volume == (int) $volume)
+                        ? '#,##0'
+                        : '#,##0.##'
+                );
+
+            // A wrapped description needs room, exactly like on the "BIAYA" sheet.
+            $description = (string) $expense->description;
+            $lineCount = max(1, (int) ceil(mb_strlen($description) / self::PROFIT_DESCRIPTION_CHARS_PER_LINE));
+            $sheet->getRowDimension($rowNo)->setRowHeight(max(self::PROFIT_DATA_ROW_HEIGHT, $lineCount * self::PROFIT_DATA_ROW_HEIGHT));
+
+            $fontRange($range(self::PROFIT_FIRST_COLUMN, $rowNo, self::PROFIT_LAST_COLUMN, $rowNo));
+
+            $alignRange($range(self::PROFIT_EXPENSE_DESCRIPTION[0], $rowNo, self::PROFIT_EXPENSE_DESCRIPTION[1], $rowNo), Alignment::HORIZONTAL_JUSTIFY, Alignment::VERTICAL_CENTER, true);
+            // $alignRange('K'.$rowNo, Alignment::HORIZONTAL_CENTER, Alignment::VERTICAL_CENTER, format: self::PROFIT_VOLUME_FORMAT);
+            $alignRange('K'.$rowNo, Alignment::HORIZONTAL_CENTER, Alignment::VERTICAL_CENTER);
+            $alignRange('L'.$rowNo, Alignment::HORIZONTAL_CENTER, Alignment::VERTICAL_CENTER, format: self::CURRENCY_FORMAT);
+            $alignRange('M'.$rowNo, Alignment::HORIZONTAL_CENTER, Alignment::VERTICAL_CENTER, format: self::CURRENCY_FORMAT);
+        }
+
+        // --- Harvest ("PANEN") rows, one two-row block per category ---
+        foreach ($harvestRows as $index => $harvest) {
+            $rowNo = $firstDataRow + ($index * 2);
+            $nextRow = $rowNo + 1;
+
+            $sheet->mergeCells($range(self::PROFIT_HARVEST_DESCRIPTION[0], $rowNo, self::PROFIT_HARVEST_DESCRIPTION[1], $nextRow));
+            $sheet->mergeCells($range(self::PROFIT_HARVEST_VOLUME, $rowNo, self::PROFIT_HARVEST_VOLUME, $nextRow));
+            $sheet->mergeCells($range(self::PROFIT_HARVEST_PRICE, $rowNo, self::PROFIT_HARVEST_PRICE, $nextRow));
+            $sheet->mergeCells($range(self::PROFIT_HARVEST_AMOUNT[0], $rowNo, self::PROFIT_HARVEST_AMOUNT[1], $nextRow));
+
+            $sheet->setCellValue('Q'.$rowNo, $harvest['label']);
+            $sheet->setCellValue('V'.$rowNo, $harvest['kg']);
+            $sheet->setCellValue('W'.$rowNo, $harvest['price']);
+            $sheet->setCellValue('X'.$rowNo, "=V{$rowNo}*W{$rowNo}");
+
+            $fontRange($range(self::PROFIT_FIRST_COLUMN, $rowNo, self::PROFIT_LAST_COLUMN, $nextRow));
+
+            $alignRange($range(self::PROFIT_HARVEST_DESCRIPTION[0], $rowNo, self::PROFIT_HARVEST_DESCRIPTION[1], $nextRow), Alignment::HORIZONTAL_LEFT, Alignment::VERTICAL_CENTER, true);
+            $alignRange($range(self::PROFIT_HARVEST_VOLUME, $rowNo, self::PROFIT_HARVEST_VOLUME, $nextRow), Alignment::HORIZONTAL_CENTER, Alignment::VERTICAL_CENTER, format: self::CURRENCY_FORMAT);
+            $alignRange($range(self::PROFIT_HARVEST_PRICE, $rowNo, self::PROFIT_HARVEST_PRICE, $nextRow), Alignment::HORIZONTAL_CENTER, Alignment::VERTICAL_CENTER, format: self::CURRENCY_FORMAT);
+            $alignRange($range(self::PROFIT_HARVEST_AMOUNT[0], $rowNo, self::PROFIT_HARVEST_AMOUNT[1], $nextRow), Alignment::HORIZONTAL_CENTER, Alignment::VERTICAL_CENTER, format: self::CURRENCY_FORMAT);
+        }
+
+        // --- "KEUNTUNGAN (Rp)" and "FCR (%)" summary of the cycle ---
+        // The reference splits the summary over the first five rows of the table:
+        // "Jumlah Panen"/"Jumlah Pelet (Kg)" cover rows 8-10, "Jumlah Biaya"/
+        // "Jumlah Panen (Kg)" the rows 11-12 below them.
+        $expenseSummaryRow = $firstDataRow + 3;
+        $feedKg = $this->profitFeedKg($expenses);
+
+        $summaryBlocks = [
+            [
+                'rows' => [$firstDataRow, $expenseSummaryRow - 1],
+                'label' => 'Jumlah Panen',
+                'value' => "=X{$totalRow}",
+                'fcrLabel' => 'Jumlah Pelet (Kg)',
+                'fcrValue' => $feedKg,
+            ],
+            [
+                'rows' => [$expenseSummaryRow, $firstDataRow + 4],
+                'label' => 'Jumlah Biaya',
+                'value' => "=M{$totalRow}",
+                'fcrLabel' => 'Jumlah Panen (Kg)',
+                'fcrValue' => "=V{$totalRow}",
+            ],
+        ];
+
+        foreach ($summaryBlocks as $block) {
+            [$fromRow, $toRow] = $block['rows'];
+
+            $cells = [
+                self::PROFIT_PROFIT_LABEL => $block['label'],
+                self::PROFIT_PROFIT_LABEL + 1 => ':',
+                self::PROFIT_PROFIT_VALUE => $block['value'],
+                self::PROFIT_FCR_LABEL => $block['fcrLabel'],
+                self::PROFIT_FCR_LABEL + 1 => ':',
+                self::PROFIT_FCR_VALUE => $block['fcrValue'],
+            ];
+
+            foreach ($cells as $column => $value) {
+                $sheet->mergeCells($range($column, $fromRow, $column, $toRow));
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex($column).$fromRow, $value);
+
+                $cellRange = $range($column, $fromRow, $column, $toRow);
+                $isValue = in_array($column, [self::PROFIT_PROFIT_VALUE, self::PROFIT_FCR_VALUE], true);
+
+                $fontRange($cellRange);
+                $alignRange($cellRange, Alignment::HORIZONTAL_CENTER, Alignment::VERTICAL_CENTER, true, $isValue ? self::CURRENCY_FORMAT : null);
+            }
+        }
+
+        // --- Total ("JUMLAH") row, carrying the profit and the FCR of the cycle ---
+        $sheet->getRowDimension($totalRow)->setRowHeight(self::PROFIT_TOTAL_ROW_HEIGHT);
+
+        $sheet->mergeCells($range(self::PROFIT_EXPENSE_DESCRIPTION[0], $totalRow, self::PROFIT_EXPENSE_DESCRIPTION[1], $totalRow));
+        $sheet->mergeCells($range(self::PROFIT_EXPENSE_AMOUNT[0], $totalRow, self::PROFIT_EXPENSE_AMOUNT[1], $totalRow));
+        $sheet->mergeCells($range(self::PROFIT_HARVEST_DESCRIPTION[0], $totalRow, self::PROFIT_HARVEST_DESCRIPTION[1], $totalRow));
+        $sheet->mergeCells($range(self::PROFIT_HARVEST_AMOUNT[0], $totalRow, self::PROFIT_HARVEST_AMOUNT[1], $totalRow));
+        $sheet->mergeCells($range(self::PROFIT_PROFIT_LABEL, $totalRow, self::PROFIT_PROFIT_VALUE, $totalRow));
+        $sheet->mergeCells($range(self::PROFIT_FCR_LABEL, $totalRow, self::PROFIT_FCR_VALUE, $totalRow));
+
+        $sheet->setCellValue('D'.$totalRow, 'JUMLAH');
+        $sheet->setCellValue('M'.$totalRow, "=SUM(M{$firstDataRow}:M{$lastDataRow})");
+        $sheet->setCellValue('Q'.$totalRow, 'JUMLAH');
+        $sheet->setCellValue('V'.$totalRow, "=SUM(V{$firstDataRow}:V{$lastDataRow})");
+        $sheet->setCellValue('X'.$totalRow, "=SUM(X{$firstDataRow}:X{$lastDataRow})");
+
+        // The profit of a cycle is its harvest minus its expenses; the FCR relates the
+        // harvested weight to the weight of the feed that was used.
+        $sheet->setCellValue('AB'.$totalRow, "=AD{$firstDataRow}-AD{$expenseSummaryRow}");
+        $sheet->setCellValue('AE'.$totalRow, "=IFERROR(AG{$expenseSummaryRow}/AG{$firstDataRow},0)");
+
+        $fontRange($range(self::PROFIT_FIRST_COLUMN, $totalRow, self::PROFIT_LAST_COLUMN, $totalRow), bold: true);
+
+        $alignRange('D'.$totalRow, Alignment::HORIZONTAL_CENTER, Alignment::VERTICAL_CENTER);
+        $alignRange('Q'.$totalRow, Alignment::HORIZONTAL_CENTER, Alignment::VERTICAL_CENTER);
+        $alignRange('M'.$totalRow, Alignment::HORIZONTAL_CENTER, Alignment::VERTICAL_CENTER, format: self::CURRENCY_FORMAT);
+        $alignRange('V'.$totalRow, Alignment::HORIZONTAL_CENTER, Alignment::VERTICAL_CENTER, format: self::CURRENCY_FORMAT);
+        $alignRange('X'.$totalRow, Alignment::HORIZONTAL_CENTER, Alignment::VERTICAL_CENTER, format: self::CURRENCY_FORMAT);
+        $alignRange($range(self::PROFIT_PROFIT_LABEL, $totalRow, self::PROFIT_PROFIT_VALUE, $totalRow), Alignment::HORIZONTAL_CENTER, Alignment::VERTICAL_CENTER, format: self::CURRENCY_FORMAT);
+        $alignRange($range(self::PROFIT_FCR_LABEL, $totalRow, self::PROFIT_FCR_VALUE, $totalRow), Alignment::HORIZONTAL_CENTER, Alignment::VERTICAL_CENTER, format: self::PROFIT_FCR_FORMAT);
+
+        $borderRow($totalRow, 'total');
+
+        // --- Closing rows of the table ---
+        $footerFirstRow = $totalRow + 1;
+        $footerLastRow = $totalRow + 2;
+
+        $sheet->getRowDimension($footerFirstRow)->setRowHeight(self::PROFIT_FOOTER_ROW_HEIGHT);
+        $sheet->getRowDimension($footerLastRow)->setRowHeight(self::PROFIT_LAST_FOOTER_ROW_HEIGHT);
+
+        $sheet->mergeCells($range(self::PROFIT_FIRST_COLUMN, $footerFirstRow, self::PROFIT_LAST_COLUMN, $footerFirstRow));
+        $borderRow($footerFirstRow, 'footer_first');
+
+        foreach ([self::PROFIT_EXPENSE_DESCRIPTION, self::PROFIT_EXPENSE_AMOUNT, self::PROFIT_HARVEST_DESCRIPTION, self::PROFIT_HARVEST_AMOUNT, [self::PROFIT_PROFIT_LABEL, self::PROFIT_PROFIT_VALUE], [self::PROFIT_FCR_LABEL, self::PROFIT_FCR_VALUE]] as [$from, $to]) {
+            $sheet->mergeCells($range($from, $footerLastRow, $to, $footerLastRow));
+        }
+
+        $borderRow($footerLastRow, 'footer_last');
+
+        // --- Page setup ---
+        $sheet->getPageSetup()
+            ->setPaperSize(PageSetup::PAPERSIZE_A4)
+            ->setOrientation(PageSetup::ORIENTATION_LANDSCAPE)
+            ->setFitToPage(true)
+            ->setFitToWidth(1)
+            ->setFitToHeight(0)
+            ->setPrintArea('A1:AG'.$footerLastRow)
+            ->setHorizontalCentered(true);
+
+        $sheet->getPageMargins()
+            ->setLeft(0.3)
+            ->setRight(0.3)
+            ->setTop(0.4)
+            ->setBottom(0.4)
+            ->setHeader(0.2)
+            ->setFooter(0.2);
+
+        $sheet->getSheetView()->setView(SheetView::SHEETVIEW_PAGE_BREAK_PREVIEW);
+    }
+
+    /**
+     * The vertical grid of a profit row cell. Medium lines frame the "BIAYA",
+     * "PANEN", "KEUNTUNGAN" and "FCR" blocks, hair lines separate the cells inside
+     * of them and the "SUMBER BIBIT" column stays open on its right side, like in
+     * the reference workbook.
+     *
+     * @return array{0: string|null, 1: string|null} The kind of the left and right border.
+     */
+    private function profitVerticalBorders(int $column): array
+    {
+        /** @var array<int, array{0: string|null, 1: string|null}> $borders */
+        $borders = [
+            self::PROFIT_FIRST_COLUMN => ['medium', 'hair'],          // A  - "NO."
+            self::PROFIT_FIRST_COLUMN + 1 => ['hair', 'hair'],        // B  - "KOLAM"
+            self::PROFIT_FIRST_COLUMN + 2 => ['hair', null],          // C  - "SUMBER BIBIT"
+            self::PROFIT_EXPENSE_DESCRIPTION[0] => ['medium', null],  // D  - opens "BIAYA"
+            self::PROFIT_EXPENSE_AMOUNT[1] => [null, 'medium'],       // P  - closes "BIAYA"
+            self::PROFIT_HARVEST_DESCRIPTION[0] => ['medium', null],  // Q  - opens "PANEN"
+            self::PROFIT_HARVEST_AMOUNT[1] => [null, 'medium'],       // AA - closes "PANEN"
+            self::PROFIT_PROFIT_LABEL => ['medium', null],            // AB - opens "KEUNTUNGAN (Rp)"
+            self::PROFIT_PROFIT_VALUE => [null, 'medium'],            // AD - closes "KEUNTUNGAN (Rp)"
+            self::PROFIT_FCR_LABEL => ['medium', null],               // AE - opens "FCR (%)"
+            self::PROFIT_FCR_VALUE => [null, 'medium'],               // AG - closes "FCR (%)"
+        ];
+
+        if (isset($borders[$column])) {
+            return $borders[$column];
+        }
+
+        // Inside the "BIAYA" and "PANEN" tables the cells are separated by a hair
+        // line; the ":" separators and the values of the "KEUNTUNGAN"/"FCR" blocks sit
+        // inside a merged range, so only their outer edges are drawn.
+        return $column <= self::PROFIT_GRID_LAST_COLUMN ? ['hair', 'hair'] : [null, null];
+    }
+
+    /**
+     * The harvest ("PANEN") rows of the profit report: the kilogram total and the
+     * price per kilogram of every harvest category, in the order of the reference
+     * workbook (big fish, fish transferred to another pool and smoked fish).
+     *
+     * @param  Collection<int, FisheryHarvestItem>  $harvestItems
+     * @return list<array{label: string, kg: float, price: float}>
+     */
+    private function profitHarvestRows(FisheryPoolCycle $cycle, Collection $harvestItems): array
+    {
+        $categories = [
+            'besar' => ['Panen Ikan Besar (Kg)', (float) ($cycle->harvest?->adult_price ?? 0), self::PROFIT_BIG_FISH_KG_PER_TIMBANG],
+            'langsir' => ['Panen Langsir (Kg)', (float) ($cycle->harvest?->transfer_price ?? 0), self::PROFIT_TRANSFER_FISH_KG_PER_TIMBANG],
+            'salai' => ['Panen Salai (Kg)', (float) ($cycle->harvest?->smoked_price ?? 0), self::PROFIT_SMOKED_FISH_KG_PER_TIMBANG],
+        ];
+
+        $rows = [];
+
+        foreach ($categories as $category => [$label, $price, $kgPerTimbang]) {
+            // Every "timbang" holds a fixed number of kilograms; the fish that is put
+            // on the scale on top of it is counted separately.
+            $kg = $harvestItems
+                ->where('category', $category)
+                ->sum(fn (FisheryHarvestItem $item): float => ((int) $item->scale_count * $kgPerTimbang) + (int) $item->extra_kg);
+
+            $rows[] = ['label' => $label, 'kg' => (float) $kg, 'price' => $price];
+        }
+
+        return $rows;
+    }
+
+    /**
+     * The weight (kg) of all the feed that was bought for a cycle. A sack of feed
+     * weighs as much as its fishery feed record says; a feed expense without a
+     * known sack weight counts its volume as kilograms.
+     *
+     * @param  Collection<int, FisheryExpense>  $expenses
+     */
+    private function profitFeedKg(Collection $expenses): float
+    {
+        $feedKg = 0.0;
+
+        foreach ($expenses as $expense) {
+            if ($expense->category !== 'pakan') {
+                continue;
+            }
+
+            $sackWeight = (float) ($expense->feed?->weight ?? 0);
+
+            $feedKg += (float) $expense->volume * ($sackWeight > 0 ? $sackWeight : 1);
+        }
+
+        return $feedKg;
+    }
+
+    /**
+     * The "PERIODE PEMELIHARAAN" of a cycle, e.g. "NOVEMBER 2025 S.D JUNI 2026". The
+     * period runs from the seed date to the end date of the cycle, or to the last
+     * harvest of a cycle that is still running.
+     */
+    private function profitPeriod(FisheryPoolCycle $cycle): string
+    {
+        $start = $cycle->seed_date ?? $cycle->created_at ?? Carbon::now();
+        $lastHarvest = $cycle->harvestItems()->max('harvest_date');
+        $end = $cycle->end_date ?? ($lastHarvest !== null ? Carbon::parse($lastHarvest) : $start);
+
+        return $this->formatMonthIDN($start).' S.D '.$this->formatMonthIDN($end);
     }
 
     /**
@@ -601,13 +1272,15 @@ class FisheryReportExcelController extends Controller
      */
     private function formatDateIDN(Carbon $date): string
     {
-        $months = [
-            1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
-            5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
-            9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember',
-        ];
+        return $date->day.' '.self::MONTH_NAMES_IDN[$date->month].' '.$date->year;
+    }
 
-        return $date->day.' '.$months[$date->month].' '.$date->year;
+    /**
+     * Format a date as an Indonesian month and year, e.g. "NOVEMBER 2025".
+     */
+    private function formatMonthIDN(Carbon $date): string
+    {
+        return mb_strtoupper(self::MONTH_NAMES_IDN[$date->month].' '.$date->year);
     }
 
     /**
@@ -621,5 +1294,10 @@ class FisheryReportExcelController extends Controller
         ];
 
         return $days[$date->dayOfWeek].', '.$date->format('d/m/Y');
+    }
+
+    private function simplifyFloat($number)
+    {
+        return (floor($number) == $number) ? (int) $number : $number;
     }
 }

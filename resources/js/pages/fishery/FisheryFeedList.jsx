@@ -21,7 +21,6 @@ export default function FisheryFeedList() {
     })
       .then(res => res.json())
       .then(data => {
-        console.log('yyy ', data)
         if (data.success) setFeeds(data.data);
       })
       .catch(console.error)

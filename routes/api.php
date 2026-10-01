@@ -11,45 +11,65 @@ use App\Http\Controllers\Fishery\FisheryReportExcelController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/v1/auth/user', function (Request $request) {
-    return $request->user();
-})->middleware('auth:sanctum');
+Route::prefix('v1/auth')->group(function () {
+    Route::get('/user', function (Request $request) {
+        return $request->user();
+    })->middleware('auth:sanctum');
 
-Route::post('/v1/auth/register', [AuthController::class, 'register']);
-Route::post('/v1/auth/login', [AuthController::class, 'login']);
-Route::post('/v1/auth/logout', [AuthController::class, 'logout'])->middleware('auth:sanctum');
+    Route::post('/register', [AuthController::class, 'register']);
+    Route::post('/login', [AuthController::class, 'login']);
+    Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth:sanctum');
+});
 
 // Fishery endpoints
-Route::get('/v1/fishery/pool/list', [FisheryPoolController::class, 'index'])->middleware('auth:sanctum');
-Route::get('/v1/fishery/pool/{id}', [FisheryPoolController::class, 'show'])->middleware('auth:sanctum');
-Route::post('/v1/fishery/pool/add', [FisheryPoolController::class, 'store'])->middleware('auth:sanctum');
-Route::put('/v1/fishery/pool/edit/{id}', [FisheryPoolController::class, 'edit'])->middleware('auth:sanctum');
-Route::delete('/v1/fishery/pool/{id}', [FisheryPoolController::class, 'destroy'])->middleware('auth:sanctum');
+Route::prefix('v1/fishery')->middleware('auth:sanctum')->group(function () {
+    // Fishery pool endpoints
+    Route::prefix('pool')->group(function () {
+        Route::get('/list', [FisheryPoolController::class, 'index']);
+        Route::get('/{id}', [FisheryPoolController::class, 'show']);
+        Route::post('/add', [FisheryPoolController::class, 'store']);
+        Route::put('/edit/{id}', [FisheryPoolController::class, 'edit']);
+        Route::delete('/{id}', [FisheryPoolController::class, 'destroy']);
+    });
 
-// Fishery feed endpoints (require an authenticated user; data is shared across users)
-Route::get('/v1/fishery/feed/list', [FisheryFeedController::class, 'index'])->middleware('auth:sanctum');
-Route::get('/v1/fishery/feed/{id}', [FisheryFeedController::class, 'show'])->middleware('auth:sanctum');
-Route::post('/v1/fishery/feed/add', [FisheryFeedController::class, 'store'])->middleware('auth:sanctum');
-Route::delete('/v1/fishery/feed/{id}', [FisheryFeedController::class, 'destroy'])->middleware('auth:sanctum');
+    // Fishery feed endpoints (require an authenticated user; data is shared across users)
+    Route::prefix('feed')->group(function () {
+        Route::get('/list', [FisheryFeedController::class, 'index']);
+        Route::get('/{id}', [FisheryFeedController::class, 'show']);
+        Route::post('/add', [FisheryFeedController::class, 'store']);
+        Route::delete('/{id}', [FisheryFeedController::class, 'destroy']);
+    });
 
-// Fishery cycle endpoints
-Route::get('/v1/fishery/cycle/list', [FisheryCycleController::class, 'index'])->middleware('auth:sanctum');
-Route::post('/v1/fishery/cycle/add', [FisheryCycleController::class, 'store'])->middleware('auth:sanctum');
-Route::get('/v1/fishery/cycle/{id}', [FisheryCycleController::class, 'show'])->middleware('auth:sanctum');
-Route::get('/v1/fishery/cycle/expense/{cycleId}', [FisheryCycleController::class, 'expenses'])->middleware('auth:sanctum');
+    // Fishery cycle endpoints
+    Route::prefix('cycle')->group(function () {
+        Route::get('/list', [FisheryCycleController::class, 'index']);
+        Route::post('/add', [FisheryCycleController::class, 'store']);
+        Route::get('/{id}', [FisheryCycleController::class, 'show']);
 
-Route::post('/v1/fishery/cycle/expense/add', [FisheryCycleController::class, 'storeExpense'])->middleware('auth:sanctum');
-Route::post('/v1/fishery/cycle/expense/edit', [FisheryCycleController::class, 'updateExpense'])->middleware('auth:sanctum');
+        Route::prefix('expense')->group(function () {
+            Route::get('/{cycleId}', [FisheryCycleController::class, 'expenses']);
+            Route::post('/add', [FisheryCycleController::class, 'storeExpense']);
+            Route::post('/edit', [FisheryCycleController::class, 'updateExpense']);
+        });
+    });
 
-Route::get('/v1/fishery/harvest/{cycleId}', [FisheryHarvestController::class, 'getHarvestByCycle'])->middleware('auth:sanctum');
-Route::post('/v1/fishery/harvest-price', [FisheryHarvestController::class, 'updateHarvestPrice'])->middleware('auth:sanctum');
+    // Fishery harvest endpoints
+    Route::get('/harvest/{cycleId}', [FisheryHarvestController::class, 'getHarvestByCycle']);
+    Route::post('/harvest-price', [FisheryHarvestController::class, 'updateHarvestPrice']);
 
-Route::get('/v1/fishery/harvest-item/{cycleId}', [FisheryHarvestItemController::class, 'getHarvestItemsByCycle'])->middleware('auth:sanctum');
-Route::post('/v1/fishery/harvest-item/add', [FisheryHarvestItemController::class, 'store'])->middleware('auth:sanctum');
-Route::post('/v1/fishery/harvest-item/edit', [FisheryHarvestItemController::class, 'update'])->middleware('auth:sanctum');    // probably need to update to harvest item
+    Route::get('/harvest-item/{cycleId}', [FisheryHarvestItemController::class, 'getHarvestItemsByCycle']);
+    Route::post('/harvest-item/add', [FisheryHarvestItemController::class, 'store']);
+    Route::post('/harvest-item/edit', [FisheryHarvestItemController::class, 'update']); // probably need to update to harvest item
 
-// Fishery report endpoints
-Route::get('/v1/fishery/report/general/{cycleId}', [FisheryReportController::class, 'generalPageReport'])->middleware('auth:sanctum');
-Route::get('/v1/fishery/report/excel/expense/{cycleId}', [FisheryReportExcelController::class, 'expenseExcelReport'])->middleware('auth:sanctum');
-Route::get('/v1/fishery/report/excel/harvest/{cycleId}', [FisheryReportExcelController::class, 'harvestExcelReport'])->middleware('auth:sanctum');
-// Route::get('/v1/fishery/report/profit/{cycleId}', [FisheryReportController::class, 'harvestReport'])->middleware('auth:sanctum');
+    // Fishery report endpoints
+    Route::prefix('report')->group(function () {
+        Route::get('/general/{cycleId}', [FisheryReportController::class, 'generalPageReport']);
+
+        Route::prefix('excel')->group(function () {
+            Route::get('/expense/{cycleId}', [FisheryReportExcelController::class, 'expenseExcelReport']);
+            Route::get('/harvest/{cycleId}', [FisheryReportExcelController::class, 'harvestExcelReport']);
+            Route::get('/profit/{cycleId}', [FisheryReportExcelController::class, 'profitExcelReport']);
+        });
+    });
+    // Route::get('/profit/{cycleId}', [FisheryReportController::class, 'harvestReport']);
+});

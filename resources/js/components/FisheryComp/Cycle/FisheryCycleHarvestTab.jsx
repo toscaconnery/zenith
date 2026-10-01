@@ -151,8 +151,8 @@ export default function FisheryCycleHarvestTab({
     }).format(new Date(dateStr));
   }
 
-  function totalHarvestKg(h) {
-    return convertTimbangToKg(Number(h.scale_count)) + Number(h.extra_kg);
+  function totalHarvestKg(h, category) {
+    return convertTimbangToKg(Number(h.scale_count), category) + Number(h.extra_kg);
   }
 
   function sortByDate(items) {
@@ -184,10 +184,15 @@ export default function FisheryCycleHarvestTab({
 
     const totalTimbang = items.reduce((sum, h) => sum + Number(h.scale_count), 0);
     const totalExtraKg = items.reduce((sum, h) => sum + Number(h.extra_kg), 0);
-    const totalAllKg = items.reduce((sum, h) => sum + totalHarvestKg(h), 0);
+    const totalAllKg = items.reduce((sum, h) => sum + totalHarvestKg(h, category), 0);
 
     return (
       <div className="fishery-detail-section fishery-detail-harvest-section">
+        {
+          category === 'langsir' ? (<>
+            <div>Confirm : Berapa berat 1 timbang di panen langsir</div>
+          </>) : (<></>)
+        }
         <div className="fishery-section-header-title">
           <h2 className="fishery-detail-section-title">{title}</h2>
         </div>
@@ -237,7 +242,7 @@ export default function FisheryCycleHarvestTab({
                             <div className="ml-3">KG</div>
                           </div>
                         </td>
-                        <td className="text-right fishery-table-total">{totalHarvestKg(h)} KG</td>
+                        <td className="text-right fishery-table-total">{totalHarvestKg(h, category)} KG</td>
                       </tr>
                     ))}
                   </tbody>
@@ -280,7 +285,7 @@ export default function FisheryCycleHarvestTab({
                         <td>{h.name}</td>
                         <td className="text-right">{h.scale_count} Timbang</td>
                         <td className="text-right">{h.extra_kg} KG</td>
-                        <td className="text-right fishery-table-total">{totalHarvestKg(h)} KG</td>
+                        <td className="text-right fishery-table-total">{totalHarvestKg(h, category)} KG</td>
                       </tr>
                     ))}
                   </tbody>

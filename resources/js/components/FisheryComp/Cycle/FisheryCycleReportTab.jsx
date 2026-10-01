@@ -1,12 +1,8 @@
 import { useState, useEffect } from 'react';
-import { FileChartColumn } from 'lucide-react';
-import DownloadExpenseReportButton from '../Report/DownloadExpenseReportButton';
+import { convertTimbangToKg } from '../../../utils/converter';
+import SingleExcelReportDownloadBtn from '../Report/SingleExcelReportDownloadBtn';
 
 export default function FisheryCycleReportTab({cycleId, cycle, pool, onDataLoaded}) {
-  const ADULT_SCALE_WEIGHT = 45;
-  const SMOKED_SCALE_WEIGHT = 50;
-  const TRANSFER_SCALE_WEIGHT = 45;
-
   const [loading, setLoading] = useState(!(cycle && pool));
 
   const [expenseLoading, setExpenseLoading] = useState(true);
@@ -41,17 +37,17 @@ export default function FisheryCycleReportTab({cycleId, cycle, pool, onDataLoade
     const adult = harvest.filter(h => (h.category === 'besar'));
     const adultScaleCount = adult.reduce((sum, item) => sum + parseFloat(item.scale_count), 0);
     const adultExtraKg = adult.reduce((sum, item) => sum + parseFloat(item.extra_kg), 0);
-    const adultTotal = (adultScaleCount * ADULT_SCALE_WEIGHT) + adultExtraKg;
+    const adultTotal = convertTimbangToKg(adultScaleCount, 'besar') + adultExtraKg;
     
     const smoked = harvest.filter(h => (h.category === 'salai'));
     const smokedScaleCount = smoked.reduce((sum, item) => sum + parseFloat(item.scale_count), 0);
     const smokedExtraKg = smoked.reduce((sum, item) => sum + parseFloat(item.extra_kg), 0);
-    const smokedTotal = (smokedScaleCount * SMOKED_SCALE_WEIGHT) + smokedExtraKg;
+    const smokedTotal = convertTimbangToKg(smokedScaleCount, 'salai') + smokedExtraKg;
 
     const transfer = harvest.filter(h => (h.category === 'langsir'));
     const transferScaleCount = transfer.reduce((sum, item) => sum + parseFloat(item.scale_count), 0);
     const transferExtraKg = transfer.reduce((sum, item) => sum + parseFloat(item.extra_kg), 0);
-    const transferTotal = (transferScaleCount * TRANSFER_SCALE_WEIGHT) + transferExtraKg;
+    const transferTotal = convertTimbangToKg(transferScaleCount, 'langsir') + transferExtraKg;
     
     setAdultHarvest(adultTotal);
     setSmokedHarvest(smokedTotal);
@@ -85,96 +81,6 @@ export default function FisheryCycleReportTab({cycleId, cycle, pool, onDataLoade
     return <p className="fishery-empty">Loading...</p>;
   }
 
-  const downloadKeuntunganReport = async () => {
-    try {
-      console.log('trying to download report')
-      const response = await fetch(`/api/v1/fishery/report/profit/${cycleId}`, {
-        headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
-      });
-      
-      if (!response.ok) throw new Error('Failed to download');
-
-      // Convert response to blob
-      const blob = await response.blob();
-      
-      // Create a temporary link element
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `Profit_${cycle.label}.xlsx`; // Or set based on headers
-      
-      // Append to body, click, and remove
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      
-      // Clean up the object URL
-      window.URL.revokeObjectURL(url);
-    } catch (error) {
-      console.error('Download error:', error);
-    }
-  }
-
-  const downloadBiayaReport = async () => {
-    try {
-      console.log('trying to download report')
-      const response = await fetch(`/api/v1/fishery/report/expense/${cycleId}`, {
-        headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
-      });
-      
-      if (!response.ok) throw new Error('Failed to download');
-
-      // Convert response to blob
-      const blob = await response.blob();
-      
-      // Create a temporary link element
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `Biaya_${cycle.label}.xlsx`; // Or set based on headers
-      
-      // Append to body, click, and remove
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      
-      // Clean up the object URL
-      window.URL.revokeObjectURL(url);
-    } catch (error) {
-      console.error('Download error:', error);
-    }
-  }
-
-  const downloadPanenReport = async () => {
-    try {
-      console.log('trying to download report')
-      const response = await fetch(`/api/v1/fishery/report/harvest/${cycleId}`, {
-        headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
-      });
-      
-      if (!response.ok) throw new Error('Failed to download');
-
-      // Convert response to blob
-      const blob = await response.blob();
-      
-      // Create a temporary link element
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `Panen_${cycle.label}.xlsx`; // Or set based on headers
-      
-      // Append to body, click, and remove
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      
-      // Clean up the object URL
-      window.URL.revokeObjectURL(url);
-    } catch (error) {
-      console.error('Download error:', error);
-    }
-  }
-
   const totalExpense = seedExpense + generalExpense + feedExpense;
   const totalHarvestSale = (adultHarvest * harvest?.adult_price) + (smokedHarvest * harvest?.smoked_price) + (transferHarvest * harvest?.transfer_price);
   const profit = totalHarvestSale - totalExpense;
@@ -188,19 +94,9 @@ export default function FisheryCycleReportTab({cycleId, cycle, pool, onDataLoade
               <div className="fishery-section-header">
                 <div></div>
                 <div>
-                  <DownloadExpenseReportButton cycleId={cycleId} cycle={cycle}/> 
-                  {/* <button className="fishery-add-btn mr-10" onClick={() => downloadBiayaReport()}>
-                    <FileChartColumn size={15}/>
-                    Biaya
-                  </button> */}
-                  <button className="fishery-add-btn mr-10" onClick={() => downloadPanenReport()}>
-                    <FileChartColumn size={15}/>
-                    Panen
-                  </button>
-                  <button className="fishery-add-btn mr-10" onClick={() => downloadKeuntunganReport()}>
-                    <FileChartColumn size={15}/>
-                    Keuntungan
-                  </button>
+                  <SingleExcelReportDownloadBtn cycleId={cycleId} cycle={cycle} type={'expense'} label={'Biaya'}/>
+                  <SingleExcelReportDownloadBtn cycleId={cycleId} cycle={cycle} type={'harvest'} label={'Panen'}/> 
+                  <SingleExcelReportDownloadBtn cycleId={cycleId} cycle={cycle} type={'profit'} label={'Keuntungan'}/> 
                 </div>
               </div>
               <h2 className="fishery-detail-section-title">Biaya</h2>

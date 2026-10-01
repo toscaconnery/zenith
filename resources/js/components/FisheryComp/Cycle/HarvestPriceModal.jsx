@@ -82,6 +82,7 @@ export default function HarvestPriceModal({
       );
 
       const json = await res.json();
+      console.log('jjjjjjjjj json', json)
 
       if (!json.success) {
         setError(json.message || 'Gagal menyimpan harga panen.');
@@ -89,21 +90,11 @@ export default function HarvestPriceModal({
         return;
       }
 
-      // const updatedHarvest = {
-      //   id: harvest ? harvest.id : json.data.harvestId,
-      //   category: category,
-      //   harvest_date: form.harvest_date,
-      //   name: form.name,
-      //   scale_count: Number(form.scale_count),
-      //   extra_kg: Number(form.extra_kg),
-      // }
-
       const updatedHarvest = {
         adult_price: category === 'besar' ? form.price : harvest.adult_price,
         smoked_price: category === 'salai' ? form.price : harvest.smoked_price,
-        transfer_price: category === 'langsir' ? form.price : harvest.transfer.price
+        transfer_price: category === 'langsir' ? form.price : harvest.transfer_price
       }
-
 
       onSaved(updatedHarvest);
       onClose();

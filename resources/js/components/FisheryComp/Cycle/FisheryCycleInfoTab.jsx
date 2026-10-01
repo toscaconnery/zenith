@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
 import { formatDateIDN } from '../../../utils/formatter';
 import { FileChartColumn } from 'lucide-react';
-import DownloadExpenseReportButton from '../Report/DownloadExpenseReportButton';
 import SingleExcelReportDownloadBtn from '../Report/SingleExcelReportDownloadBtn';
 
 export default function FisheryCycleInfoTab({cycleId, cycle, pool, onDataLoaded}) {
@@ -50,96 +49,6 @@ export default function FisheryCycleInfoTab({cycleId, cycle, pool, onDataLoaded}
     return <p className="fishery-empty">Loading...</p>;
   }
 
-  const downloadKeuntunganReport = async () => {
-    try {
-      console.log('trying to download report')
-      const response = await fetch(`/api/v1/fishery/report/profit/${cycleId}`, {
-        headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
-      });
-      
-      if (!response.ok) throw new Error('Failed to download');
-
-      // Convert response to blob
-      const blob = await response.blob();
-      
-      // Create a temporary link element
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `Profit_${cycle.label}.xlsx`; // Or set based on headers
-      
-      // Append to body, click, and remove
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      
-      // Clean up the object URL
-      window.URL.revokeObjectURL(url);
-    } catch (error) {
-      console.error('Download error:', error);
-    }
-  }
-
-  const downloadBiayaReport = async () => {
-    try {
-      console.log('trying to download report')
-      const response = await fetch(`/api/v1/fishery/report/excel/expense/${cycleId}`, {
-        headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
-      });
-      
-      if (!response.ok) throw new Error('Failed to download');
-
-      // Convert response to blob
-      const blob = await response.blob();
-      
-      // Create a temporary link element
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `Biaya_${cycle.label}.xlsx`; // Or set based on headers
-      
-      // Append to body, click, and remove
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      
-      // Clean up the object URL
-      window.URL.revokeObjectURL(url);
-    } catch (error) {
-      console.error('Download error:', error);
-    }
-  }
-
-  const downloadPanenReport = async () => {
-    try {
-      console.log('trying to download report')
-      const response = await fetch(`/api/v1/fishery/report/harvest/${cycleId}`, {
-        headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
-      });
-      
-      if (!response.ok) throw new Error('Failed to download');
-
-      // Convert response to blob
-      const blob = await response.blob();
-      
-      // Create a temporary link element
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `Panen_${cycle.label}.xlsx`; // Or set based on headers
-      
-      // Append to body, click, and remove
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      
-      // Clean up the object URL
-      window.URL.revokeObjectURL(url);
-    } catch (error) {
-      console.error('Download error:', error);
-    }
-  }
-
   return (
     <>
       {
@@ -165,15 +74,8 @@ export default function FisheryCycleInfoTab({cycleId, cycle, pool, onDataLoaded}
                 <div></div>
                 <div>
                   <SingleExcelReportDownloadBtn cycleId={cycleId} cycle={cycle} type={'expense'} label={'Biaya'}/>
-                  <SingleExcelReportDownloadBtn cycleId={cycleId} cycle={cycle} type={'harvest'} label={'Panen'}/> 
-                  {/* <button className="fishery-add-btn mr-10" onClick={() => downloadPanenReport()}>
-                    <FileChartColumn size={15}/>
-                    Panen
-                  </button> */}
-                  <button className="fishery-add-btn mr-10" onClick={() => downloadKeuntunganReport()}>
-                    <FileChartColumn size={15}/>
-                    Keuntungan
-                  </button>
+                  <SingleExcelReportDownloadBtn cycleId={cycleId} cycle={cycle} type={'harvest'} label={'Panen'}/>
+                  <SingleExcelReportDownloadBtn cycleId={cycleId} cycle={cycle} type={'profit'} label={'Keuntungan Cek'}/>  
                 </div>
               </div>
               <h2 className="fishery-detail-section-title">Info Siklus</h2>

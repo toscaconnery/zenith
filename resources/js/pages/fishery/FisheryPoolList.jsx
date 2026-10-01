@@ -20,7 +20,6 @@ export default function FisheryPoolList() {
     })
       .then(res => res.json())
       .then(data => {
-        console.log('xxx', data)
         if (data.success) setFisheries(data.data);
       })
       .catch(console.error)
