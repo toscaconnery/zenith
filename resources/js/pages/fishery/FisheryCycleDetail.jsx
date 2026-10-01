@@ -58,7 +58,7 @@ export default function FisheryCycleDetail() {
       <FisheryHeader backTo="/fishery/cycle"/>
       <div className="fishery-page">
         <div className="fishery-header mb-20">
-          <h2>{tabData.info.cycle?.label}</h2>
+          <h2 className="underline">{tabData.info.cycle?.label}</h2>
         </div>
 
         <div className="fishery-tabs">
@@ -90,8 +90,6 @@ export default function FisheryCycleDetail() {
 
         {activeTab === 'info' && (
           <>
-            <div>To do: end cycle button.</div>
-            <div>End cycle button should be on harvest tab.</div>
             <FisheryCycleInfoTab
               cycleId={id}
               pool={tabData.info.pool}

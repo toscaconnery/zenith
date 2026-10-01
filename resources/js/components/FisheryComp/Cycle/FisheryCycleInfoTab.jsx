@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { formatDateIDN } from '../../../utils/formatter';
-import { FileChartColumn } from 'lucide-react';
 import SingleExcelReportDownloadBtn from '../Report/SingleExcelReportDownloadBtn';
+import EndCycleBtn from './EndCycleBtn';
 
 export default function FisheryCycleInfoTab({cycleId, cycle, pool, onDataLoaded}) {
 
@@ -112,6 +112,16 @@ export default function FisheryCycleInfoTab({cycleId, cycle, pool, onDataLoaded}
                 </div>
               </div>
             </div>
+
+            <div className="fishery-detail-section">
+              <div className="fishery-section-header">
+                <div></div>
+                <div>
+                  <EndCycleBtn cycleId={cycleId} />
+                </div>
+              </div>
+            </div>
+
           </> 
         ) : (
           <></>
