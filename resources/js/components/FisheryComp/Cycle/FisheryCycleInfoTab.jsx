@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react';
-import { formatDateIDN } from '../../../utils/formatter';
+import { formatDateIDN, formatNumber } from '../../../utils/formatter';
 import SingleExcelReportDownloadBtn from '../Report/SingleExcelReportDownloadBtn';
 import EndCycleBtn from './EndCycleBtn';
+import { getCycleDuration } from '../../../utils/time';
 
-export default function FisheryCycleInfoTab({cycleId, cycle, pool, onDataLoaded, feedWeight}) {
+export default function FisheryCycleInfoTab({cycleId, cycle, pool, onDataLoaded, feed, feedWeight}) {
 
   const [loading, setLoading] = useState(!(cycle && pool));
   // const [totalFeed, setTotalFeed] = useState(feedWeight);
@@ -35,6 +36,7 @@ export default function FisheryCycleInfoTab({cycleId, cycle, pool, onDataLoaded,
         onDataLoaded({
           cycle: fetchedCycle,
           pool: fetchedCycle.pool,
+          feed: feedJson.data,
           feedWeight: totalFeedWeight,
         });
       } catch (error) {
@@ -66,7 +68,17 @@ export default function FisheryCycleInfoTab({cycleId, cycle, pool, onDataLoaded,
     }
   }
 
+  function countFeedType(feedData, type) {
+    const sum = feedData
+                  .filter((item) => (item?.feed?.type === type))
+                  .reduce((sumWeight, item) => sumWeight + (item.volume * item.feed.weight), 0);
+    return sum;
+  }
+
   const displayedFeedWeight = formatFeedWeight(feedWeight);
+  const sinkingFeedWeight = countFeedType(feed, 'sink');
+  const floatingFeedWeight = countFeedType(feed, 'float');
+  const cycleDuration = getCycleDuration(cycle);
 
   return (
     <>
@@ -79,7 +91,7 @@ export default function FisheryCycleInfoTab({cycleId, cycle, pool, onDataLoaded,
                 <div className="stat-label">Pakan</div>
               </div>
               <div className="fishery-stat-card fishery-stat-cycle-card">
-                <div className="stat-value">3</div>
+                <div className="stat-value">{cycleDuration.months}</div>
                 <div className="stat-label">Bulan</div>
               </div>
             </div>
@@ -101,29 +113,25 @@ export default function FisheryCycleInfoTab({cycleId, cycle, pool, onDataLoaded,
                 </div>
                 <div className="fishery-detail-row">
                   <span className="fishery-detail-label">Jumlah Bibit</span>
-                  <span className="fishery-detail-value">{cycle.seed_count} ekor</span>
+                  <span className="fishery-detail-value">{formatNumber(cycle.seed_count)} ekor</span>
                 </div>
                 <div className="fishery-detail-row">
                   <span className="fishery-detail-label">Biaya Bibit</span>
-                  <span className="fishery-detail-value">Rp {Number(cycle.seed_price).toLocaleString('id-ID')}</span>
-                </div>
-                <div className="fishery-detail-row">
-                  <span className="fishery-detail-label">Total Pakan</span>
-                  <span className="fishery-detail-value">100 sak</span>
+                  <span className="fishery-detail-value">Rp {Number(cycle.seed_price * cycle.seed_count).toLocaleString('id-ID')}</span>
                 </div>
               </div>
             </div>
 
             <div className="fishery-detail-section">
-              <h2 className="fishery-detail-section-title">Info Kolam</h2>
+              <h2 className="fishery-detail-section-title">Pakan</h2>
               <div className="fishery-info-card">
                 <div className="fishery-detail-row">
-                  <span className="fishery-detail-label">Nama Kolam</span>
-                  <span className="fishery-detail-value">{pool?.name || '-'}</span>
+                  <span className="fishery-detail-label">Pakan tenggelam</span>
+                  <span className="fishery-detail-value">{sinkingFeedWeight || '0'} Kg</span>
                 </div>
                 <div className="fishery-detail-row">
-                  <span className="fishery-detail-label">Status Kolam</span>
-                  <span className="fishery-detail-value">{pool?.status || '-'}</span>
+                  <span className="fishery-detail-label">Pakan apung</span>
+                  <span className="fishery-detail-value">{floatingFeedWeight || '0'} Kg</span>
                 </div>
               </div>
             </div>

@@ -15,6 +15,7 @@ export default function FisheryCycleDetail() {
     info: {
       cycle: null,
       pool: null,
+      feed: null,
       feedWeight: null,
     },
     expenses: null,
@@ -95,6 +96,7 @@ export default function FisheryCycleDetail() {
               cycleId={id}
               pool={tabData.info.pool}
               cycle={tabData.info.cycle}
+              feed={tabData.info.feed}
               feedWeight={tabData.info.feedWeight}
               onDataLoaded={handleInfoDataLoaded}
             />
