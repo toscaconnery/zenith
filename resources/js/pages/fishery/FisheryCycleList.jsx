@@ -16,7 +16,20 @@ export default function FisheryCycleList() {
       .then(res => res.json())
       .then(data => {
         console.log('..... data : ', data)
-        if (data.success) setCycles(data.data);
+        // const sorted = data.data.sort((a, b) => a.name.localeCompare(b.name));
+        const sorted = data.data.sort((a, b) => {
+          // 1. Sort by status: "ongoing" comes first
+          if (a.status === "ongoing" && b.status !== "ongoing") return -1;
+          if (a.status !== "ongoing" && b.status === "ongoing") return 1;
+
+          // 2. If status is the same, sort by seed_date 
+          // (Using descending order: newest dates first. Change to `> 0` for oldest first)
+          return new Date(b.seed_date) - new Date(a.seed_date);
+        });
+
+        // if (data.success) setCycles(data.data);
+        if (data.success) setCycles(sorted);
+        
       })
       .catch(console.error)
       .finally(() => setLoading(false));
@@ -34,6 +47,21 @@ export default function FisheryCycleList() {
           {status === 'finished' ? 'Selesai' : 'Berjalan'}
         </div>
       </>
+    )
+  }
+
+  const FisheryCycleCard = ({cycleData}) => {
+    const additionalCardClass = cycleData?.end_date ? 'cycle-card-finished' : '';
+    return (
+        <div key={cycleData.id} className={`fishery-card ${additionalCardClass}`} onClick={() => navigate(`/fishery/cycle/${cycleData.id}`)}>
+          <h3 className="fishery-card-title">{cycleData.label}</h3>
+          <div className="fishery-row-div">
+            <div className="fishery-card-area">{formatDateShort(cycleData.seed_date)}</div>
+          </div>
+          <div className="fishery-row-div">
+            <StatusChip status={cycleData.status}/>
+          </div>
+        </div>
     )
   }
 
@@ -61,16 +89,7 @@ export default function FisheryCycleList() {
         ) : (
           <div className="fishery-grid">
             {cycles.map(c => (
-              <div key={c.id} className="fishery-card" onClick={() => navigate(`/fishery/cycle/${c.id}`)}>
-                <h3 className="fishery-card-title">{c.label}</h3>
-                <div className="fishery-row-div">
-                  <div className="fishery-card-area">{formatDateShort(c.seed_date)}</div>
-                </div>
-                <div className="fishery-row-div">
-                  <StatusChip status={c.status}/>
-                  {/* <div className={`fishery-cycle-status ${c.status === 'finished' ? 'fishery-cycle-status-finished' : 'fishery-cycle-status-ongoing'}`}>{c.status}</div> */}
-                </div>
-              </div>
+              <FisheryCycleCard cycleData={c} key={c.id}/>
             ))}
           </div>
         )}

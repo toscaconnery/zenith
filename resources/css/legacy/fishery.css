@@ -1585,6 +1585,10 @@
   border-radius: 10px;
 }
 
+.cycle-card-finished {
+  background-color: whitesmoke;
+}
+
 /* HTML: <div class="loader"></div> */
 .spinner-loader {
   width: 20px;
