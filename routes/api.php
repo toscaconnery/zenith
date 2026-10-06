@@ -43,11 +43,12 @@ Route::prefix('v1/fishery')->middleware('auth:sanctum')->group(function () {
     // Fishery cycle endpoints
     Route::prefix('cycle')->group(function () {
         Route::get('/feeds-used/{cycleId}', [FisheryCycleController::class, 'feedsUsed']);
-        
+
         Route::get('/list', [FisheryCycleController::class, 'index']);
         Route::post('/add', [FisheryCycleController::class, 'store']);
         Route::get('/{id}', [FisheryCycleController::class, 'show']);
 
+        Route::get('/end/{id}', [FisheryCycleController::class, 'end']);
 
         Route::prefix('expense')->group(function () {
             Route::get('/{cycleId}', [FisheryCycleController::class, 'expenses']);

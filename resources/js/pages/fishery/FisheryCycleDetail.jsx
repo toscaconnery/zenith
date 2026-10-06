@@ -63,6 +63,14 @@ export default function FisheryCycleDetail() {
           <h2 className="underline">{tabData.info.cycle?.label}</h2>
         </div>
 
+        {
+          tabData.info.cycle?.end_date && (
+            <>
+              <div className="cycle-completed-info">Siklus budidaya ini telah diselesaikan.</div>
+            </>
+          )
+        }
+
         <div className="fishery-tabs">
           <button
             className={`fishery-tab ${activeTab === 'info' ? 'fishery-tab--active' : ''}`}

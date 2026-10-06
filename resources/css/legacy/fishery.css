@@ -431,6 +431,27 @@
   border-radius: 6px;
 }
 
+.fishery-cycle-status {
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  padding: 4px 10px;
+  border-radius: 6px;
+  margin-left: 4px;
+  width: 80px;
+  text-align: center;
+}
+
+.fishery-cycle-status-ongoing {
+  color: #4e7fc4;
+  background: #d3e5ff;
+}
+
+.fishery-cycle-status-finished {
+  color: #43ab2b;
+  background: rgb(198, 246, 218);
+}
+
 .fishery-card-detail {
   background: #ffffff;
   border: 1px solid #e2e8f0;
@@ -1555,6 +1576,13 @@
 
 .font-sm {
   font-size: 12px;
+}
+
+.cycle-completed-info {
+  background-color: #dcfaf1;
+  color: #059669;
+  padding: 6px 15px;
+  border-radius: 10px;
 }
 
 /* HTML: <div class="loader"></div> */

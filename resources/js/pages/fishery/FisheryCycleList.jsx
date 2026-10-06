@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { formatDateIDN } from '../../utils/formatter';
+import { formatDateIDN, formatDateShort } from '../../utils/formatter';
 import FisheryHeader from '../../components/FisheryHeader';
 
 
@@ -26,6 +26,17 @@ export default function FisheryCycleList() {
     document.title = 'Daftar Siklus Budidaya';
   }, [])
 
+  const StatusChip = ({status}) => {
+    return (
+      <>
+        <div 
+          className={`fishery-cycle-status ${status === 'finished' ? 'fishery-cycle-status-finished' : 'fishery-cycle-status-ongoing'}`}>
+          {status === 'finished' ? 'Selesai' : 'Berjalan'}
+        </div>
+      </>
+    )
+  }
+
   return (
     <>
       <FisheryHeader />
@@ -43,15 +54,6 @@ export default function FisheryCycleList() {
           </button>
         </div>
 
-        {!loading && cycles.length > 0 && (
-          <div className="fishery-stats">
-            <div className="fishery-stat-card">
-              <div className="stat-value">{cycles.length}</div>
-              <div className="stat-label">Siklus</div>
-            </div>
-          </div>
-        )}
-
         {loading ? (
           <p className="fishery-empty">Loading...</p>
         ) : cycles.length === 0 ? (
@@ -62,11 +64,11 @@ export default function FisheryCycleList() {
               <div key={c.id} className="fishery-card" onClick={() => navigate(`/fishery/cycle/${c.id}`)}>
                 <h3 className="fishery-card-title">{c.label}</h3>
                 <div className="fishery-row-div">
-                  <div className="fishery-card-area">{c.pool?.name}</div>
-                  <div className="fishery-card-area">{formatDateIDN(c.seed_date)}</div>
+                  <div className="fishery-card-area">{formatDateShort(c.seed_date)}</div>
                 </div>
                 <div className="fishery-row-div">
-                  <div className="fishery-card-area">{c.status}</div>
+                  <StatusChip status={c.status}/>
+                  {/* <div className={`fishery-cycle-status ${c.status === 'finished' ? 'fishery-cycle-status-finished' : 'fishery-cycle-status-ongoing'}`}>{c.status}</div> */}
                 </div>
               </div>
             ))}

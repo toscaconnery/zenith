@@ -3,20 +3,11 @@
 namespace App\Http\Controllers\Fishery;
 
 use App\Http\Controllers\Controller;
+use App\Models\FisheryExpense;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
-use PhpOffice\PhpSpreadsheet\Spreadsheet;
-use PhpOffice\PhpSpreadsheet\Style\Alignment;
-use PhpOffice\PhpSpreadsheet\Style\Border;
-use PhpOffice\PhpSpreadsheet\Worksheet\PageSetup;
-use PhpOffice\PhpSpreadsheet\Worksheet\SheetView;
-use PhpOffice\PhpSpreadsheet\Writer\Xlsx as XlsxWriter;
-use Symfony\Component\HttpFoundation\Response;
-use App\Models\FisheryExpense;
-use App\Models\FisheryFeed;
-
 
 class FisheryCycleController extends Controller
 {
@@ -227,7 +218,6 @@ class FisheryCycleController extends Controller
      * Get all feeds used in this cycle
      *
      * URL: POST /v1/fishery/cycle/feeds-used/{cycleId}
-     *
      */
     public function feedsUsed(Request $request, int $cycleId): JsonResponse
     {
@@ -235,7 +225,7 @@ class FisheryCycleController extends Controller
             ->where('category', 'pakan')
             ->with('feed')
             ->get();
-        
+
         return response()->json([
             'success' => true,
             'data' => $feeds,
@@ -292,7 +282,7 @@ class FisheryCycleController extends Controller
             $cycle->harvest()->create([
                 'adult_price' => 0,
                 'smoked_price' => 0,
-                'transfer_price' => 0
+                'transfer_price' => 0,
             ]);
 
             return $cycle;
@@ -303,6 +293,37 @@ class FisheryCycleController extends Controller
             'message' => 'Siklus berhasil ditambahkan.',
             'data' => $cycle,
         ], 201);
+    }
+
+    /**
+     * End pool cycle
+     *
+     * URL: GET /v1/fishery/cycle/end/{cycleId}
+     */
+    public function end(Request $request, int $id): JsonResponse
+    {
+        $cycle = $request->user()
+            ->fisheryPoolCycles()
+            ->whereKey($id)
+            ->first();
+
+        if (! $cycle) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Siklus tidak ditemukan.',
+            ], 404);
+        }
+
+        $cycle->update([
+            'end_date' => now()->toDateString(),
+            'status' => 'finished'
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Siklus berhasil diselesaikan.',
+            'data' => $cycle,
+        ]);
     }
 
     /**

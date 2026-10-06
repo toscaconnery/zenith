@@ -136,14 +136,17 @@ export default function FisheryCycleInfoTab({cycleId, cycle, pool, onDataLoaded,
               </div>
             </div>
 
-            <div className="fishery-detail-section">
-              <div className="fishery-section-header">
-                <div></div>
-                <div>
-                  <EndCycleBtn cycleId={cycleId} />
+            {
+              cycle?.status === 'ongoing' &&
+              <div className="fishery-detail-section">
+                <div className="fishery-section-header">
+                  <div></div>
+                  <div>
+                    <EndCycleBtn cycleId={cycleId} />
+                  </div>
                 </div>
               </div>
-            </div>
+            }
 
           </> 
         ) : (
