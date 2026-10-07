@@ -109,20 +109,27 @@
   white-space: nowrap;
 }
 
-.fishery-navbar-logout {
+.fishery-navbar-btn-icon {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
   background: none;
   border: 1px solid #e2e8f0;
+  border-radius: 6px;
   color: #64748b;
   font-size: 12px;
   font-weight: 500;
+  height: 35px;
+  min-width: 35px;
   cursor: pointer;
-  padding: 5px 10px;
-  border-radius: 6px;
   font-family: inherit;
   transition: all 0.15s;
+  padding: 5px 10px;
+  gap: 5px;
+  justify-content: center;
+}
+
+.fishery-navbar-logout {
+  gap: 5px;
 }
 
 .fishery-navbar-logout:hover {
@@ -135,6 +142,18 @@
   .navbar-logout-icon {
     display: none;
   }
+}
+
+.change-password-link {
+  text-decoration: underline;
+  font-weight: 500;
+  font-size: small;
+  border-radius: 8px;
+}
+
+.change-password-link:hover {
+  background-color: #ebf2fb;
+  color: rgb(70, 70, 243);
 }
 
 /* ---------- Page Header ---------- */
@@ -1634,6 +1653,10 @@
   }
   .fishery-navbar-inner {
     padding: 12px 18px;
+  }
+
+  .fishery-navbar-icon {
+    display: none;
   }
 }
 

@@ -8,6 +8,7 @@ use App\Http\Controllers\Fishery\FisheryHarvestItemController;
 use App\Http\Controllers\Fishery\FisheryPoolController;
 use App\Http\Controllers\Fishery\FisheryReportController;
 use App\Http\Controllers\Fishery\FisheryReportExcelController;
+use App\Http\Controllers\Fishery\FisheryUserController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -55,6 +56,12 @@ Route::prefix('v1/fishery')->middleware('auth:sanctum')->group(function () {
             Route::post('/add', [FisheryCycleController::class, 'storeExpense']);
             Route::post('/edit', [FisheryCycleController::class, 'updateExpense']);
         });
+    });
+
+    Route::prefix('user')->group(function () {
+        Route::get('profile', [FisheryUserController::class, 'getProfile']);
+        Route::post('update-password', [FisheryUserController::class, 'updatePassword']);
+        Route::post('update-profile', [FisheryUserController::class, 'updateProfile']);
     });
 
     // Fishery harvest endpoints

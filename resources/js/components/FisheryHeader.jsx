@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { FishSymbol, ArrowBigLeft, LogOut } from 'lucide-react';
+import { FishSymbol, ArrowBigLeft, LogOut, User } from 'lucide-react';
 
 export default function FisheryHeader({ backTo, compact }) {
   const navigate = useNavigate();
@@ -51,6 +51,7 @@ export default function FisheryHeader({ backTo, compact }) {
     window.dispatchEvent(new Event('authChanged'));
   };
 
+
   return (
     <nav className="fishery-navbar">
       <div className="fishery-navbar-inner">
@@ -89,20 +90,22 @@ export default function FisheryHeader({ backTo, compact }) {
           >
             Siklus
           </button>
-          {/* <button 
+          <button 
             className={`fishery-navbar-link ${
               currentPath.startsWith('/fishery/period') ? 'fishery-navbar-active' : ''
             }`} 
             onClick={() => navigate('/fishery/period')}
           >
             Periode
-          </button> */}
+          </button>
         </div>
 
         {user && (
           <div className="fishery-navbar-user">
-            {/* <span className="fishery-navbar-username">{user.name}</span> */}
-            <button className="fishery-navbar-logout" onClick={handleLogout}>
+            <button className="fishery-navbar-btn-icon" onClick={() => navigate('/fishery/user/profile')}>
+              <User size={14} />
+            </button>
+            <button className="fishery-navbar-logout fishery-navbar-btn-icon" onClick={handleLogout}>
               <LogOut className="navbar-logout-icon" size={14} />
               <span>Logout</span>
             </button>
