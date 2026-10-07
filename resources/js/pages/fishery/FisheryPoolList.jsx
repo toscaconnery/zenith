@@ -121,7 +121,7 @@ export default function FisheryPoolList() {
                 <div className="fishery-row-div">
                   {
                     !isEditing ? (
-                      <div className="fishery-card-area">xxHa</div>
+                      <div className="fishery-card-area"></div>
                     ) : <></>
                   }
                   {

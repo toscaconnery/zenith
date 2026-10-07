@@ -2,10 +2,6 @@ import { useState, useEffect } from 'react';
 import { toast } from 'sonner';
 
 const getDefaultForm = () => ({
-  // harvest_date: new Date().toISOString().split('T')[0],
-  // name: '',
-  // scale_count: 0,
-  // extra_kg: 0,
   price: 0
 });
 
@@ -20,22 +16,12 @@ export default function HarvestPriceModal({
 }) {
   const [form, setForm] = useState(getDefaultForm());
   const [error, setError] = useState('');
-  // const isEdit = !!harvest;
-  // const editId = harvest ? harvest.id : null;
-  console.log(category)
-  console.log('--- harvest : ', harvest)
 
   useEffect(() => {
     if (!open) return;
 
     if (price) {
       setForm({
-        // harvest_date: new Date(harvest.harvest_date)
-        //   .toISOString()
-        //   .split('T')[0],
-        // name: harvest.name,
-        // scale_count: Number(harvest.scale_count),
-        // extra_kg: Number(harvest.extra_kg),
         price: price
       });
     } else {
@@ -47,12 +33,6 @@ export default function HarvestPriceModal({
 
   async function handleSubmit(e) {
     e.preventDefault();
-
-    console.log(' A ', form.price)
-    // console.log(' D ', form.scale_count)
-    // console.log(' C ', form.extra_kg)
-    // console.log(' D ', form.harvest_date)
-
 
     if (Number.isNaN(form.price)) 
     {
@@ -73,16 +53,11 @@ export default function HarvestPriceModal({
             category: category,
             price: form.price,
             pool_cycle_id: cycleId,
-            // harvest_date: form.harvest_date,
-            // name: form.name,
-            // scale_count: form.scale_count,
-            // extra_kg: form.extra_kg
           }),
         }
       );
 
       const json = await res.json();
-      console.log('jjjjjjjjj json', json)
 
       if (!json.success) {
         setError(json.message || 'Gagal menyimpan harga panen.');

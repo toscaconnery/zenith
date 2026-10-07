@@ -138,6 +138,12 @@
   border-color: #fecaca;
 }
 
+.fishery-navbar-profile:hover {
+  background: #f2f4fe;
+  color: #3226dc;
+  border-color: #cacefe;
+}
+
 @media (max-width: 640px) {
   .navbar-logout-icon {
     display: none;
@@ -1606,6 +1612,12 @@
 
 .cycle-card-finished {
   background-color: whitesmoke;
+}
+
+.period-date-range-card {
+  min-width: 200px;
+  background-color: #defff6;
+  text-align: center;
 }
 
 /* HTML: <div class="loader"></div> */

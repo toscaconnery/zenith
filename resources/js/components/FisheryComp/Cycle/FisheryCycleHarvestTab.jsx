@@ -59,7 +59,6 @@ export default function FisheryCycleHarvestTab({
           headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
         });
         const json = await res.json();
-        console.log('--- harvest : ', json)
         onHarvestLoaded(json.data || []);
       } catch (err) {
         console.error(err);
@@ -82,7 +81,6 @@ export default function FisheryCycleHarvestTab({
           headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
         });
         const json = await res.json();
-        console.log('--- harvest item: ', json)
         onHarvestItemsLoaded(json.data || []);
 
       } catch (err) {

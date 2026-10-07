@@ -47,12 +47,10 @@ export default function FisheryCycleExpenseTab({
 
     const loadExpenses = async () => {
       try {
-        console.log('🔥🔥🔥🔥🔥🔥🔥🔥')
         const res = await fetch(`/api/v1/fishery/cycle/expense/${cycleId}`, {
           headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
         });
         const json = await res.json();
-        console.log('💦💦💦💦', json)
         onDataLoaded(json.data || []);
       } catch (err) {
         console.error(err);
