@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('pool_id')->constrained('fishery_pools');
             $table->foreignId('user_id')->constrained('users');
-            $table->string('label', 100)->nullable()->comment('mis. "Periode II"');
+            $table->string('label', 100)->nullable()->comment('mis. "Siklus II"');
             $table->date('seed_date')->nullable()->comment('tgl masuk bibit');
             $table->unsignedInteger('seed_count')->nullable()->comment('jumlah bibit (ekor)');
             $table->decimal('seed_price', 12, 2)->nullable();

@@ -14,6 +14,7 @@ import FisheryCycleList from './pages/fishery/FisheryCycleList';
 import FisheryCycleAdd from './pages/fishery/FisheryCycleAdd';
 import FisheryCycleDetail from './pages/fishery/FisheryCycleDetail';
 import FisheryPeriodList from './pages/fishery/FisheryPeriodList';
+import FisheryPeriodAdd from './pages/fishery/FisheryPeriodAdd';
 import FisheryUserProfile from './pages/fishery/FisheryUserProfile';
 import FisheryUserUpdateProfile from './pages/fishery/FisheryUserUpdateProfile';
 import FisheryUserUpdatePassword from './pages/fishery/FisheryUserUpdatePassword';
@@ -55,6 +56,7 @@ export default function Root() {
 
                     <Route path="period" element={<FisheryPeriodList />} />
                     <Route path="period/list" element={<FisheryPeriodList />} />
+                    <Route path="period/add" element={<FisheryPeriodAdd />} />
 
                     <Route path="user/profile" element={<FisheryUserProfile />} />
                     <Route path="user/update-profile" element={<FisheryUserUpdateProfile />} />

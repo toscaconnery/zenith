@@ -1,5 +1,7 @@
 <?php
+
 // FisheryPoolCycle.php model
+
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -75,5 +77,15 @@ class FisheryPoolCycle extends Model
     public function harvestItems()
     {
         return $this->hasMany(FisheryHarvestItem::class, 'pool_cycle_id');
+    }
+
+    /**
+     * Get the period cycle records that reference this pool cycle.
+     *
+     * @return HasMany<FisheryPeriodCycle, $this>
+     */
+    public function periodCycles()
+    {
+        return $this->hasMany(FisheryPeriodCycle::class, 'pool_cycle_id');
     }
 }

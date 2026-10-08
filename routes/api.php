@@ -5,6 +5,7 @@ use App\Http\Controllers\Fishery\FisheryCycleController;
 use App\Http\Controllers\Fishery\FisheryFeedController;
 use App\Http\Controllers\Fishery\FisheryHarvestController;
 use App\Http\Controllers\Fishery\FisheryHarvestItemController;
+use App\Http\Controllers\Fishery\FisheryPeriodController;
 use App\Http\Controllers\Fishery\FisheryPoolController;
 use App\Http\Controllers\Fishery\FisheryReportController;
 use App\Http\Controllers\Fishery\FisheryReportExcelController;
@@ -56,6 +57,12 @@ Route::prefix('v1/fishery')->middleware('auth:sanctum')->group(function () {
             Route::post('/add', [FisheryCycleController::class, 'storeExpense']);
             Route::post('/edit', [FisheryCycleController::class, 'updateExpense']);
         });
+    });
+
+    Route::prefix('period')->group(function () {
+        Route::get('/available-cycle', [FisheryPeriodController::class, 'getAvailableCycle']);
+        Route::post('/add', [FisheryPeriodController::class, 'createPeriod']);
+        Route::get('/list', [FisheryPeriodController::class, 'list']);
     });
 
     Route::prefix('user')->group(function () {

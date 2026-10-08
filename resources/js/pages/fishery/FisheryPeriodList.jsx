@@ -2,13 +2,9 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import FisheryHeader from '../../components/FisheryHeader';
 
-
 export default function FisheryPeriodList() {
   const navigate = useNavigate();
-  const [periods, setPeriods] = useState([
-    {label: 'Kolam Rumah', start: '19/06/2026', end: '29/10/2026'},
-    {label: 'Kolam Agro', start: '03/04/2026', end: '17/09/2026'}
-  ])
+  const [periods, setPeriods] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -29,6 +25,46 @@ export default function FisheryPeriodList() {
     document.title = 'Daftar Periode';
   }, []);
 
+  function getExtremeDates(items) {
+    if (!Array.isArray(items) || items.length === 0) {
+      return { earliestSeedDate: null, latestEndDate: null };
+    }
+
+    let earliestSeedDate = null;
+    let latestEndDate = null;
+
+    for (const item of items) {
+      if (item.seed_date) {
+        const dateOnly = item.seed_date.split("T")[0];
+        if (!earliestSeedDate || dateOnly < earliestSeedDate) {
+          earliestSeedDate = dateOnly;
+        }
+      }
+
+      if (item.end_date) {
+        const dateOnly = item.end_date.split("T")[0];
+        if (!latestEndDate || dateOnly > latestEndDate) {
+          latestEndDate = dateOnly;
+        }
+      }
+    }
+    return { earliestSeedDate, latestEndDate };
+  }
+
+  const ItemCard = ({period}) => {
+    const poolCycles = period?.pool_cycles;
+    const timeRange = getExtremeDates(poolCycles);
+
+    return (
+      <div className="fishery-card" onClick={() => navigate(`/fishery/period/${period.id}`)}>
+        <h3 className="fishery-card-title">{period.label}</h3>
+        <div className="fishery-row-div">
+          <div className="fishery-card-area period-date-range-card">{timeRange.earliestSeedDate} - {timeRange?.latestEndDate}</div>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <>
       <FisheryHeader />
@@ -38,7 +74,7 @@ export default function FisheryPeriodList() {
         </div>
 
         <div className="fishery-header-button">
-          <button className="fishery-add-btn" onClick={() => navigate('/fishery/pool/add')}>
+          <button className="fishery-add-btn" onClick={() => navigate('/fishery/period/add')}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
               <line x1="12" y1="5" x2="12" y2="19" />
               <line x1="5" y1="12" x2="19" y2="12" />
@@ -53,12 +89,7 @@ export default function FisheryPeriodList() {
         ) : (
           <div className="fishery-grid">
             {periods.map(p => (
-              <div key={p.id} className="fishery-card" onClick={() => navigate(`/fishery/pool/${p.id}`)}>
-                <h3 className="fishery-card-title">{p.label}</h3>
-                <div className="fishery-row-div">
-                  <div className="fishery-card-area period-date-range-card">{p.start} - {p.end}</div>
-                </div>
-              </div>
+              <ItemCard period={p} key={p.id}/>
             ))}
           </div>
         )}
