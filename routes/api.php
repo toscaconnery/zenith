@@ -63,6 +63,7 @@ Route::prefix('v1/fishery')->middleware('auth:sanctum')->group(function () {
         Route::get('/available-cycle', [FisheryPeriodController::class, 'getAvailableCycle']);
         Route::post('/add', [FisheryPeriodController::class, 'createPeriod']);
         Route::get('/list', [FisheryPeriodController::class, 'list']);
+        Route::get('/{id}', [FisheryPeriodController::class, 'detail']);
     });
 
     Route::prefix('user')->group(function () {

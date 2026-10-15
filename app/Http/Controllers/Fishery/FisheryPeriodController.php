@@ -114,4 +114,24 @@ class FisheryPeriodController extends Controller
             'data' => $period->load('poolCycles'),
         ], 201);
     }
+
+    /**
+     * Get period details
+     * 
+     * URL: GET /v1/fishery/period/{id}
+     * 
+     */
+    public function detail(Request $request, int $id): JsonResponse
+    {
+        $period = FisheryPeriod::with('periodCycles')
+            ->with('poolCycles')
+            ->whereKey($id)
+            ->first();
+
+        return response()->json([
+            'success' => true,
+            'data' => $period,
+        ]);
+    }
+
 }
