@@ -1,16 +1,16 @@
 {
-  "name": "My Plantations",
-  "short_name": "Plantations",
-  "description": "Manage your oil palm estates and plantation activities",
-  "start_url": "/farm",
-  "scope": "/farm",
+  "name": "Fishery",
+  "short_name": "Fishery",
+  "description": "Manage your fishery activities",
+  "start_url": "/fishery",
+  "scope": "/fishery",
   "display": "standalone",
   "orientation": "portrait-primary",
   "background_color": "#ffffff",
   "theme_color": "#10b981",
   "icons": [
     {
-      "src": "/plantation_icon.png",
+      "src": "/fishery.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
