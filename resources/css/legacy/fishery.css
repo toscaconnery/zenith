@@ -225,6 +225,7 @@
   text-decoration: none;
   box-shadow: 0 2px 8px rgba(16, 88, 214, 0.25);
   white-space: nowrap;
+  min-width: 60px;
 }
 
 @media (max-width: 640px) {
