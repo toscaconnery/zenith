@@ -6,7 +6,15 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-#[Fillable(['pool_cycle_id', 'adult_price', 'smoked_price', 'transfer_price'])]
+#[Fillable([
+    'pool_cycle_id', 
+    'adult_price', 
+    'smoked_price', 
+    'transfer_price',
+    'adult_scale',
+    'smoked_scale',
+    'transfer_scale',
+])]
 class FisheryHarvest extends Model
 {
     use SoftDeletes;
@@ -16,7 +24,7 @@ class FisheryHarvest extends Model
      *
      * @return BelongsTo<FisheryPoolCycle, $this>
      */
-    public function poolCycle()
+    public function poolCycle(): BelongsTo
     {
         return $this->belongsTo(FisheryPoolCycle::class, 'pool_cycle_id');
     }
@@ -26,7 +34,7 @@ class FisheryHarvest extends Model
      *
      * @return HasMany<FisheryHarvestItem, $this>
      */
-    public function harvestItems()
+    public function harvestItems(): HasMany
     {
         return $this->hasMany(FisheryHarvestItem::class, 'harvest_id');
     }

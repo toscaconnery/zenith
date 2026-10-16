@@ -65,10 +65,11 @@ export default function HarvestPriceModal({
         return;
       }
 
+      const numberPrice = Number(form.price);
       const updatedHarvest = {
-        adult_price: category === 'besar' ? form.price : harvest.adult_price,
-        smoked_price: category === 'salai' ? form.price : harvest.smoked_price,
-        transfer_price: category === 'langsir' ? form.price : harvest.transfer_price
+        adult_price: category === 'besar' ? numberPrice : harvest.adult_price,
+        smoked_price: category === 'salai' ? numberPrice : harvest.smoked_price,
+        transfer_price: category === 'langsir' ? numberPrice : harvest.transfer_price
       }
 
       onSaved(updatedHarvest);

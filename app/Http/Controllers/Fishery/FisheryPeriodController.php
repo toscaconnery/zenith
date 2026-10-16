@@ -123,8 +123,12 @@ class FisheryPeriodController extends Controller
      */
     public function detail(Request $request, int $id): JsonResponse
     {
-        $period = FisheryPeriod::with('periodCycles')
-            ->with('poolCycles')
+        $period = FisheryPeriod::with([
+                'periodCycles',
+                'poolCycles.expenses.feed',
+                'poolCycles.harvest',
+                'poolCycles.harvestItems',
+            ])
             ->whereKey($id)
             ->first();
 

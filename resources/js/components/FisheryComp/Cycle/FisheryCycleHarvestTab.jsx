@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import { convertTimbangToKg } from '../../../utils/converter';
 import HarvestItemModal from './HarvestItemModal';
 import HarvestPriceModal from './HarvestPriceModal';
+import HarvestWeightScaleModal from './HarvestWeightScaleModal';
+import { Weight, Coins } from 'lucide-react';
 
 const CATEGORY_LABELS = {
   besar: 'Panen Besar',
@@ -45,7 +47,11 @@ export default function FisheryCycleHarvestTab({
   const [priceModal, setPriceModal] = useState({
     category: null, // "besar" | "salai" | "langsir"
     price: null,
-    harvest: null
+  });
+
+  const [weightModal, setWeightModal] = useState({
+    category: null, // "besar" | "salai" | "langsir"
+    weight: null,
   })
 
   const isMobile = useIsMobile();
@@ -114,8 +120,19 @@ export default function FisheryCycleHarvestTab({
     })
   }
 
+  function openWeightModal({category, weight}) {
+    setWeightModal({
+      category: category,
+      weight: weight
+    })
+  }
+
   function closePriceModal() {
     setPriceModal({ category: null, price: null })
+  }
+
+  function closeWeightModal() {
+    setWeightModal({ category: null, weight: null })
   }
 
   function upsertHarvestItem(updatedHarvest) {
@@ -139,6 +156,15 @@ export default function FisheryCycleHarvestTab({
     onHarvestLoaded(newHarvestData);
   }
 
+  function updateHarvestWeightScale(updatedHarvestWeightScale) {
+    const newHarvestData = {
+      ...harvest,
+      ...updatedHarvestWeightScale
+    }
+
+    onHarvestLoaded(newHarvestData)
+  }
+
   function formatHarvestDay(dateStr) {
     if (!dateStr) return '-';
     return new Intl.DateTimeFormat('id-ID', {
@@ -149,8 +175,8 @@ export default function FisheryCycleHarvestTab({
     }).format(new Date(dateStr));
   }
 
-  function totalHarvestKg(h, category) {
-    return convertTimbangToKg(Number(h.scale_count), category) + Number(h.extra_kg);
+  function totalHarvestKg(h, category, harvest) {
+    return convertTimbangToKg(Number(h.scale_count), category, harvest) + Number(h.extra_kg);
   }
 
   function sortByDate(items) {
@@ -176,28 +202,51 @@ export default function FisheryCycleHarvestTab({
     return '';
   }
 
+  function getCategoryWeightScale(category) {
+    if (harvest !== null) {
+      if (category == 'besar') {
+        return harvest.adult_scale;
+      }
+      if (category == 'salai') {
+        return harvest.smoked_scale;
+      }
+      if (category == 'langsir') {
+        return harvest.transfer_scale;
+      }
+    }
+    return '';
+  }
+
   function renderCategorySection(category, items) {
     const title = CATEGORY_LABELS[category];
     const price = getCategoryPrice(category);
+    const weight = getCategoryWeightScale(category);
 
     const totalTimbang = items.reduce((sum, h) => sum + Number(h.scale_count), 0);
     const totalExtraKg = items.reduce((sum, h) => sum + Number(h.extra_kg), 0);
-    const totalAllKg = items.reduce((sum, h) => sum + totalHarvestKg(h, category), 0);
+    const totalAllKg = items.reduce((sum, h) => sum + totalHarvestKg(h, category, harvest), 0);
 
     return (
       <div className="fishery-detail-section fishery-detail-harvest-section">
-        {
-          category === 'langsir' ? (<>
-            <div>Confirm : Berapa berat 1 timbang di panen langsir</div>
-          </>) : (<></>)
-        }
         <div className="fishery-section-header-title">
           <h2 className="fishery-detail-section-title">{title}</h2>
         </div>
         <div className="fishery-section-header">
-          <div className="fishery-harvest-price-container">
-            <div className="fishery-harvest-price-label">Harga</div>
-            <div className="fishery-harvest-price" onClick={() => openPriceModal({category: category, price: price})}>RP.{price}</div>
+          <div>
+            <div className="fishery-harvest-conf-btn-container">
+              <div className="fishery-harvest-price-label">Harga</div>
+              <div className="fishery-harvest-conf-btn" onClick={() => openPriceModal({category: category, price: price})}>
+                <div className="mobile-only"><Coins size={13} strokeWidth={2.4} /></div>
+                RP.{price}
+              </div>
+            </div>
+            <div className="fishery-harvest-conf-btn-container ml-5">
+              
+              <div className="fishery-harvest-conf-btn fishery-harvest-weight-btn" onClick={() => openWeightModal({category: category, weight: weight})}>
+                <div className="mobile-only"><Weight size={13} strokeWidth={3} /></div>
+                {weight} KG
+              </div>
+            </div>
           </div>
           <button className="fishery-add-btn" onClick={() => openModal({category: category, existing: null})}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
@@ -240,7 +289,7 @@ export default function FisheryCycleHarvestTab({
                             <div className="ml-3">KG</div>
                           </div>
                         </td>
-                        <td className="text-right fishery-table-total">{totalHarvestKg(h, category)} KG</td>
+                        <td className="text-right fishery-table-total">{totalHarvestKg(h, category, harvest)} KG</td>
                       </tr>
                     ))}
                   </tbody>
@@ -283,7 +332,7 @@ export default function FisheryCycleHarvestTab({
                         <td>{h.name}</td>
                         <td className="text-right">{h.scale_count} Timbang</td>
                         <td className="text-right">{h.extra_kg} KG</td>
-                        <td className="text-right fishery-table-total">{totalHarvestKg(h, category)} KG</td>
+                        <td className="text-right fishery-table-total">{totalHarvestKg(h, category, harvest)} KG</td>
                       </tr>
                     ))}
                   </tbody>
@@ -363,6 +412,16 @@ export default function FisheryCycleHarvestTab({
         onClose={closePriceModal}
         onSaved={updateHarvestPrice}
         category={priceModal.category}
+      />
+
+      <HarvestWeightScaleModal
+        open={weightModal.category !== null}
+        weight={weightModal.weight}
+        harvest={harvest}
+        cycleId={cycleId}
+        onClose={closeWeightModal}
+        onSaved={updateHarvestWeightScale}
+        category={weightModal.category}
       />
 
     </>

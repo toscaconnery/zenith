@@ -209,4 +209,58 @@ class FisheryHarvestController extends Controller
             'data' => ['harvestId' => $harvest->id],
         ]);
     }
+
+    public function updateHarvestWeightScale(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'weight' => ['required', 'integer'],
+            'harvest_id' => ['required', 'integer'],
+            'category' => ['required', 'in:besar,salai,langsir'],
+            'pool_cycle_id' => ['required', 'integer'],
+        ]);
+
+        $cycle = $request->user()
+            ->fisheryPoolCycles()
+            ->whereKey($validated['pool_cycle_id'])
+            ->first();
+
+        if (! $cycle) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Siklus tidak ditemukan.',
+            ], 404);
+        }
+
+        $harvest = $cycle->harvest()
+            ->whereKey($validated['harvest_id'])
+            ->first();
+
+        if (! $harvest) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Data panen tidak ditemukan.',
+            ], 404);
+        }
+
+        if ($validated['category'] === 'besar') {
+            $harvest->update([
+                'adult_scale' => $validated['weight'],
+            ]);
+        } else if ($validated['category'] === 'salai') {
+            $harvest->update([
+                'smoked_scale' => $validated['weight'],
+            ]);
+        } else if ($validated['category'] === 'langsir') {
+            $harvest->update([
+                'transfer_scale' => $validated['weight'],
+            ]);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Data skala timbangan panen berhasil diperbarui.',
+            'data' => ['harvestId' => $harvest->id],
+        ]);
+
+    }
 }

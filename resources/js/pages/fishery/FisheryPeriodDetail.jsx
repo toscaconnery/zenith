@@ -1,10 +1,11 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useParams } from 'react-router-dom';
 import FisheryHeader from '../../components/FisheryHeader';
-import FisheryCycleInfoTab from '../../components/FisheryComp/Cycle/FisheryCycleInfoTab';
-import FisheryCycleExpenseTab from '../../components/FisheryComp/Cycle/FisheryCycleExpenseTab';
-import FisheryCycleHarvestTab from '../../components/FisheryComp/Cycle/FisheryCycleHarvestTab';
-import FisheryCycleReportTab from '../../components/FisheryComp/Cycle/FisheryCycleReportTab';
+import { formatCurrency } from '../../utils/formatter';
+// import FisheryCycleInfoTab from '../../components/FisheryComp/Cycle/FisheryCycleInfoTab';
+// import FisheryCycleExpenseTab from '../../components/FisheryComp/Cycle/FisheryCycleExpenseTab';
+// import FisheryCycleHarvestTab from '../../components/FisheryComp/Cycle/FisheryCycleHarvestTab';
+// import FisheryCycleReportTab from '../../components/FisheryComp/Cycle/FisheryCycleReportTab';
 import SingleExcelReportDownloadBtn from '../../components/FisheryComp/Report/SingleExcelReportDownloadBtn';
 
 function useIsMobile() {
@@ -31,19 +32,6 @@ export default function FisheryPeriodDetail() {
   const [period, setPeriod] = useState(null);
 
   const [poolCycle, setPoolCycle] = useState([]);
-
-  const [tabData, setTabData] = useState({
-    info: {
-      cycle: null,
-      pool: null,
-      feed: null,
-      feedWeight: null,
-    },
-    expenses: null,
-    harvest: null,
-    harvestItems: null,
-    report: null,
-  });
 
   useEffect(() => {
     document.title = 'Detail Periode';
@@ -96,12 +84,29 @@ export default function FisheryPeriodDetail() {
 
   const isMobile = useIsMobile();
 
+  const countFeedTotalWeight = (exp) => {
+    const feedExpense = exp.filter(e => (e.category === 'pakan'));
+    console.log('--- filtered feed expense', feedExpense);
+    const feedWeight = feedExpense.reduce((sum, p) => sum + (Number(p.feed.weight) * Number(p.volume)), 0);
+    console.log('🟩', feedWeight)
+    return feedWeight;
+  }
+
+  const countExpense = (exp) => {
+    const expense = exp.reduce((sum, p) => sum + (Number(p.amount)), 0);
+    console.log('expense total ', expense)
+    return expense;
+  }
+
   const ItemRowDesktop = ({item}) => {
+
+    const feed = countFeedTotalWeight(item.expenses);
+    const expense = countExpense(item.expenses);
     return (<>
       <tr onClick={() => {}} style={{ cursor: 'pointer' }}>
         <td>{item.label}</td>
-        <td>ABC</td>
-        <td className="text-right">ABC</td>
+        <td className="text-right">{feed} KG</td>
+        <td className="text-right">{formatCurrency(expense)}</td>
         <td className="text-right">ABC</td>
         <td className="text-right">ABC</td>
         <td className="text-right">ABC</td>
