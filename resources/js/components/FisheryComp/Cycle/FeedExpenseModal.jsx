@@ -1,5 +1,7 @@
 import { useState, useEffect } from 'react';
 import { toast } from 'sonner';
+import Select from 'react-select';
+
 
 const getDefaultForm = () => ({
   feed_id: '',
@@ -117,6 +119,14 @@ export default function FeedExpenseModal({
     }
   }
 
+  const feedOptions = feeds.sort((a, b) => a.name.localeCompare(b.name))
+    .map((feed) => ({
+      value: feed.id,
+      label: feed.name,
+      weight: feed.weight,
+    }
+  ));
+
   if (!open) return null;
 
   return (
@@ -136,7 +146,7 @@ export default function FeedExpenseModal({
           <div className="fishery-form-group">
             <label htmlFor="feed-select">Jenis Pakan</label>
 
-            <select
+            {/* <select
               id="feed-select"
               value={form.feed_id}
               onChange={(e) =>
@@ -154,7 +164,36 @@ export default function FeedExpenseModal({
                   {feed.name}
                 </option>
               ))}
-            </select>
+            </select> */}
+            <Select
+              options={feedOptions}
+              value={
+                feedOptions.find(
+                  (option) => String(option.value) === String(form.feed_id)
+                ) ?? null
+              }
+              onChange={(option) =>
+                setForm((prev) => ({
+                  ...prev,
+                  feed_id: option ? String(option.value) : '',
+                }))
+              }
+              formatOptionLabel={(option) => (
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    gap: '12px',
+                  }}
+                >
+                  <span>{option.label}</span>
+                  <span style={{ color: '#6b7280', whiteSpace: 'nowrap' }}>
+                    {option.weight} kg
+                  </span>
+                </div>
+              )}
+            />
           </div>
 
           <div className="fishery-form-group">
@@ -179,7 +218,7 @@ export default function FeedExpenseModal({
                 id="feed-volume"
                 type="number"
                 min="0"
-                step="1"
+                step="0.1"
                 value={form.volume}
                 onChange={(e) =>
                   setForm({ ...form, volume: e.target.value })
