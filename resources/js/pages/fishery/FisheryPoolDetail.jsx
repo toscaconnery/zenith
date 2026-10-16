@@ -31,7 +31,7 @@ export default function FisheryPoolDetail() {
       <div className="fishery-page">
         <div className="fishery-header mb-20">
           <h1>{pool?.name}</h1>
-          <p>{pool?.status === 'active' ? 'Kolam aktif' : 'Kolam nonaktif'}</p>
+          {/* <p>{pool?.status === 'active' ? 'Kolam aktif' : 'Kolam nonaktif'}</p> */}
         </div>
 
         {loading ? (
@@ -43,10 +43,10 @@ export default function FisheryPoolDetail() {
                 <span>Nama</span>
                 <span>{pool.name}</span>
               </div>
-              <div className="fishery-row-div">
+              {/* <div className="fishery-row-div">
                 <span>Status</span>
                 <span>{pool.status}</span>
-              </div>
+              </div> */}
               <div className="fishery-row-div">
                 <span>Dibuat pada</span>
                 <span>{new Date(pool.created_at).toLocaleDateString('id-ID')}</span>
