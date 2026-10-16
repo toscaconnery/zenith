@@ -1650,6 +1650,10 @@
   text-align: center;
 }
 
+.disabled-input {
+  background-color: #f6f6f6 !important;
+}
+
 @media (max-width: 640px) {
   .mobile-no-border {
     border: 0;

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import FisheryHeader from '../../components/FisheryHeader';
+import { formatCurrency } from '../../utils/formatter';
 
 export default function FisheryCycleAdd() {
   const navigate = useNavigate();
@@ -237,10 +238,10 @@ export default function FisheryCycleAdd() {
               <div className="fishery-form-group">
                 <label htmlFor="seed_count">Total biaya bibit</label>
                 <input
+                  className="disabled-input"
                   id="total_seed_price"
-                  type="number"
                   disabled
-                  value={totalSeedPrice}
+                  value={formatCurrency(totalSeedPrice)}
                   min={0}
                 />
               </div>
