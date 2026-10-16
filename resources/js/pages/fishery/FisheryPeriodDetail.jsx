@@ -1,24 +1,25 @@
-import { useState, useEffect, useCallback } from 'react';
-import { useParams } from 'react-router-dom';
-import FisheryHeader from '../../components/FisheryHeader';
-import { formatCurrency } from '../../utils/formatter';
-// import FisheryCycleInfoTab from '../../components/FisheryComp/Cycle/FisheryCycleInfoTab';
-// import FisheryCycleExpenseTab from '../../components/FisheryComp/Cycle/FisheryCycleExpenseTab';
-// import FisheryCycleHarvestTab from '../../components/FisheryComp/Cycle/FisheryCycleHarvestTab';
-// import FisheryCycleReportTab from '../../components/FisheryComp/Cycle/FisheryCycleReportTab';
-import SingleExcelReportDownloadBtn from '../../components/FisheryComp/Report/SingleExcelReportDownloadBtn';
+import { useState, useEffect } from "react";
+import { useParams } from "react-router-dom";
+import FisheryHeader from "../../components/FisheryHeader";
+import { formatCurrency } from "../../utils/formatter";
+import SingleExcelReportDownloadBtn from "../../components/FisheryComp/Report/SingleExcelReportDownloadBtn";
 
 function useIsMobile() {
-  const [isMobile, setIsMobile] = useState(() =>
-    typeof window !== 'undefined' && window.matchMedia('(max-width: 640px)').matches
+  const [isMobile, setIsMobile] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      window.matchMedia("(max-width: 640px)").matches,
   );
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const mq = window.matchMedia('(max-width: 640px)');
+    if (typeof window === "undefined") return;
+
+    const mq = window.matchMedia("(max-width: 640px)");
     const onChange = (e) => setIsMobile(e.matches);
-    mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
+
+    mq.addEventListener("change", onChange);
+
+    return () => mq.removeEventListener("change", onChange);
   }, []);
 
   return isMobile;
@@ -27,51 +28,34 @@ function useIsMobile() {
 export default function FisheryPeriodDetail() {
   const { id } = useParams();
 
-  const [activeTab, setActiveTab] = useState('info');
   const [loading, setLoading] = useState(true);
   const [period, setPeriod] = useState(null);
-
   const [poolCycle, setPoolCycle] = useState([]);
 
+  const isMobile = useIsMobile();
+
   useEffect(() => {
-    document.title = 'Detail Periode';
-  }, [])
+    document.title = "Detail Periode";
+  }, []);
 
   useEffect(() => {
     const loadData = async () => {
       try {
-        // fetch periodData
         const periodRes = await fetch(`/api/v1/fishery/period/${id}`, {
-          headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
-        })
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem("token")}`,
+          },
+        });
+
+        if (!periodRes.ok) {
+          throw new Error(`Failed to fetch period: ${periodRes.status}`);
+        }
+
         const periodJson = await periodRes.json();
         const fetchedPeriod = periodJson.data;
-        console.log('---- fetched period', fetchedPeriod);
+
         setPeriod(fetchedPeriod);
-
-        console.log('🔥', fetchedPeriod?.pool_cycles)
-        setPoolCycle(fetchedPeriod?.pool_cycles)
-        // Fetch cycle data
-        // const cycleRes = await fetch(`/api/v1/fishery/cycle/${cycleId}`, {
-        //   headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
-        // });
-        // const cycleJson = await cycleRes.json();
-        // const fetchedCycle = cycleJson.data;
-
-        // const feedRes = await fetch(`/api/v1/fishery/cycle/feeds-used/${cycleId}`, {
-        //   headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
-        // })
-        // const feedJson = await feedRes.json();
-
-        // const totalFeedWeight = feedJson.data.reduce((sumWeight, item) => sumWeight + (item.volume * item.feed.weight), 0);
-
-        // Pass both up to the parent so it can cache them
-        // onDataLoaded({
-        //   cycle: fetchedCycle,
-        //   pool: fetchedCycle.pool,
-        //   feed: feedJson.data,
-        //   feedWeight: totalFeedWeight,
-        // });
+        setPoolCycle(fetchedPeriod?.pool_cycles ?? []);
       } catch (error) {
         console.error(error);
       } finally {
@@ -82,113 +66,330 @@ export default function FisheryPeriodDetail() {
     loadData();
   }, [id]);
 
-  const isMobile = useIsMobile();
+  // =========================================
+  // Calculation functions
+  // =========================================
 
-  const countFeedTotalWeight = (exp) => {
-    const feedExpense = exp.filter(e => (e.category === 'pakan'));
-    console.log('--- filtered feed expense', feedExpense);
-    const feedWeight = feedExpense.reduce((sum, p) => sum + (Number(p.feed.weight) * Number(p.volume)), 0);
-    console.log('🟩', feedWeight)
-    return feedWeight;
-  }
+  const countTotalFeedWeight = (expenses = []) => {
+    return expenses
+      .filter((e) => e.category === "pakan")
+      .reduce((sum, expense) => {
+        return (
+          sum + Number(expense.feed?.weight ?? 0) * Number(expense.volume ?? 0)
+        );
+      }, 0);
+  };
 
-  const countExpense = (exp) => {
-    const expense = exp.reduce((sum, p) => sum + (Number(p.amount)), 0);
-    console.log('expense total ', expense)
-    return expense;
-  }
+  const countTotalExpense = (expenses = []) => {
+    return expenses.reduce((sum, expense) => {
+      return sum + Number(expense.amount ?? 0);
+    }, 0);
+  };
 
-  const ItemRowDesktop = ({item}) => {
+  const countTotalHarvestWeight = (harvest, harvestItems = []) => {
+    if (!harvest) return 0;
 
-    const feed = countFeedTotalWeight(item.expenses);
-    const expense = countExpense(item.expenses);
-    return (<>
-      <tr onClick={() => {}} style={{ cursor: 'pointer' }}>
-        <td>{item.label}</td>
-        <td className="text-right">{feed} KG</td>
-        <td className="text-right">{formatCurrency(expense)}</td>
-        <td className="text-right">ABC</td>
-        <td className="text-right">ABC</td>
-        <td className="text-right">ABC</td>
-        <td className="text-right fishery-table-total">ABC</td>
-      </tr>
-    </>)
-  }
+    const weightScaleConst = {
+      besar: Number(harvest.adult_scale ?? 0),
+      salai: Number(harvest.smoked_scale ?? 0),
+      langsir: Number(harvest.transfer_scale ?? 0),
+    };
+
+    return harvestItems.reduce((sum, item) => {
+      const scale = weightScaleConst[item.category] ?? 0;
+
+      return (
+        sum + Number(item.scale_count ?? 0) * scale + Number(item.extra_kg ?? 0)
+      );
+    }, 0);
+  };
+
+  const countTotalHarvestValue = (harvest, harvestItems = []) => {
+    if (!harvest) return 0;
+
+    const weightScaleConst = {
+      besar: Number(harvest.adult_scale ?? 0),
+      salai: Number(harvest.smoked_scale ?? 0),
+      langsir: Number(harvest.transfer_scale ?? 0),
+    };
+
+    const priceConst = {
+      besar: Number(harvest.adult_price ?? 0),
+      salai: Number(harvest.smoked_price ?? 0),
+      langsir: Number(harvest.transfer_price ?? 0),
+    };
+
+    return harvestItems.reduce((sum, item) => {
+      const scale = weightScaleConst[item.category] ?? 0;
+      const price = priceConst[item.category] ?? 0;
+
+      const weight =
+        Number(item.scale_count ?? 0) * scale + Number(item.extra_kg ?? 0);
+
+      return sum + weight * price;
+    }, 0);
+  };
+
+  // =========================================
+  // Calculate pool statistics ONCE
+  // =========================================
+
+  const poolCycleStats = poolCycle.map((item) => {
+    const feedWeight = countTotalFeedWeight(item.expenses);
+    const expense = countTotalExpense(item.expenses);
+
+    const harvestWeight = countTotalHarvestWeight(
+      item.harvest,
+      item.harvest_items,
+    );
+
+    const harvestValue = countTotalHarvestValue(
+      item.harvest,
+      item.harvest_items,
+    );
+
+    const profit = harvestValue - expense;
+
+    const fcr = feedWeight > 0 ? (harvestWeight / feedWeight) * 100 : 0;
+
+    return {
+      id: item.id,
+      label: item.label,
+      feedWeight,
+      expense,
+      harvestWeight,
+      harvestValue,
+      profit,
+      fcr,
+    };
+  });
+
+  // =========================================
+  // Calculate period grand totals
+  // =========================================
+
+  const totals = poolCycleStats.reduce(
+    (sum, item) => ({
+      total_jumlah_pakan: sum.total_jumlah_pakan + item.feedWeight,
+
+      total_jumlah_biaya: sum.total_jumlah_biaya + item.expense,
+
+      total_jumlah_panen: sum.total_jumlah_panen + item.harvestWeight,
+
+      total_nilai_panen: sum.total_nilai_panen + item.harvestValue,
+
+      total_keuntungan: sum.total_keuntungan + item.profit,
+    }),
+    {
+      total_jumlah_pakan: 0,
+      total_jumlah_biaya: 0,
+      total_jumlah_panen: 0,
+      total_nilai_panen: 0,
+      total_keuntungan: 0,
+    },
+  );
+
+  const getMaintenancePeriod = (poolCycles = []) => {
+    if (!poolCycles.length) {
+      return {
+        label: "-",
+        hasUnfinishedCycle: false,
+      };
+    }
+
+    const seedDates = poolCycles
+      .map((cycle) => cycle.seed_date)
+      .filter(Boolean)
+      .map((date) => new Date(date).getTime())
+      .filter(Number.isFinite);
+
+    const endDates = poolCycles
+      .map((cycle) => cycle.end_date)
+      .filter(Boolean)
+      .map((date) => new Date(date).getTime())
+      .filter(Number.isFinite);
+
+    const earliestSeed = seedDates.length
+      ? new Date(Math.min(...seedDates))
+      : null;
+
+    const latestEnd = endDates.length ? new Date(Math.max(...endDates)) : null;
+
+    const formatMonthYear = (date) =>
+      date.toLocaleDateString("id-ID", {
+        month: "long",
+        year: "numeric",
+        timeZone: "Asia/Jakarta",
+      });
+
+    let label = "-";
+
+    if (earliestSeed && latestEnd) {
+      label = `${formatMonthYear(earliestSeed)?.toUpperCase()} S.D ${formatMonthYear(latestEnd)?.toUpperCase()}`;
+    } else if (earliestSeed) {
+      label = `${formatMonthYear(earliestSeed)} S.D -`;
+    }
+
+    return {
+      label,
+      hasUnfinishedCycle: poolCycles.some((cycle) => cycle.end_date == null),
+    };
+  };
+
+  const maintenancePeriod = getMaintenancePeriod(
+    period?.pool_cycles ?? []
+  );
+
+
+  // =========================================
+  // Render
+  // =========================================
 
   return (
     <>
-      <FisheryHeader backTo="/fishery/cycle"/>
+      <FisheryHeader backTo="/fishery/cycle" />
+
       <div className="fishery-page-wide">
         <div className="fishery-header">
           <h2 className="underline">{period?.label}</h2>
-          
         </div>
+
         <div className="fishery-header mb-20">
-          <h3>PERIODE PEMELIHARAAN BULAN NOVEMBER 2025 S.D JUNI 2026</h3>
+          <h3>PERIODE PEMELIHARAAN {maintenancePeriod.label}</h3>
         </div>
 
         <div className="fishery-detail-section">
           <div className="fishery-section-header">
             <div></div>
+
             <div>
-              <SingleExcelReportDownloadBtn cycleId={1} cycle={null} type={'expense'} label={'Biaya'}/>
-              <SingleExcelReportDownloadBtn cycleId={1} cycle={null} type={'harvest'} label={'Panen'}/>
-              <SingleExcelReportDownloadBtn cycleId={1} cycle={null} type={'profit'} label={'Keuntungan Cek'}/>  
+              <SingleExcelReportDownloadBtn
+                cycleId={1}
+                cycle={null}
+                type="expense"
+                label="Biaya"
+              />
+
+              <SingleExcelReportDownloadBtn
+                cycleId={1}
+                cycle={null}
+                type="harvest"
+                label="Panen"
+              />
+
+              <SingleExcelReportDownloadBtn
+                cycleId={1}
+                cycle={null}
+                type="profit"
+                label="Keuntungan Cek"
+              />
             </div>
           </div>
-          <h2 className="fishery-detail-section-title">Info Siklus</h2>
-          
-          <div className="fishery-info-card">
+
+          <div className="fishery-info-card mobile-no-border">
             <div className="fishery-table-wrap">
               {isMobile ? (
-                <table className="fishery-table fishery-table-harvest-mobile">
-                  <thead>
-                    <tr>
-                      <th>Pembeli / Tanggal</th>
-                      <th className="text-right">Timbang / KG</th>
-                      <th className="text-right">Total KG</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr key={'x'} onClick={() => {}} style={{ cursor: 'pointer' }}>
-                      <td>
-                        <div className="fishery-table-cell-name">DEF</div>
-                        <div className="fishery-table-cell-date">DEF</div>
-                      </td>
-                      <td className="text-right">
-                        <div className="table-inner-cell-number-container">
-                          <div className="text-bold">DEF</div> 
-                          <div className="ml-3">Timbang</div>
+                <div className="space-y-3">
+                  {poolCycleStats.map((pool) => (
+                    <div
+                      key={pool.id}
+                      className="rounded-lg border border-gray-200 bg-white p-3 shadow-sm"
+                    >
+                      <h3 className="mb-3 border-b border-gray-200 pb-2 font-semibold text-gray-900">
+                        {pool.label}
+                      </h3>
+
+                      <div className="space-y-2 text-sm">
+                        <div className="flex items-start justify-between gap-3">
+                          <span className="shrink-0 text-gray-600">Pakan</span>
+                          <span className="text-right font-medium">
+                            {formatCurrency(pool.feedWeight)}
+                          </span>
                         </div>
-                        <div className="table-inner-cell-number-container">
-                          <div className="text-bold">DEF</div> 
-                          <div className="ml-3">KG</div>
+
+                        <div className="flex items-start justify-between gap-3">
+                          <span className="shrink-0 text-gray-600">Biaya</span>
+                          <span className="text-right font-medium">
+                            {formatCurrency(pool.expense)}
+                          </span>
                         </div>
-                      </td>
-                      <td className="text-right fishery-table-total">DEF</td>
-                    </tr>
-                  </tbody>
-                  <tfoot>
-                    <tr>
-                      <td className="text-right fishery-table-grand-label">Total</td>
-                      {/* <td className="text-right fishery-table-grand-total">
-                        <div>{totalTimbang} Timbang</div>
-                        <div className="fishery-table-grand-sub">{totalExtraKg} KG</div>
-                      </td> */}
-                      <td className="text-right">
-                          <div className="table-inner-cell-number-container">
-                            <div className="text-bold">DEF</div> 
-                            <div className="ml-3">Timbang</div>
-                          </div>
-                          <div className="table-inner-cell-number-container">
-                            <div className="text-bold">DEF</div> 
-                            <div className="ml-3">KG</div>
-                          </div>
-                        </td>
-                      <td className="text-right fishery-table-grand-total underline">DEF KG</td>
-                    </tr>
-                  </tfoot>
-                </table>
+
+                        <div className="flex items-start justify-between gap-3">
+                          <span className="shrink-0 text-gray-600">Panen</span>
+                          <span className="text-right font-medium">
+                            {formatCurrency(pool.harvestWeight)}
+                          </span>
+                        </div>
+
+                        <div className="flex items-start justify-between gap-3">
+                          <span className="shrink-0 text-gray-600">
+                            Nilai Panen
+                          </span>
+                          <span className="text-right font-medium">
+                            {formatCurrency(pool.harvestValue)}
+                          </span>
+                        </div>
+
+                        <div className="flex items-start justify-between gap-3 border-t border-gray-100 pt-2">
+                          <span className="shrink-0 font-semibold text-gray-700">
+                            Keuntungan
+                          </span>
+                          <span className="text-right font-semibold text-gray-900">
+                            {formatCurrency(pool.profit)}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+
+                  {/* Total */}
+                  <div className="rounded-lg border border-gray-300 bg-gray-50 p-3">
+                    <h3 className="mb-3 border-b border-gray-200 pb-2 font-semibold text-gray-900">
+                      Total
+                    </h3>
+
+                    <div className="space-y-2 text-sm">
+                      <div className="flex items-start justify-between gap-3">
+                        <span className="shrink-0 text-gray-600">Pakan</span>
+                        <span className="text-right font-medium">
+                          {totals.total_jumlah_pakan} KG
+                        </span>
+                      </div>
+
+                      <div className="flex items-start justify-between gap-3">
+                        <span className="shrink-0 text-gray-600">Biaya</span>
+                        <span className="text-right font-medium">
+                          {formatCurrency(totals.total_jumlah_biaya)}
+                        </span>
+                      </div>
+
+                      <div className="flex items-start justify-between gap-3">
+                        <span className="shrink-0 text-gray-600">Panen</span>
+                        <span className="text-right font-medium">
+                          {totals.total_jumlah_panen} KG
+                        </span>
+                      </div>
+
+                      <div className="flex items-start justify-between gap-3">
+                        <span className="shrink-0 text-gray-600">
+                          Nilai Panen
+                        </span>
+                        <span className="text-right font-medium">
+                          {formatCurrency(totals.total_nilai_panen)}
+                        </span>
+                      </div>
+
+                      <div className="flex items-start justify-between gap-3 border-t border-gray-200 pt-2">
+                        <span className="shrink-0 font-semibold text-gray-700">
+                          Keuntungan
+                        </span>
+                        <span className="text-right font-semibold text-gray-900">
+                          {formatCurrency(totals.total_keuntungan)}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
               ) : (
                 <table className="fishery-table">
                   <thead>
@@ -202,111 +403,67 @@ export default function FisheryPeriodDetail() {
                       <th className="text-right">FCR (%)</th>
                     </tr>
                   </thead>
+
                   <tbody>
-                    {
-                      poolCycle.map((item) => (
-                        <ItemRowDesktop item={item} key={item.id}/>
-                      ))
-                    }
+                    {poolCycleStats.map((item) => (
+                      <tr key={item.id}>
+                        <td>{item.label}</td>
+
+                        <td className="text-right">{item.feedWeight} KG</td>
+
+                        <td className="text-right">
+                          {formatCurrency(item.expense)}
+                        </td>
+
+                        <td className="text-right">{item.harvestWeight} KG</td>
+
+                        <td className="text-right">
+                          {formatCurrency(item.harvestValue)}
+                        </td>
+
+                        <td className="text-right">
+                          {formatCurrency(item.profit)}
+                        </td>
+
+                        <td className="text-right fishery-table-total">
+                          {item.fcr.toFixed(2)}%
+                        </td>
+                      </tr>
+                    ))}
                   </tbody>
+
                   <tfoot>
                     <tr>
-                      <td colSpan="2" className="text-right fishery-table-grand-label">Total</td>
-                      <td className="text-right fishery-table-grand-total">
-                        ABC Timbang
+                      <td>JUMLAH</td>
+
+                      <td className="text-right fishery-table-grand-label">
+                        {totals.total_jumlah_pakan} KG
                       </td>
-                      <td className="text-right fishery-table-grand-total">
-                        ABC KG
+
+                      <td className="text-right fishery-table-grand-label">
+                        {formatCurrency(totals.total_jumlah_biaya)}
                       </td>
-                      <td className="text-right fishery-table-grand-total underline">
-                        ABC KG
+
+                      <td className="text-right fishery-table-grand-label">
+                        {totals.total_jumlah_panen} KG
                       </td>
+
+                      <td className="text-right fishery-table-grand-label">
+                        {formatCurrency(totals.total_nilai_panen)}
+                      </td>
+
+                      <td className="text-right fishery-table-grand-label">
+                        {formatCurrency(totals.total_keuntungan)}
+                      </td>
+
+                      <td></td>
                     </tr>
                   </tfoot>
                 </table>
               )}
             </div>
           </div>
-
-          {/* <div className="fishery-info-card">
-            <div className="fishery-detail-row">
-              <span className="fishery-detail-label">Tanggal Masuk Bibit</span>
-              <span className="fishery-detail-value">12 Juni 2001</span>
-            </div>
-            <div className="fishery-detail-row">
-              <span className="fishery-detail-label">Jumlah Bibit</span>
-              <span className="fishery-detail-value">12000 ekor</span>
-            </div>
-            <div className="fishery-detail-row">
-              <span className="fishery-detail-label">Biaya Bibit</span>
-              <span className="fishery-detail-value">Rp 122222222</span>
-            </div>
-          </div> */}
-
         </div>
-
-        {/* <div className="fishery-detail-section">
-          <h2 className="fishery-detail-section-title">Pakan</h2>
-          <div className="fishery-info-card">
-            <div className="fishery-detail-row">
-              <span className="fishery-detail-label">Pakan tenggelam</span>
-              <span className="fishery-detail-value">{10000 || '0'} Kg</span>
-            </div>
-            <div className="fishery-detail-row">
-              <span className="fishery-detail-label">Pakan apung</span>
-              <span className="fishery-detail-value">{10000 || '0'} Kg</span>
-            </div>
-          </div>
-        </div> */}
-
- 
-
-        {/* {activeTab === 'info' && (
-          <>
-            <FisheryCycleInfoTab
-              cycleId={id}
-              pool={tabData.info.pool}
-              cycle={tabData.info.cycle}
-              feed={tabData.info.feed}
-              feedWeight={tabData.info.feedWeight}
-              onDataLoaded={handleInfoDataLoaded}
-            />
-          </>
-        )} */}
-
-        {/* {activeTab === 'biaya' && (
-          <>
-            <FisheryCycleExpenseTab
-              cycleId={id}
-              expenses={tabData.expenses}
-              onDataLoaded={handleExpensesDataLoaded}
-            />
-          </>
-        )} */}
-
-        {/* {activeTab === 'panen' && (
-          <>
-            <FisheryCycleHarvestTab
-              cycleId={id}
-              harvest={tabData.harvest}
-              harvestItems={tabData.harvestItems}
-              onHarvestLoaded={handleHarvestDataLoaded}
-              onHarvestItemsLoaded={handleHarvestItemsDataLoaded}
-            />
-          </>
-        )} */}
-
-        {/* {activeTab === 'laporan' && (
-          <>
-            <FisheryCycleReportTab
-              cycleId={id}
-              pool={tabData.info.pool}
-              cycle={tabData.info.cycle}
-              onDataLoaded={handleInfoDataLoaded}
-            />
-          </>
-        )} */}
-
       </div>
     </>
   );

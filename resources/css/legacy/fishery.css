@@ -1650,6 +1650,12 @@
   text-align: center;
 }
 
+@media (max-width: 640px) {
+  .mobile-no-border {
+    border: 0;
+  }
+}
+
 /* HTML: <div class="loader"></div> */
 .spinner-loader {
   width: 20px;
