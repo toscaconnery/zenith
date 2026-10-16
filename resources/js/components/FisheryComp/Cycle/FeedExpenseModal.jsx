@@ -146,7 +146,10 @@ export default function FeedExpenseModal({
             >
               <option value="">-- Pilih Pakan --</option>
 
-              {feeds.map((feed) => (
+              {
+                feeds
+                  .sort((a, b) => a.name.localeCompare(b.name))
+                  .map((feed) => (
                 <option key={feed.id} value={feed.id}>
                   {feed.name}
                 </option>
