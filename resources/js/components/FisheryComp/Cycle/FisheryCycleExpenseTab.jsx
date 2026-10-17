@@ -10,6 +10,22 @@ import GeneralExpenseModal from './GeneralExpenseModal';
 import FeedExpenseModal from './FeedExpenseModal';
 import SeedExpenseModal from './SeedExpenseModal';
 
+function useIsMobile() {
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined' && window.matchMedia('(max-width: 640px)').matches
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia('(max-width: 640px)');
+    const onChange = (e) => setIsMobile(e.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  return isMobile;
+}
+
 export default function FisheryCycleExpenseTab({
   cycleId,
   expenses,
@@ -17,6 +33,8 @@ export default function FisheryCycleExpenseTab({
 }) {
   const [loading, setLoading] = useState(expenses === null);
   const [feeds, setFeeds] = useState([]);
+
+  const isMobile = useIsMobile();
 
   const [modal, setModal] = useState({
     type: null, // "bibit" | "umum" | "pakan"
@@ -183,95 +201,182 @@ export default function FisheryCycleExpenseTab({
           </div>
         ) : (
           <div className="fishery-table-wrap">
-            <table className="fishery-table">
-              <colgroup>
-                <col style={{ width: 36 }} />   {/* icon */}
-                <col />                         {/* Keterangan: takes the remaining space */}
-                <col style={{ width: 70 }} />   {/* Jumlah (volume + unit) */}
-                <col style={{ width: 110 }} />  {/* Harga Satuan */}
-                <col style={{ width: 120 }} />  {/* Jumlah (total) */}
-              </colgroup>
-              <thead>
-                <tr>
-                  <th></th>
-                  <th>Keterangan</th>
-                  <th>Jumlah</th>
-                  <th className="text-right">Harga Satuan</th>
-                  <th className="text-right">Jumlah</th>
-                </tr>
-              </thead>
+            {isMobile ? (
+              <table className="fishery-table fishery-table-expense-mobile">
+                <thead>
+                  <tr>
+                    <th>Keterangan</th>
+                    <th className="text-right">Harga Satuan</th>
+                    <th className="text-right">Total</th>
+                  </tr>
+                </thead>
 
-              <tbody>
-                {sortExpenses(expenses).map((ex, index, sorted) => {
-                  const prev = index > 0 ? sorted[index - 1] : null;
-                  const isNewCategory =
-                    !prev || prev.category !== ex.category;
+                <tbody>
+                  {sortExpenses(expenses).map((ex, index, sorted) => {
+                    const prev = index > 0 ? sorted[index - 1] : null;
+                    const isNewCategory =
+                      !prev || prev.category !== ex.category;
 
-                  return (
-                    <Fragment key={ex.id}>
-                      {isNewCategory && (
-                        <tr className="fishery-table-category-divider">
-                          <td
-                            colSpan="5"
-                            className="fishery-table-category-label"
-                          >
-                            {categoryLabels[ex.category]}
+                    return (
+                      <Fragment key={ex.id}>
+                        {isNewCategory && (
+                          <tr className="fishery-table-category-divider">
+                            <td
+                              colSpan="3"
+                              className="fishery-table-category-label"
+                            >
+                              {categoryLabels[ex.category]}
+                            </td>
+                          </tr>
+                        )}
+
+                        <tr onClick={() => openEdit(ex)}>
+                          <td>
+                            <div className="fishery-table-mobile-main">
+                              <span className="fishery-table-mobile-icon">
+                                {ex.category === 'bibit' ? (
+                                  <Fish size={14} />
+                                ) : ex.category === 'pakan' ? (
+                                  <PaperBag size={14} />
+                                ) : (
+                                  <Package size={14} />
+                                )}
+                              </span>
+
+                              <div>
+                                <div className="fishery-table-cell-name">
+                                  {ex.description}
+                                </div>
+                                <div className="fishery-table-cell-date">
+                                  {formatDateShort(ex.expense_date)}
+                                </div>
+                              </div>
+                            </div>
+                          </td>
+
+                          <td className="text-right">
+                            <div className="expense-volume">
+                              {formatCurrency(ex.unit_price)}
+                            </div>
+                            <div className="fishery-table-cell-sub">
+                              {formatStringToNumber(ex.volume)} {ex.unit}
+                            </div>
+                          </td>
+
+                          <td className="text-right fishery-table-total">
+                            {formatCurrency(ex.volume * ex.unit_price)}
                           </td>
                         </tr>
-                      )}
+                      </Fragment>
+                    );
+                  })}
+                </tbody>
 
-                      <tr onClick={() => openEdit(ex)}>
-                        <td>
-                          {ex.category === 'bibit' ? (
-                            <Fish size={15} />
-                          ) : ex.category === 'pakan' ? (
-                            <PaperBag size={15} />
-                          ) : (
-                            <Package size={15} />
-                          )}
-                        </td>
+                <tfoot>
+                  <tr>
+                    <td
+                      colSpan="2"
+                      className="text-right fishery-table-grand-label"
+                    >
+                      Total
+                    </td>
+                    <td className="text-right fishery-table-grand-total">
+                      {formatCurrency(totalExpenses(expenses))}
+                    </td>
+                  </tr>
+                </tfoot>
+              </table>
+            ) : (
+              <table className="fishery-table">
+                <colgroup>
+                  <col style={{ width: 36 }} />   {/* icon */}
+                  <col />                         {/* Keterangan: takes the remaining space */}
+                  <col style={{ width: 70 }} />   {/* Jumlah (volume + unit) */}
+                  <col style={{ width: 110 }} />  {/* Harga Satuan */}
+                  <col style={{ width: 120 }} />  {/* Jumlah (total) */}
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th></th>
+                    <th>Keterangan</th>
+                    <th>Jumlah</th>
+                    <th className="text-right">Harga Satuan</th>
+                    <th className="text-right">Jumlah</th>
+                  </tr>
+                </thead>
 
-                        <td className="fishery-table-desc">
-                          <div className="fishery-table-description">{ex.description}</div>
-                          <div className="fishery-table-date">
-                            {formatDateShort(ex.expense_date)}
-                          </div>
-                        </td>
+                <tbody>
+                  {sortExpenses(expenses).map((ex, index, sorted) => {
+                    const prev = index > 0 ? sorted[index - 1] : null;
+                    const isNewCategory =
+                      !prev || prev.category !== ex.category;
 
-                        <td className="fishery-table-date">
-                          <div className="expense-volume">
-                            {formatStringToNumber(ex.volume)}
-                          </div>
-                          <div className="expense-unit">{ex.unit}</div>
-                        </td>
+                    return (
+                      <Fragment key={ex.id}>
+                        {isNewCategory && (
+                          <tr className="fishery-table-category-divider">
+                            <td
+                              colSpan="5"
+                              className="fishery-table-category-label"
+                            >
+                              {categoryLabels[ex.category]}
+                            </td>
+                          </tr>
+                        )}
 
-                        <td className="text-right">
-                          {formatCurrency(ex.unit_price)}
-                        </td>
+                        <tr onClick={() => openEdit(ex)}>
+                          <td>
+                            {ex.category === 'bibit' ? (
+                              <Fish size={15} />
+                            ) : ex.category === 'pakan' ? (
+                              <PaperBag size={15} />
+                            ) : (
+                              <Package size={15} />
+                            )}
+                          </td>
 
-                        <td className="text-right fishery-table-total">
-                          {formatCurrency(ex.volume * ex.unit_price)}
-                        </td>
-                      </tr>
-                    </Fragment>
-                  );
-                })}
-              </tbody>
+                          <td className="fishery-table-desc">
+                            <div className="fishery-table-description">{ex.description}</div>
+                            <div className="fishery-table-date">
+                              {formatDateShort(ex.expense_date)}
+                            </div>
+                          </td>
 
-              <tfoot>
-                <tr>
-                  <td
-                    colSpan="4"
-                    className="text-right fishery-table-grand-label"
-                  >
-                    Total
-                  </td>
-                  <td className="text-right fishery-table-grand-total">
-                    {formatCurrency(totalExpenses(expenses))}
-                  </td>
-                </tr>
-              </tfoot>
-            </table>
+                          <td className="fishery-table-date">
+                            <div className="expense-volume">
+                              {formatStringToNumber(ex.volume)}
+                            </div>
+                            <div className="expense-unit">{ex.unit}</div>
+                          </td>
+
+                          <td className="text-right">
+                            {formatCurrency(ex.unit_price)}
+                          </td>
+
+                          <td className="text-right fishery-table-total">
+                            {formatCurrency(ex.volume * ex.unit_price)}
+                          </td>
+                        </tr>
+                      </Fragment>
+                    );
+                  })}
+                </tbody>
+
+                <tfoot>
+                  <tr>
+                    <td
+                      colSpan="4"
+                      className="text-right fishery-table-grand-label"
+                    >
+                      Total
+                    </td>
+                    <td className="text-right fishery-table-grand-total">
+                      {formatCurrency(totalExpenses(expenses))}
+                    </td>
+                  </tr>
+                </tfoot>
+              </table>
+            )}
           </div>
         )}
       </div>

@@ -1798,3 +1798,61 @@
   }
 }
 
+/* ---------- Expense table: compact 3-column layout on mobile ---------- */
+@media (max-width: 640px) {
+  .fishery-table-expense-mobile {
+    min-width: 0;   /* base .fishery-table min-width forces horizontal scroll */
+    width: 100%;
+    table-layout: fixed;
+    font-size: 12px;
+  }
+
+  .fishery-table-expense-mobile th,
+  .fishery-table-expense-mobile td {
+    padding: 5px 8px;
+    white-space: normal;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+  }
+
+  .fishery-table-expense-mobile th:nth-child(1),
+  .fishery-table-expense-mobile td:nth-child(1) {
+    width: 42%;
+  }
+  .fishery-table-expense-mobile th:nth-child(2),
+  .fishery-table-expense-mobile td:nth-child(2) {
+    width: 28%;
+  }
+  .fishery-table-expense-mobile th:nth-child(3),
+  .fishery-table-expense-mobile td:nth-child(3) {
+    width: 30%;
+  }
+
+  .fishery-table-expense-mobile thead th {
+    font-size: 10px;
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+
+  .fishery-table-expense-mobile tfoot td {
+    padding: 8px;
+    font-size: 12px;
+  }
+
+  .fishery-table-expense-mobile .fishery-table-grand-total {
+    font-size: 13px;
+  }
+
+  .fishery-table-expense-mobile .fishery-table-mobile-main {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .fishery-table-expense-mobile .fishery-table-mobile-icon {
+    flex-shrink: 0;
+    margin-top: 2px;
+    color: #64748b;
+  }
+}
+
