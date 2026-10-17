@@ -75,7 +75,7 @@ export default function FisheryCycleInfoTab({cycleId, cycle, pool, onDataLoaded,
     return sum;
   }
 
-  const displayedFeedWeight = formatFeedWeight(feedWeight);
+  // const displayedFeedWeight = feedWeight;
   const sinkingFeedWeight = countFeedType(feed, 'sink');
   const floatingFeedWeight = countFeedType(feed, 'float');
   const cycleDuration = getCycleDuration(cycle);
@@ -87,7 +87,7 @@ export default function FisheryCycleInfoTab({cycleId, cycle, pool, onDataLoaded,
           <>
             <div className="fishery-stats-cycle">
               <div className="fishery-stat-card fishery-stat-cycle-card">
-                <div className="stat-value">{displayedFeedWeight.total} {displayedFeedWeight.unit}</div>
+                <div className="stat-value">{formatNumber(feedWeight)} KG</div>
                 <div className="stat-label">Pakan</div>
               </div>
               <div className="fishery-stat-card fishery-stat-cycle-card">

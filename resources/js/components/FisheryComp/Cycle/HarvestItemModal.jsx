@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { toast } from 'sonner';
 
 const getDefaultForm = () => ({
-  harvest_date: new Date().toISOString().split('T')[0],
+  harvest_date: localStorage.getItem('last_selected_harvest_date') || new Date().toISOString().split('T')[0],
   name: '',
   scale_count: 0,
   extra_kg: 0,
@@ -44,12 +44,6 @@ export default function HarvestItemModal({
   async function handleSubmit(e) {
     e.preventDefault();
 
-    console.log(' A ', form.name)
-    console.log(' D ', form.scale_count)
-    console.log(' C ', form.extra_kg)
-    console.log(' D ', form.harvest_date)
-
-
     if (
       !form.name.trim() ||
       Number.isNaN(form.scale_count) ||
@@ -64,15 +58,7 @@ export default function HarvestItemModal({
         console.log('>> harvest : ', harvestItem.volume)
       }
 
-      console.log('AAAAAA', {
-        harvest_id: harvestId,
-        category: category,
-        pool_cycle_id: cycleId,
-        harvest_date: form.harvest_date,
-        name: form.name,
-        scale_count: form.scale_count,
-        extra_kg: form.extra_kg
-      })
+      localStorage.setItem('last_selected_harvest_date', form.harvest_date);
 
       const res = await fetch(
         isEdit
