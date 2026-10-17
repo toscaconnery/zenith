@@ -146,25 +146,6 @@ export default function FeedExpenseModal({
           <div className="fishery-form-group">
             <label htmlFor="feed-select">Jenis Pakan</label>
 
-            {/* <select
-              id="feed-select"
-              value={form.feed_id}
-              onChange={(e) =>
-                setForm({ ...form, feed_id: e.target.value })
-              }
-              required
-            >
-              <option value="">-- Pilih Pakan --</option>
-
-              {
-                feeds
-                  .sort((a, b) => a.name.localeCompare(b.name))
-                  .map((feed) => (
-                <option key={feed.id} value={feed.id}>
-                  {feed.name}
-                </option>
-              ))}
-            </select> */}
             <Select
               options={feedOptions}
               value={

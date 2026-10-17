@@ -1056,9 +1056,18 @@
 }
 
 .fishery-table {
-  width: 100%;
   border-collapse: collapse;
   font-size: 13px;
+  table-layout: fixed;
+  width: 100%;
+  min-width: 480px;
+}
+
+.fishery-table td.fishery-table-desc {   /* extra specificity beats .fishery-table td */
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+  color: #0f172a;
 }
 
 .fishery-table th,
@@ -1088,11 +1097,10 @@
 }
 
 .fishery-table-desc {
+  white-space: normal;
+  overflow-wrap: anywhere;   /* affects min-content, so the cell can actually shrink */
   font-weight: 600;
   color: #0f172a;
-  max-width: 200px;
-  overflow: hidden;
-  overflow-wrap: break-word;
 }
 
 .fishery-table-date {
@@ -1652,6 +1660,11 @@
 
 .disabled-input {
   background-color: #f6f6f6 !important;
+}
+
+.fishery-table-description {
+  word-wrap: break-word;
+  overflow-wrap: anywhere;
 }
 
 @media (max-width: 640px) {

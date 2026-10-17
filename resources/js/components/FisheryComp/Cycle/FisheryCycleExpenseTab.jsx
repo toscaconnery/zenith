@@ -184,6 +184,13 @@ export default function FisheryCycleExpenseTab({
         ) : (
           <div className="fishery-table-wrap">
             <table className="fishery-table">
+              <colgroup>
+                <col style={{ width: 36 }} />   {/* icon */}
+                <col />                         {/* Keterangan: takes the remaining space */}
+                <col style={{ width: 70 }} />   {/* Jumlah (volume + unit) */}
+                <col style={{ width: 110 }} />  {/* Harga Satuan */}
+                <col style={{ width: 120 }} />  {/* Jumlah (total) */}
+              </colgroup>
               <thead>
                 <tr>
                   <th></th>
@@ -225,7 +232,7 @@ export default function FisheryCycleExpenseTab({
                         </td>
 
                         <td className="fishery-table-desc">
-                          <div>{ex.description}</div>
+                          <div className="fishery-table-description">{ex.description}</div>
                           <div className="fishery-table-date">
                             {formatDateShort(ex.expense_date)}
                           </div>

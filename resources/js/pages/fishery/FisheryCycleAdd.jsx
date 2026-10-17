@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import FisheryHeader from '../../components/FisheryHeader';
 import { formatCurrency } from '../../utils/formatter';
+import Select from 'react-select';
 
 export default function FisheryCycleAdd() {
   const navigate = useNavigate();
@@ -177,14 +178,24 @@ export default function FisheryCycleAdd() {
               
               <div className="fishery-form-group">
                 <label htmlFor="pool_id">Pilih Kolam</label>
-                <select name="pool_id" onChange={e => handlePoolChange(e.target.value)}>
-                  <option></option>
-                  {
-                    pools.map((p) => (
-                      <option key={p.id} value={p.id}>{p.name}</option>
-                    ))
+                <Select
+                  inputId="pool_id"
+                  options={pools.map((pool) => ({
+                    value: pool.id,
+                    label: pool.name,
+                  }))}
+                  value={
+                    pools
+                      .map((pool) => ({
+                        value: pool.id,
+                        label: pool.name,
+                      }))
+                      .find((option) => String(option.value) === String(poolId)) ?? null
                   }
-                </select>
+                  onChange={(option) => handlePoolChange(option?.value ?? '')}
+                  placeholder="-- Pilih Kolam --"
+                  isClearable
+                />
               </div>
 
               <div className="fishery-form-group">
