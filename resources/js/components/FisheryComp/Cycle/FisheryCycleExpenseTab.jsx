@@ -41,6 +41,8 @@ export default function FisheryCycleExpenseTab({
     expense: null,
   });
 
+  const [fabOpen, setFabOpen] = useState(false);
+
   useEffect(() => {
     const loadFeeds = async () => {
       try {
@@ -190,7 +192,7 @@ export default function FisheryCycleExpenseTab({
         </div>
       </div>
 
-      <div className="fishery-info-card">
+      <div className="fishery-info-card mb-100">
         {loading ? (
           <p className="fishery-empty">Loading...</p>
         ) : !expenses?.length ? (
@@ -361,7 +363,6 @@ export default function FisheryCycleExpenseTab({
                     );
                   })}
                 </tbody>
-
                 <tfoot>
                   <tr>
                     <td
@@ -379,6 +380,83 @@ export default function FisheryCycleExpenseTab({
             )}
           </div>
         )}
+      </div>
+
+      {fabOpen && (
+        <div className="fishery-fab-backdrop" onClick={() => setFabOpen(false)} />
+      )}
+
+      <div className="fishery-fab-container">
+        {fabOpen && (
+          <div className="fishery-fab-menu">
+            <button
+              style={{minWidth:'90px'}}
+              className="fishery-add-btn"
+              onClick={() => {
+                setFabOpen(false);
+                openCreateFeed();
+              }}
+            >
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+              >
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+              Pakan
+            </button>
+
+            <button
+              style={{minWidth:'90px'}}
+              className="fishery-add-btn"
+              onClick={() => {
+                setFabOpen(false);
+                openCreateExpense();
+              }}
+            >
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+              >
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+              Biaya
+            </button>
+          </div>
+        )}
+
+        <button
+          className="fishery-fab"
+          onClick={() => setFabOpen((open) => !open)}
+          aria-label="Tambah"
+          aria-expanded={fabOpen}
+        >
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            className={fabOpen ? 'fishery-fab-icon-open' : undefined}
+          >
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <line x1="5" y1="12" x2="19" y2="12" />
+          </svg>
+        </button>
       </div>
 
       <SeedExpenseModal

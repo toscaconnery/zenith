@@ -1127,7 +1127,7 @@
 }
 
 .fishery-table-grand-total {
-  font-size: 15px;
+  font-size: 13px;
   color: #059669;
 }
 
@@ -1610,6 +1610,10 @@
   margin-left: 5px;
 }
 
+.mb-100 {
+  margin-bottom: 30px;
+}
+
 .text-bold {
   font-weight: 700;
 }
@@ -1817,7 +1821,7 @@
 
   .fishery-table-expense-mobile th:nth-child(1),
   .fishery-table-expense-mobile td:nth-child(1) {
-    width: 42%;
+    width: 35%;
   }
   .fishery-table-expense-mobile th:nth-child(2),
   .fishery-table-expense-mobile td:nth-child(2) {
@@ -1825,7 +1829,7 @@
   }
   .fishery-table-expense-mobile th:nth-child(3),
   .fishery-table-expense-mobile td:nth-child(3) {
-    width: 30%;
+    width: 37%;   /* wide enough for large grand totals (Rp 999.999.999) */
   }
 
   .fishery-table-expense-mobile thead th {
@@ -1854,5 +1858,79 @@
     margin-top: 2px;
     color: #64748b;
   }
+}
+
+/* ---------- Floating action button (bottom right) ---------- */
+.fishery-fab-container {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  box-sizing: border-box;
+  width: min(600px, 100%);   /* mirrors .fishery-page content column */
+  padding: 0 28px;
+  z-index: 900;   /* above page content, below .fishery-modal-overlay (1000) */
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+  pointer-events: none;   /* only the button/menu catch clicks, not the strip */
+}
+
+@media (max-width: 640px) {
+  .fishery-fab-container {
+    padding: 0 18px;   /* mirrors .fishery-page mobile padding */
+  }
+}
+
+
+.fishery-fab-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 899;
+  background: transparent;
+}
+
+.fishery-fab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #7ecaed, #1075b9);
+  color: #fff;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(16, 88, 214, 0.35);
+  transition: all 0.2s ease;
+  margin-top: 10px;
+  pointer-events: auto;
+}
+
+.fishery-fab:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(16, 88, 214, 0.45);
+}
+
+.fishery-fab:active {
+  transform: translateY(0);
+}
+
+.fishery-fab svg {
+  transition: transform 0.2s ease;
+}
+
+.fishery-fab-icon-open {
+  transform: rotate(45deg);
+}
+
+.fishery-fab-menu {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  animation: slideUp 0.2s ease;
+  pointer-events: auto;
 }
 
