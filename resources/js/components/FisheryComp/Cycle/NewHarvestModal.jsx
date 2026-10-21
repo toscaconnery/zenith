@@ -86,8 +86,7 @@ export default function NewHarvestModal({
                 id="harvest-units"
                 value={form.label}
                 onChange={e => {
-                  const cleanValue = e.target.value.trim();
-                  setForm({ ...form, label: cleanValue });
+                  setForm({ ...form, label: e.target.value });
                 }}
                 required
               />

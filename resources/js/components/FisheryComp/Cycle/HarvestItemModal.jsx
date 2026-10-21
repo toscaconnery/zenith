@@ -4,8 +4,8 @@ import { toast } from 'sonner';
 const getDefaultForm = () => ({
   harvest_date: localStorage.getItem('last_selected_harvest_date') || new Date().toISOString().split('T')[0],
   name: '',
-  scale_count: 0,
-  extra_kg: 0,
+  scale_count: '',
+  extra_kg: '',
 });
 
 export default function HarvestItemModal({
@@ -30,8 +30,8 @@ export default function HarvestItemModal({
           .toISOString()
           .split('T')[0],
         name: harvestItem.name,
-        scale_count: Number(harvestItem.scale_count),
-        extra_kg: Number(harvestItem.extra_kg),
+        scale_count: Number(harvestItem.scale_count) === 0 ? '' : harvestItem.scale_count,
+        extra_kg: Number(harvestItem.extra_kg) === 0 ? '' : harvestItem.extra_kg,
       });
     } else {
       setForm(getDefaultForm());
@@ -43,12 +43,25 @@ export default function HarvestItemModal({
   async function handleSubmit(e) {
     e.preventDefault();
 
-    if (
-      !form.name.trim() ||
-      Number.isNaN(form.scale_count) ||
-      Number.isNaN(form.extra_kg)) 
-    {
-      setError('Semua field harus diisi.');
+    // Check name
+    if (!form.name.trim()) {
+      setError('Nama pembeli harus diisi.');
+      return;
+    }
+
+    // Convert values to numbers or 0 if empty
+    const scaleCountNum = form.scale_count === '' ? 0 : Number(form.scale_count);
+    const extraKgNum = form.extra_kg === '' ? 0 : Number(form.extra_kg);
+
+    // Validate that at least one of scale_count or extra_kg is filled (> 0 or explicitly entered)
+    // If both are empty strings, block submission
+    if (form.scale_count === '' && form.extra_kg === '') {
+      setError('Harap isi minimal salah satu (Jumlah timbang atau Jumlah KG).');
+      return;
+    }
+
+    if (Number.isNaN(scaleCountNum) || Number.isNaN(extraKgNum)) {
+      setError('Format angka tidak valid.');
       return;
     }
 
@@ -71,8 +84,8 @@ export default function HarvestItemModal({
             pool_cycle_id: cycleId,
             harvest_date: form.harvest_date,
             name: form.name,
-            scale_count: form.scale_count,
-            extra_kg: form.extra_kg
+            scale_count: scaleCountNum,
+            extra_kg: extraKgNum
           }),
         }
       );
@@ -133,16 +146,16 @@ export default function HarvestItemModal({
               type="text"
               value={form.name}
               onChange={e => setForm({ ...form, name: e.target.value })}
-              placeholder="mis. Daniel"
+              placeholder=""
               required
             />
           </div>
 
           <div className="fishery-form-row">
             <div className="fishery-form-group">
-              <label htmlFor="harvest-units">Jumlah timbang</label>
+              <label htmlFor="harvest-unit">Jumlah timbang</label>
               <input
-                id="harvest-units"
+                id="harvest-unit"
                 type="number"
                 min="0"
                 value={form.scale_count}
@@ -150,8 +163,7 @@ export default function HarvestItemModal({
                   const cleanValue = e.target.value.replace(/^0+(?=\d)/, '');
                   setForm({ ...form, scale_count: cleanValue });
                 }}
-                placeholder="mis. 6"
-                required
+                placeholder=""
               />
             </div>
             <div className="fishery-form-group">
@@ -165,8 +177,7 @@ export default function HarvestItemModal({
                   const cleanValue = e.target.value.replace(/^0+(?=\d)/, '');
                   setForm({ ...form, extra_kg: cleanValue });
                 }}
-                placeholder="mis. 15"
-                required
+                placeholder=""
               />
             </div>
           </div>

@@ -87,7 +87,6 @@ export default function FisheryCycleHarvestTab({
   }
 
   function updateHarvestItems(updatedHarvestItems, harvestId) {
-    console.log('-- final received', updatedHarvestItems)
     const newHarvestsData = harvests.map(h =>
       h.id === harvestId
         ? { ...h, harvest_items: updatedHarvestItems }

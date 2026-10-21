@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { toast } from 'sonner';
 
 const getDefaultForm = () => ({
-  price: 0
+  price: ''
 });
 
 export default function HarvestPriceModal({
@@ -19,13 +19,9 @@ export default function HarvestPriceModal({
   useEffect(() => {
     if (!open) return;
 
-    if (price) {
-      setForm({
-        price: price
-      });
-    } else {
-      setForm(getDefaultForm());
-    }
+    setForm({
+      price: !price || Number(price) === 0 ? '' : price
+    });
 
     setError('');
   }, [open, price]);
@@ -33,9 +29,12 @@ export default function HarvestPriceModal({
   async function handleSubmit(e) {
     e.preventDefault();
 
-    if (Number.isNaN(form.price)) 
-    {
-      setError('Kesalahan pada form.');
+    if (
+      form.price === '' ||
+      !Number.isFinite(Number(form.price)) ||
+      Number(form.price) < 0
+    ) {
+      setError('Masukkan harga ikan yang valid.');
       return;
     }
 
@@ -103,8 +102,11 @@ export default function HarvestPriceModal({
                 min="0"
                 value={form.price}
                 onChange={e => {
-                  const cleanValue = e.target.value.replace(/^0+(?=\d)/, '');
-                  setForm({ ...form, price: cleanValue });
+                  const value = e.target.value;
+                  setForm({
+                    ...form,
+                    price: value === '' ? '' : value.replace(/^0+(?=\d)/, '')
+                  });
                 }}
                 required
               />
