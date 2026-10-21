@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-#[Fillable(['pool_cycle_id', 'harvest_id', 'category', 'harvest_date', 'name', 'scale_count', 'extra_kg'])]
+#[Fillable(['pool_cycle_id', 'harvest_id', 'harvest_date', 'name', 'scale_count', 'extra_kg'])]
 class FisheryHarvestItem extends Model
 {
     use SoftDeletes;

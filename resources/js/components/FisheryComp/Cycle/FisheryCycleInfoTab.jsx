@@ -7,7 +7,6 @@ import { getCycleDuration } from '../../../utils/time';
 export default function FisheryCycleInfoTab({cycleId, cycle, pool, onDataLoaded, feed, feedWeight}) {
 
   const [loading, setLoading] = useState(!(cycle && pool));
-  // const [totalFeed, setTotalFeed] = useState(feedWeight);
 
   useEffect(() => {
     // If we already have the data, no need to fetch again

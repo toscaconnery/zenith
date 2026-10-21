@@ -2,17 +2,14 @@ import { useState, useEffect } from 'react';
 import { toast } from 'sonner';
 
 const getDefaultForm = () => ({
-  weight: 0
+  label: ''
 });
 
-export default function HarvestWeightScaleModal({
+export default function NewHarvestModal({
   open,
-  weight,
-  harvest,
   cycleId,
   onClose,
   onSaved,
-  category,
 }) {
   const [form, setForm] = useState(getDefaultForm());
   const [error, setError] = useState('');
@@ -20,62 +17,47 @@ export default function HarvestWeightScaleModal({
   useEffect(() => {
     if (!open) return;
 
-    if (weight) {
-      setForm({
-        weight: weight
-      });
-    } else {
-      setForm(getDefaultForm());
-    }
+    setForm(getDefaultForm());
 
     setError('');
-  }, [open, weight]);
+  }, [open]);
 
   async function handleSubmit(e) {
     e.preventDefault();
-
-    if (Number.isNaN(form.weight)) 
-    {
-      setError('Kesalahan pada form.');
-      return;
+    
+    const params = {
+      pool_cycle_id: cycleId,
+      label: form.label,
+      price: 0,
+      scale: 45
     }
 
     try {
-      const res = await fetch('/api/v1/fishery/harvest-weight-scale',
+      const res = await fetch('/api/v1/fishery/harvest/new',
         {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
             Authorization: `Bearer ${localStorage.getItem('token')}`,
           },
-          body: JSON.stringify({
-            harvest_id: harvest.id,
-            category: category,
-            weight: form.weight,
-            pool_cycle_id: cycleId,
-          }),
+          body: JSON.stringify(params),
         }
       );
 
       const json = await res.json();
 
-      const numberWeight = Number(form?.weight)
       if (!json.success) {
-        setError(json.message || 'Gagal menyimpan timbangan panen.');
-        toast.error(json.message || 'Gagal menyimpan timbangan panen.');
+        setError(json.message || 'Gagal menyimpan panen.');
+        toast.error(json.message || 'Gagal menyimpan panen.');
         return;
       }
 
-      const updatedHarvest = {
-        adult_scale: category === 'besar' ? numberWeight : harvest.adult_scale,
-        smoked_scale: category === 'salai' ? numberWeight : harvest.smoked_scale,
-        transfer_scale: category === 'langsir' ? numberWeight : harvest.transfer_scale
+      if (json?.data) {
+        onSaved(json.data.harvest)
       }
-
-      onSaved(updatedHarvest);
       onClose();
 
-      toast.success('Timbangan berhasil diperbarui');
+      toast.success('Panen berhasil ditambahkan diperbarui');
 
     } catch (err) {
       console.error(err);
@@ -90,7 +72,7 @@ export default function HarvestWeightScaleModal({
     <div className="fishery-modal-overlay" onClick={onClose}>
       <div className="fishery-modal" onClick={e => e.stopPropagation()}>
         <div className="fishery-modal-header">
-          <h2>Update berat timbangan ikan {category}</h2>
+          <h2>Tambah panen baru ke kolam</h2>
           <button className="fishery-modal-close" onClick={onClose}>&times;</button>
         </div>
         <form className="fishery-form" onSubmit={handleSubmit}>
@@ -98,16 +80,14 @@ export default function HarvestWeightScaleModal({
 
           <div className="fishery-form-row">
             <div className="fishery-form-group">
-              <label htmlFor="harvest-units">Berat 1 timbangan</label>
+              <label htmlFor="harvest-units">Label</label>
               <input
                 className="plain-number"
                 id="harvest-units"
-                type="number"
-                min="0"
-                value={form.weight}
+                value={form.label}
                 onChange={e => {
-                  const cleanValue = e.target.value.replace(/^0+(?=\d)/, '');
-                  setForm({ ...form, weight: cleanValue });
+                  const cleanValue = e.target.value.trim();
+                  setForm({ ...form, label: cleanValue });
                 }}
                 required
               />

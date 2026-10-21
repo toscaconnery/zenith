@@ -10,12 +10,11 @@ const getDefaultForm = () => ({
 
 export default function HarvestItemModal({
   open,
+  harvest,
   harvestItem,
   cycleId,
-  harvestId,
   onClose,
   onSaved,
-  category,
 }) {
   const [form, setForm] = useState(getDefaultForm());
   const [error, setError] = useState('');
@@ -54,10 +53,6 @@ export default function HarvestItemModal({
     }
 
     try {
-      if (harvestItem) {
-        console.log('>> harvest : ', harvestItem.volume)
-      }
-
       localStorage.setItem('last_selected_harvest_date', form.harvest_date);
 
       const res = await fetch(
@@ -71,9 +66,8 @@ export default function HarvestItemModal({
             Authorization: `Bearer ${localStorage.getItem('token')}`,
           },
           body: JSON.stringify({
-            harvest_id: harvestId,
+            harvest_id: harvest.id,
             harvest_item_id: harvestItem?.id,
-            category: category,
             pool_cycle_id: cycleId,
             harvest_date: form.harvest_date,
             name: form.name,
@@ -91,16 +85,7 @@ export default function HarvestItemModal({
         return;
       }
 
-      const updatedHarvestItem = {
-        id: harvestItem ? harvestItem.id : json.data.harvestItemId,
-        pool_cycle_id: parseInt(cycleId),
-        harvest_id: harvestId,
-        category: category,
-        harvest_date: form.harvest_date,
-        name: form.name,
-        scale_count: Number(form.scale_count),
-        extra_kg: Number(form.extra_kg),
-      }
+      const updatedHarvestItem = json.data.harvest_item;
 
       onSaved(updatedHarvestItem);
       onClose();

@@ -60,13 +60,13 @@ class FisheryPoolCycle extends Model
     }
 
     /**
-     * Get the single harvest for the pool cycle.
+     * Get the harvests for the pool cycle.
      *
-     * @return HasOne<FisheryHarvest, $this>
+     * @return HasMany<FisheryHarvest, $this>
      */
-    public function harvest()
+    public function harvests(): HasMany
     {
-        return $this->hasOne(FisheryHarvest::class, 'pool_cycle_id');
+        return $this->hasMany(FisheryHarvest::class, 'pool_cycle_id');
     }
 
     /**

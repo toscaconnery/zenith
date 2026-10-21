@@ -1199,7 +1199,6 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 24px;
 }
 
 .fishery-modal-header h2 {
@@ -1417,7 +1416,7 @@
   display: flex;
   gap: 4px;
   border-bottom: 1px solid #e2e8f0;
-  margin-bottom: 24px;
+  margin-bottom: 12px;
   padding: 0 2px;
 }
 
@@ -1454,7 +1453,7 @@
 
 /* ---------- Detail Sections ---------- */
 .fishery-detail-section {
-  margin-bottom: 24px;
+  margin-bottom: 12px;
 }
 
 .fishery-detail-harvest-section {
@@ -1532,6 +1531,47 @@
   align-items: start !important;
 }
 
+.fishery-dx-button {
+  display: inline-flex;          /* block-level → inline: lays out like a real button anywhere */
+  align-items: center;
+  gap: 5px;
+  padding: 5px 14px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(135deg, #7ecaed, #1075b9);
+  border: 0 solid;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(16, 88, 214, 0.25);
+  box-sizing: border-box;
+  min-width: 50px;               /* effective min-width */
+  white-space: nowrap;           /* labels like "Keuntungan Cek" stay on one line */
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: left;
+}
+
+.fishery-dx-button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(16, 88, 214, 0.35);
+}
+
+.fishery-dx-button:active {
+  transform: translateY(0);
+}
+
+.fishery-dx-button + .fishery-dx-button {
+  margin-left: 10px;             /* spacing between adjacent report buttons (old mr-10) */
+}
+
+@media (max-width: 640px) {
+  .fishery-dx-button {
+    font-size: 12px;
+    padding: 4px 7px;
+    min-width: 50px;
+  }
+}
+
 .fishery-harvest-conf-btn-container {
   display: inline-flex;
   align-items: center;
@@ -1579,6 +1619,15 @@
 }
 
 @media (max-width: 640px) {
+  .fishery-harvest-conf-btn-container {
+    gap: 0;
+    padding: 0;
+  }
+  .fishery-harvest-conf-btn {
+    font-size: 12px;
+    padding: 4px 7px;
+    min-width: 50px;
+  }
   .fishery-harvest-price-label {
     display: none;
   }
@@ -1679,7 +1728,7 @@
 
 /* HTML: <div class="loader"></div> */
 .spinner-loader {
-  width: 20px;
+  width: 22px;
   padding: 8px;
   aspect-ratio: 1;
   border-radius: 50%;
@@ -1694,6 +1743,17 @@
   animation: l3 1s infinite linear;
 }
 @keyframes l3 {to{transform: rotate(1turn)}}
+
+.loader-container {
+  display: flex;
+  flex-direction: row;
+  margin-bottom: 5px;
+}
+
+.loader-container p {
+  text-align: center;
+  align-content: center
+}
 
 /* ---------- Responsive ---------- */
 @media (max-width: 640px) {
@@ -1735,6 +1795,7 @@
 /* ---------- Harvest table: compact 3-column layout on mobile ---------- */
 @media (max-width: 640px) {
   .fishery-table-harvest-mobile {
+    min-width: 0;
     width: 100%;
     table-layout: fixed;
     font-size: 12px;
@@ -1750,15 +1811,20 @@
 
   .fishery-table-harvest-mobile th:nth-child(1),
   .fishery-table-harvest-mobile td:nth-child(1) {
-    width: 42%;
+    width: 40%;
   }
   .fishery-table-harvest-mobile th:nth-child(2),
   .fishery-table-harvest-mobile td:nth-child(2) {
-    width: 32%;
+    width: 18%;
   }
   .fishery-table-harvest-mobile th:nth-child(3),
   .fishery-table-harvest-mobile td:nth-child(3) {
-    width: 26%;
+    width: 18%;
+  }
+
+  .fishery-table-harvest-mobile th:nth-child(4),
+  .fishery-table-harvest-mobile td:nth-child(4) {
+    width: 24%;
   }
 
   .fishery-table-harvest-mobile thead th {
@@ -1773,7 +1839,7 @@
   }
 
   .fishery-table-harvest-mobile .fishery-table-grand-total {
-    font-size: 13px;
+    font-size: 12px;
   }
 
   /* date builds the main line of each row cell */

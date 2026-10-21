@@ -12,7 +12,6 @@ export default function HarvestPriceModal({
   cycleId,
   onClose,
   onSaved,
-  category,
 }) {
   const [form, setForm] = useState(getDefaultForm());
   const [error, setError] = useState('');
@@ -50,7 +49,6 @@ export default function HarvestPriceModal({
           },
           body: JSON.stringify({
             harvest_id: harvest.id,
-            category: category,
             price: form.price,
             pool_cycle_id: cycleId,
           }),
@@ -67,9 +65,7 @@ export default function HarvestPriceModal({
 
       const numberPrice = Number(form.price);
       const updatedHarvest = {
-        adult_price: category === 'besar' ? numberPrice : harvest.adult_price,
-        smoked_price: category === 'salai' ? numberPrice : harvest.smoked_price,
-        transfer_price: category === 'langsir' ? numberPrice : harvest.transfer_price
+        price: numberPrice
       }
 
       onSaved(updatedHarvest);
@@ -90,15 +86,16 @@ export default function HarvestPriceModal({
     <div className="fishery-modal-overlay" onClick={onClose}>
       <div className="fishery-modal" onClick={e => e.stopPropagation()}>
         <div className="fishery-modal-header">
-          <h2>Update harga ikan {category}</h2>
+          <h2>Update harga panen ikan</h2>
           <button className="fishery-modal-close" onClick={onClose}>&times;</button>
         </div>
+        <h3 className="mb-2 font-bold">{harvest.label}</h3>
         <form className="fishery-form" onSubmit={handleSubmit}>
           {error && <p className="fishery-error">{error}</p>}
 
           <div className="fishery-form-row">
             <div className="fishery-form-group">
-              <label htmlFor="harvest-units">Harga ikan / kg</label>
+              <label htmlFor="harvest-units">Harga ikan per kg</label>
               <input
                 className="plain-number"
                 id="harvest-units"

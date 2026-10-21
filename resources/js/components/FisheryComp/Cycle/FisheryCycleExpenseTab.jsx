@@ -1,5 +1,6 @@
 import { useState, useEffect, Fragment } from 'react';
 import { Package, Fish, PaperBag } from 'lucide-react';
+import Plus from '../../../../svg/Plus';
 import {
   formatDateShort,
   formatStringToNumber,
@@ -9,6 +10,7 @@ import {
 import GeneralExpenseModal from './GeneralExpenseModal';
 import FeedExpenseModal from './FeedExpenseModal';
 import SeedExpenseModal from './SeedExpenseModal';
+import FxButton from '../../Misc/FxButton';
 
 function useIsMobile() {
   const [isMobile, setIsMobile] = useState(() =>
@@ -91,7 +93,6 @@ export default function FisheryCycleExpenseTab({
   }
 
   function openEdit(expense) {
-    // if (expense.category === 'bibit') return;
     setModal({
       type: expense.category,
       expense,
@@ -103,7 +104,6 @@ export default function FisheryCycleExpenseTab({
   }
 
   function upsertExpense(updatedExpense) {
-    console.log('🚀 upsertExpense', updatedExpense)
     const list = expenses || [];
 
     const exists = list.some((e) => e.id === updatedExpense.id);
@@ -158,37 +158,18 @@ export default function FisheryCycleExpenseTab({
         <h2 className="fishery-detail-section-title">Biaya</h2>
 
         <div>
-          <button className="fishery-add-btn mr-10" onClick={openCreateFeed}>
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-            >
-              <line x1="12" y1="5" x2="12" y2="19" />
-              <line x1="5" y1="12" x2="19" y2="12" />
-            </svg>
-            Pakan
-          </button>
+          <FxButton
+            label={"Pakan"}
+            icon={<Plus />}
+            action={openCreateFeed}
+          />
 
-          <button className="fishery-add-btn" onClick={openCreateExpense}>
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-            >
-              <line x1="12" y1="5" x2="12" y2="19" />
-              <line x1="5" y1="12" x2="19" y2="12" />
-            </svg>
-            Biaya
-          </button>
+          <FxButton
+            label={"Biaya"}
+            icon={<Plus />}
+            action={openCreateExpense}
+          />
+
         </div>
       </div>
 
@@ -291,11 +272,11 @@ export default function FisheryCycleExpenseTab({
             ) : (
               <table className="fishery-table">
                 <colgroup>
-                  <col style={{ width: 36 }} />   {/* icon */}
-                  <col />                         {/* Keterangan: takes the remaining space */}
-                  <col style={{ width: 70 }} />   {/* Jumlah (volume + unit) */}
-                  <col style={{ width: 110 }} />  {/* Harga Satuan */}
-                  <col style={{ width: 120 }} />  {/* Jumlah (total) */}
+                  <col style={{ width: 36 }} />
+                  <col />
+                  <col style={{ width: 70 }} />
+                  <col style={{ width: 110 }} />
+                  <col style={{ width: 120 }} />
                 </colgroup>
                 <thead>
                   <tr>
@@ -389,51 +370,28 @@ export default function FisheryCycleExpenseTab({
       <div className="fishery-fab-container">
         {fabOpen && (
           <div className="fishery-fab-menu">
-            <button
-              style={{minWidth:'90px'}}
-              className="fishery-add-btn"
-              onClick={() => {
-                setFabOpen(false);
-                openCreateFeed();
-              }}
-            >
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-              >
-                <line x1="12" y1="5" x2="12" y2="19" />
-                <line x1="5" y1="12" x2="19" y2="12" />
-              </svg>
-              Pakan
-            </button>
+            <FxButton
+              label={"Pakan"}
+              icon={<Plus />}
+              action={
+                () => {
+                  setFabOpen(false);
+                  openCreateFeed();
+                }
+              }
+            />
 
-            <button
-              style={{minWidth:'90px'}}
-              className="fishery-add-btn"
-              onClick={() => {
-                setFabOpen(false);
-                openCreateExpense();
-              }}
-            >
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-              >
-                <line x1="12" y1="5" x2="12" y2="19" />
-                <line x1="5" y1="12" x2="19" y2="12" />
-              </svg>
-              Biaya
-            </button>
+            <FxButton
+              label={"Biaya"}
+              icon={<Plus />}
+              action={
+                () => {
+                  setFabOpen(false);
+                  openCreateExpense();
+                }
+              }
+            />
+
           </div>
         )}
 
@@ -443,19 +401,7 @@ export default function FisheryCycleExpenseTab({
           aria-label="Tambah"
           aria-expanded={fabOpen}
         >
-          <svg
-            width="22"
-            height="22"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            className={fabOpen ? 'fishery-fab-icon-open' : undefined}
-          >
-            <line x1="12" y1="5" x2="12" y2="19" />
-            <line x1="5" y1="12" x2="19" y2="12" />
-          </svg>
+          <Plus size={22}/>
         </button>
       </div>
 

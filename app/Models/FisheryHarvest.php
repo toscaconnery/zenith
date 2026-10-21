@@ -1,19 +1,18 @@
 <?php
+
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 #[Fillable([
-    'pool_cycle_id', 
-    'adult_price', 
-    'smoked_price', 
-    'transfer_price',
-    'adult_scale',
-    'smoked_scale',
-    'transfer_scale',
+    'pool_cycle_id',
+    'price',
+    'scale',
+    'label',
 ])]
 class FisheryHarvest extends Model
 {

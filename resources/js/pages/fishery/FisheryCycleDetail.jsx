@@ -20,6 +20,7 @@ export default function FisheryCycleDetail() {
     },
     expenses: null,
     harvest: null,
+    harvests: null,
     harvestItems: null,
     report: null,
   });
@@ -43,17 +44,21 @@ export default function FisheryCycleDetail() {
     updateTabData('expenses', data)
   }, [updateTabData])
 
-  const handleHarvestDataLoaded = useCallback((data) => {
-    updateTabData('harvest', data)
+  // const handleHarvestDataLoaded = useCallback((data) => {
+  //   updateTabData('harvest', data)
+  // }, [updateTabData])
+
+  const handleHarvestsDataLoaded = useCallback((data) => {
+    updateTabData('harvests', data)
   }, [updateTabData])
 
   const handleHarvestItemsDataLoaded = useCallback((data) => {
     updateTabData('harvestItems', data)
   }, [updateTabData])
 
-  const handleReportDataLoaded = useCallback((data) => {
-    updateTabData('report', data)
-  }, [updateTabData])
+  // const handleReportDataLoaded = useCallback((data) => {
+  //   updateTabData('report', data)
+  // }, [updateTabData])
 
   return (
     <>
@@ -125,9 +130,9 @@ export default function FisheryCycleDetail() {
           <>
             <FisheryCycleHarvestTab
               cycleId={id}
-              harvest={tabData.harvest}
+              harvests={tabData.harvests}
               harvestItems={tabData.harvestItems}
-              onHarvestLoaded={handleHarvestDataLoaded}
+              onHarvestsLoaded={handleHarvestsDataLoaded}
               onHarvestItemsLoaded={handleHarvestItemsDataLoaded}
             />
           </>

@@ -73,9 +73,10 @@ Route::prefix('v1/fishery')->middleware('auth:sanctum')->group(function () {
     });
 
     // Fishery harvest endpoints
-    Route::get('/harvest/{cycleId}', [FisheryHarvestController::class, 'getHarvestByCycle']);
+    Route::post('/harvest/new', [FisheryHarvestController::class, 'createNewHarvest']);
+    Route::get('/harvest/{cycleId}', [FisheryHarvestController::class, 'getHarvestsByCycle']);
     Route::post('/harvest-price', [FisheryHarvestController::class, 'updateHarvestPrice']);
-    Route::post('/harvest-weight-scale', [FisheryHarvestController::class, 'updateHarvestWeightScale']);
+    Route::post('/harvest-scale', [FisheryHarvestController::class, 'updateHarvestScale']);
 
     Route::get('/harvest-item/{cycleId}', [FisheryHarvestItemController::class, 'getHarvestItemsByCycle']);
     Route::post('/harvest-item/add', [FisheryHarvestItemController::class, 'store']);

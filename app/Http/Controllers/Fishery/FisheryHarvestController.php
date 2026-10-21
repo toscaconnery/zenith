@@ -18,11 +18,11 @@ use Symfony\Component\HttpFoundation\Response;
 class FisheryHarvestController extends Controller
 {
     /**
-     * Get harvest for a fishery pool cycle owned by the authenticated user.
+     * Get harvests for a fishery pool cycle owned by the authenticated user.
      *
      * URL: { cycleId: int }
      */
-    public function getHarvestByCycle(Request $request, int $cycleId): JsonResponse
+    public function getHarvestsByCycle(Request $request, int $cycleId): JsonResponse
     {
         $cycle = $request->user()
             ->fisheryPoolCycles()
@@ -36,12 +36,50 @@ class FisheryHarvestController extends Controller
             ], 404);
         }
 
-        $harvest = $cycle->harvest;
+        $harvests = $cycle->harvests()
+        ->with('harvestItems')
+        ->get();
 
         return response()->json([
             'success' => true,
-            'data' => $harvest,
+            'data' => $harvests,
         ]);
+    }
+
+    public function createNewHarvest(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'pool_cycle_id' => ['required', 'integer'],
+            'label' => ['required', 'string', 'max:100'],
+        ]);
+
+        $cycle = $request->user()
+            ->fisheryPoolCycles()
+            ->whereKey($validated['pool_cycle_id'])
+            ->first();
+
+        if (! $cycle) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Siklus tidak ditemukan.',
+            ], 404);
+        }
+
+        $harvest = $cycle->harvests()->create([
+            'label' => $validated['label'],
+            'price' => 0,
+            'scale' => 45,
+        ]);
+
+        $formattedResult = $harvest;
+        $formattedResult['deleted_at'] = null;
+        $formattedResult['harvest_items'] = [];
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Data panen berhasil ditambahkan.',
+            'data' => ['harvest' => $formattedResult],
+        ], 201);
     }
 
     /**
@@ -58,7 +96,7 @@ class FisheryHarvestController extends Controller
      *   "extra_kg": int
      * }
      */
-    public function store(Request $request): JsonResponse   /// harvest items, already migrated
+    public function store(Request $request): JsonResponse   /// harvest items, already migrated // delete
     {
         $validated = $request->validate([
             'pool_cycle_id' => ['required', 'integer'],
@@ -162,7 +200,6 @@ class FisheryHarvestController extends Controller
         $validated = $request->validate([
             'price' => ['required', 'integer'],
             'harvest_id' => ['required', 'integer'],
-            'category' => ['required', 'in:besar,salai,langsir'],
             'pool_cycle_id' => ['required', 'integer'],
         ]);
 
@@ -178,7 +215,7 @@ class FisheryHarvestController extends Controller
             ], 404);
         }
 
-        $harvest = $cycle->harvest()
+        $harvest = $cycle->harvests()
             ->whereKey($validated['harvest_id'])
             ->first();
 
@@ -189,19 +226,9 @@ class FisheryHarvestController extends Controller
             ], 404);
         }
 
-        if ($validated['category'] === 'besar') {
-            $harvest->update([
-                'adult_price' => $validated['price'],
-            ]);
-        } else if ($validated['category'] === 'salai') {
-            $harvest->update([
-                'smoked_price' => $validated['price'],
-            ]);
-        } else if ($validated['category'] === 'langsir') {
-            $harvest->update([
-                'transfer_price' => $validated['price'],
-            ]);
-        }
+        $harvest->update([
+            'price' => $validated['price'],
+        ]);
 
         return response()->json([
             'success' => true,
@@ -210,12 +237,11 @@ class FisheryHarvestController extends Controller
         ]);
     }
 
-    public function updateHarvestWeightScale(Request $request): JsonResponse
+    public function updateHarvestScale(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'weight' => ['required', 'integer'],
+            'scale' => ['required', 'integer'],
             'harvest_id' => ['required', 'integer'],
-            'category' => ['required', 'in:besar,salai,langsir'],
             'pool_cycle_id' => ['required', 'integer'],
         ]);
 
@@ -231,7 +257,7 @@ class FisheryHarvestController extends Controller
             ], 404);
         }
 
-        $harvest = $cycle->harvest()
+        $harvest = $cycle->harvests()
             ->whereKey($validated['harvest_id'])
             ->first();
 
@@ -242,19 +268,9 @@ class FisheryHarvestController extends Controller
             ], 404);
         }
 
-        if ($validated['category'] === 'besar') {
-            $harvest->update([
-                'adult_scale' => $validated['weight'],
-            ]);
-        } else if ($validated['category'] === 'salai') {
-            $harvest->update([
-                'smoked_scale' => $validated['weight'],
-            ]);
-        } else if ($validated['category'] === 'langsir') {
-            $harvest->update([
-                'transfer_scale' => $validated['weight'],
-            ]);
-        }
+        $harvest->update([
+            'scale' => $validated['scale'],
+        ]);
 
         return response()->json([
             'success' => true,

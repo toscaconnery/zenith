@@ -1,4 +1,5 @@
 import { FileChartColumn } from 'lucide-react';
+import FxButton from '../../Misc/FxButton';
 
 export default function SingleExcelReportDownloadBtn({
   cycleId,
@@ -39,9 +40,10 @@ export default function SingleExcelReportDownloadBtn({
   }
 
   return (
-    <button className="fishery-add-btn mr-10" onClick={() => downloadExcelReport({type})}>
-      <FileChartColumn size={15}/>
-      {label}
-    </button>
+    <FxButton
+      label={label}
+      icon={<FileChartColumn size={15}/>}
+      action={() => downloadExcelReport({type})}
+    />
   );
 }

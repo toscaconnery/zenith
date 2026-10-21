@@ -279,11 +279,11 @@ class FisheryCycleController extends Controller
                 'amount' => (int) $seedPrice * $seedCount,
             ]);
 
-            $cycle->harvest()->create([
-                'adult_price' => 0,
-                'smoked_price' => 0,
-                'transfer_price' => 0,
-            ]);
+            // $cycle->harvest()->create([  // no longer automatically created
+            //     'adult_price' => 0,
+            //     'smoked_price' => 0,
+            //     'transfer_price' => 0,
+            // ]);
 
             return $cycle;
         });
