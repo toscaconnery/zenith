@@ -60,6 +60,50 @@ export default function FisheryCycleDetail() {
   //   updateTabData('report', data)
   // }, [updateTabData])
 
+  const handleFeedUpdated = useCallback((updatedExpense, feedDefinitions) => {
+    setTabData((prev) => {
+      const currentFeed = prev.info.feed ?? [];
+
+      const selectedFeed = feedDefinitions.find(
+        (f) => Number(f.id) === Number(updatedExpense.feed_id)
+      );
+
+      if (!selectedFeed) return prev;
+
+      const existingIndex = currentFeed.findIndex(
+        (item) => Number(item.expense_id ?? item.id) === Number(updatedExpense.id)
+      );
+
+      const updatedFeedItem = {
+        ...updatedExpense,
+        volume: Number(updatedExpense.volume),
+        feed: selectedFeed,
+      };
+
+      const updatedFeed =
+        existingIndex >= 0
+          ? currentFeed.map((item, index) =>
+              index === existingIndex ? updatedFeedItem : item
+            )
+          : [...currentFeed, updatedFeedItem];
+
+      const feedWeight = updatedFeed.reduce(
+        (sum, item) =>
+          sum + Number(item.volume) * Number(item.feed?.weight ?? 0),
+        0
+      );
+
+      return {
+        ...prev,
+        info: {
+          ...prev.info,
+          feed: updatedFeed,
+          feedWeight,
+        },
+      };
+    });
+  }, []);
+
   return (
     <>
       <FisheryHeader backTo="/fishery/cycle"/>
@@ -122,6 +166,7 @@ export default function FisheryCycleDetail() {
               cycleId={id}
               expenses={tabData.expenses}
               onDataLoaded={handleExpensesDataLoaded}
+              onFeedUpdated={handleFeedUpdated}
             />
           </>
         )}

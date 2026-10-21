@@ -32,6 +32,7 @@ export default function FisheryCycleExpenseTab({
   cycleId,
   expenses,
   onDataLoaded,
+  onFeedUpdated,
 }) {
   const [loading, setLoading] = useState(expenses === null);
   const [feeds, setFeeds] = useState([]);
@@ -112,6 +113,10 @@ export default function FisheryCycleExpenseTab({
       );
     } else {
       onDataLoaded([...list, updatedExpense]);
+    }
+
+    if (updatedExpense.category === 'pakan') {
+      onFeedUpdated(updatedExpense, feeds);
     }
   }
 

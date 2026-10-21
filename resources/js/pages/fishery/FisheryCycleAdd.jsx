@@ -145,7 +145,6 @@ export default function FisheryCycleAdd() {
       .then(res => res.json())
       .then(data => {
         if (data.success) {
-          console.log('..... ', data)
           const poolsOptions = data.data.map( (p) => ({
             'id': p.id,
             'name': p.name

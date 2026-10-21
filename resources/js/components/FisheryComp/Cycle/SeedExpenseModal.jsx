@@ -21,7 +21,6 @@ export default function SeedExpenseModal({
     if (!open) return;
 
     if (expense) {
-      console.log('>> expense vol', expense.volume, Number(expense.volume))
       setForm({
         expense_date: new Date(expense.expense_date)
           .toISOString()

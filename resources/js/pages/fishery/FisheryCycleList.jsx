@@ -17,8 +17,6 @@ export default function FisheryCycleList() {
     })
       .then(res => res.json())
       .then(data => {
-        console.log('..... data : ', data)
-        // const sorted = data.data.sort((a, b) => a.name.localeCompare(b.name));
         const sorted = data.data.sort((a, b) => {
           // 1. Sort by status: "ongoing" comes first
           if (a.status === "ongoing" && b.status !== "ongoing") return -1;
