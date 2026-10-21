@@ -368,41 +368,22 @@ export default function FisheryCycleExpenseTab({
       )}
 
       <div className="fishery-fab-container">
-        {fabOpen && (
-          <div className="fishery-fab-menu">
-            <FxButton
-              label={"Pakan"}
-              icon={<Plus />}
-              action={
-                () => {
-                  setFabOpen(false);
-                  openCreateFeed();
-                }
-              }
-            />
-
-            <FxButton
-              label={"Biaya"}
-              icon={<Plus />}
-              action={
-                () => {
-                  setFabOpen(false);
-                  openCreateExpense();
-                }
-              }
-            />
-
-          </div>
-        )}
-
-        <button
-          className="fishery-fab"
-          onClick={() => setFabOpen((open) => !open)}
-          aria-label="Tambah"
-          aria-expanded={fabOpen}
-        >
-          <Plus size={22}/>
-        </button>
+        <div className="fishery-fab-actions">
+          <button
+            className="fishery-fab fishery-fab-two"
+            onClick={openCreateExpense}
+            aria-label="Tambah"
+          >
+            <Package size={20}/>
+          </button>
+          <button
+            className="fishery-fab"
+            onClick={openCreateFeed}
+            aria-label="Tambah"
+          >
+            <PaperBag size={20}/>
+          </button>
+        </div>
       </div>
 
       <SeedExpenseModal

@@ -1944,6 +1944,16 @@
   background: transparent;
 }
 
+/* Row holding the FAB buttons so they sit side by side */
+.fishery-fab-actions {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  pointer-events: auto;
+}
+
 .fishery-fab {
   display: inline-flex;
   align-items: center;
@@ -1959,6 +1969,12 @@
   transition: all 0.2s ease;
   margin-top: 10px;
   pointer-events: auto;
+}
+
+/* Second FAB sits immediately to the left of the primary one */
+.fishery-fab-two {
+  margin-right: 0;
+  order: -1;
 }
 
 .fishery-fab:hover {
