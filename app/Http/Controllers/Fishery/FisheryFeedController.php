@@ -67,6 +67,35 @@ class FisheryFeedController extends Controller
     }
 
     /**
+     * Edit a new fishery feed.
+     *
+     * Body: { "id": integer, "name": string, "type": "float"|"sink", "weight": int }
+     */
+    public function edit(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'id' => ['required', 'integer'],
+            'name' => ['required', 'string', 'max:100'],
+            'type' => ['nullable', 'in:float,sink'],
+            'weight' => ['nullable', 'integer', 'min:0'],
+        ]);
+
+        // $feed = FisheryFeed::create($validated);
+        $feed = FisheryFeed::findOrFail($validated['id']);
+        $feed->name = $validated['name'];
+        $feed->type = $validated['type'];
+        $feed->weight = $validated['weight'];
+
+        $feed->save();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Pakan berhasil diedit.',
+            'data' => $feed,
+        ], 201);
+    }
+
+    /**
      * Soft delete a fishery feed.
      *
      * URL: { id: int }

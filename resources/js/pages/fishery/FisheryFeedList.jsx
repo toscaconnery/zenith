@@ -84,8 +84,8 @@ export default function FisheryFeedList() {
     setDeleteError('');
   }
 
-  function editFeed() {
-    toast.warning('Edit page not yet exist.')
+  function editFeed(id) {
+    navigate(`/fishery/feed/edit/${id}`);
   }
 
   return (
@@ -149,7 +149,7 @@ export default function FisheryFeedList() {
                         icon={<Pencil size={18} />}
                         action={(e) => {
                           e.stopPropagation();
-                          editFeed();
+                          editFeed(p.id);
                         }}
                         type="green"
                       />

@@ -9,6 +9,7 @@ import FisheryPoolDetail from './pages/fishery/FisheryPoolDetail';
 import FisheryPoolEdit from './pages/fishery/FisheryPoolEdit';
 import FisheryFeedList from './pages/fishery/FisheryFeedList';
 import FisheryFeedAdd from './pages/fishery/FisheryFeedAdd';
+import FisheryFeedEdit from './pages/fishery/FisheryFeedEdit';
 import FisheryFeedDetail from './pages/fishery/FisheryFeedDetail';
 import FisheryCycleList from './pages/fishery/FisheryCycleList';
 import FisheryCycleAdd from './pages/fishery/FisheryCycleAdd';
@@ -49,6 +50,7 @@ export default function Root() {
                     <Route path="feed" element={<FisheryFeedList />} />
                     <Route path="feed/list" element={<FisheryFeedList />} />
                     <Route path="feed/add" element={<FisheryFeedAdd />} />
+                    <Route path="feed/edit/:id" element={<FisheryFeedEdit />} />
                     <Route path="feed/:id" element={<FisheryFeedDetail />} />
 
                     <Route path="cycle" element={<FisheryCycleList />} />

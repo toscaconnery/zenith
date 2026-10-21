@@ -39,6 +39,7 @@ Route::prefix('v1/fishery')->middleware('auth:sanctum')->group(function () {
         Route::get('/list', [FisheryFeedController::class, 'index']);
         Route::get('/{id}', [FisheryFeedController::class, 'show']);
         Route::post('/add', [FisheryFeedController::class, 'store']);
+        Route::post('/edit', [FisheryFeedController::class, 'edit']);
         Route::delete('/{id}', [FisheryFeedController::class, 'destroy']);
     });
 
