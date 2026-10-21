@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { convertTimbangToKg } from '../../../utils/converter';
 import SingleExcelReportDownloadBtn from '../Report/SingleExcelReportDownloadBtn';
+import SpinnerLoader from '../../Misc/SpinnerLoader';
 
 export default function FisheryCycleReportTab({cycleId, cycle, pool, onDataLoaded}) {
   const [loading, setLoading] = useState(!(cycle && pool));
@@ -11,11 +12,7 @@ export default function FisheryCycleReportTab({cycleId, cycle, pool, onDataLoade
   const [feedExpense, setFeedExpense] = useState(0);
 
   const [harvestLoading, setHarvestLoading] = useState(true);
-  const [adultHarvest, setAdultHarvest] = useState(0);
-  const [smokedHarvest, setSmokedHarvest] = useState(0);
-  const [transferHarvest, setTransferHarvest] = useState(0);
-
-  const [harvest, setHarvest] = useState(null);
+  const [harvests, setHarvests] = useState([]);
 
   const calculateExpense = (expenses) => {
     const seed = expenses.filter(e => (e.category === 'bibit'));
@@ -33,30 +30,6 @@ export default function FisheryCycleReportTab({cycleId, cycle, pool, onDataLoade
     setExpenseLoading(false);
   }
 
-  const calculateHarvest = (harvest) => {
-    const adult = harvest.filter(h => (h.category === 'besar'));
-    const adultScaleCount = adult.reduce((sum, item) => sum + parseFloat(item.scale_count), 0);
-    const adultExtraKg = adult.reduce((sum, item) => sum + parseFloat(item.extra_kg), 0);
-    const adultTotal = convertTimbangToKg(adultScaleCount, 'besar') + adultExtraKg;
-    
-    const smoked = harvest.filter(h => (h.category === 'salai'));
-    const smokedScaleCount = smoked.reduce((sum, item) => sum + parseFloat(item.scale_count), 0);
-    const smokedExtraKg = smoked.reduce((sum, item) => sum + parseFloat(item.extra_kg), 0);
-    const smokedTotal = convertTimbangToKg(smokedScaleCount, 'salai') + smokedExtraKg;
-
-    const transfer = harvest.filter(h => (h.category === 'langsir'));
-    const transferScaleCount = transfer.reduce((sum, item) => sum + parseFloat(item.scale_count), 0);
-    const transferExtraKg = transfer.reduce((sum, item) => sum + parseFloat(item.extra_kg), 0);
-    const transferTotal = convertTimbangToKg(transferScaleCount, 'langsir') + transferExtraKg;
-    
-    setAdultHarvest(adultTotal);
-    setSmokedHarvest(smokedTotal);
-    setTransferHarvest(transferTotal);
-
-    setHarvestLoading(false);
-  }
-
-
   useEffect(() => {
     try {
       const loadData = async () => {
@@ -66,8 +39,15 @@ export default function FisheryCycleReportTab({cycleId, cycle, pool, onDataLoade
         const reportJson = await reportFetch.json();
         const reportData = reportJson.data;
         calculateExpense(reportData.expenses);
-        calculateHarvest(reportData.harvestItems);
-        setHarvest(reportData.harvest);
+        const harvestsData = reportData.harvests;
+        const processedHarvestsData = harvestsData.map((harvest) => {
+          return {
+            ...harvest,
+            total_harvest_weight: harvest.harvest_items.reduce((sum, item) => sum + ((item.scale_count * harvest.scale) + item.extra_kg), 0)
+          }
+        })
+        setHarvests(processedHarvestsData);
+        setHarvestLoading(false);
       }
       loadData();
     } catch (error) {
@@ -82,8 +62,23 @@ export default function FisheryCycleReportTab({cycleId, cycle, pool, onDataLoade
   }
 
   const totalExpense = seedExpense + generalExpense + feedExpense;
-  const totalHarvestSale = (adultHarvest * harvest?.adult_price) + (smokedHarvest * harvest?.smoked_price) + (transferHarvest * harvest?.transfer_price);
+  const totalHarvestSale = harvests.reduce((total, harvest) => total + (harvest.total_harvest_weight * harvest.price), 0);
   const profit = totalHarvestSale - totalExpense;
+
+  const HarvestRow = ({harvest}) => {
+    const scale = harvest.scale;
+    const totalHarvestWeight = harvest.harvest_items.reduce((sum, item) => sum + ((item.scale_count * scale) + item.extra_kg), 0);
+    const totalHarvestPrice = totalHarvestWeight * harvest.price;
+    return (
+      <div className="fishery-detail-row">
+        <span className="fishery-detail-label">{harvest.label}</span>
+        <span className="fishery-detail-value">
+          <div>{Number(totalHarvestWeight).toLocaleString('id-ID')} KG</div>
+          <div className="expense-unit font-sm">{harvest ? `RP. ${Number(totalHarvestPrice).toLocaleString('id-ID')}` : ''}</div>
+        </span>
+      </div>
+    )
+  }
 
   return (
     <>
@@ -143,52 +138,21 @@ export default function FisheryCycleReportTab({cycleId, cycle, pool, onDataLoade
             <div className="fishery-detail-section">
               <h2 className="fishery-detail-section-title">Panen</h2>
               <div className="fishery-info-card">
-                <div className="fishery-detail-row">
-                  <span className="fishery-detail-label">Besar</span>
-                  <span className="fishery-detail-value">
-                    {
-                      harvestLoading ? (
-                        <div className="spinner-loader"></div>
-                      ) : (
-                        <>
-                          <div>{Number(adultHarvest).toLocaleString('id-ID')} KG</div>
-                          <div className="expense-unit font-sm">{harvest ? `RP. ${Number(harvest.adult_price).toLocaleString('id-ID')} / KG` : ''}</div>
-                        </>
-                      )
-                    }
-                  </span>
-                </div>
-                <div className="fishery-detail-row">
-                  <span className="fishery-detail-label">Salai</span>
-                  <span className="fishery-detail-value">
-                    {
-                      harvestLoading ? (
-                        <div className="spinner-loader"></div>
-                      ) : (
-                        <>
-                          <div>{Number(smokedHarvest).toLocaleString('id-ID')} KG</div>
-                          <div className="expense-unit font-sm">{harvest ? `RP. ${Number(harvest.smoked_price).toLocaleString('id-ID')} / KG` : ''}</div>
-                        </>
-                      )
-                    }
-                  </span>
-                </div>
-                <div className="fishery-detail-row">
-                  <span className="fishery-detail-label">Langsir</span>
-                  <span className="fishery-detail-value">
-                    {
-                      harvestLoading ? (
-                        <div className="spinner-loader"></div>
-                      ) : (
-                        <>
-                          <div>{Number(transferHarvest).toLocaleString('id-ID')} KG</div>
-                          <div className="expense-unit font-sm">{harvest ? `RP. ${Number(harvest.transfer_price).toLocaleString('id-ID')} / KG` : ''}</div>
-                        </>
-                      )
-                    }
-                  </span>
-                </div>
-                
+                {
+                  harvestLoading ? (
+                    <>
+                      <SpinnerLoader text={"Loading"}/>
+                    </>
+                  ) : (
+                    <>
+                      {
+                        harvests.map((h) => (
+                          <HarvestRow key={h.id} harvest={h}/>
+                        ))
+                      }
+                    </>
+                  )
+                }                
               </div>
             </div>
 

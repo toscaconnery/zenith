@@ -39,19 +39,20 @@ class FisheryReportController extends Controller
         $expenses = $cycle->expenses()
             ->get();
 
-        $harvest = $cycle->harvest()
-            ->first();
-
-        $harvestItems = $cycle->harvestItems()
+        $harvests = $cycle->harvests()
+            ->with('harvestItems')
             ->get();
+
+        // $harvestItems = $cycle->harvestItems()
+        //     ->get();
 
         
         return response()->json([
             'success' => true,
             'data' => [
                 'expenses' => $expenses,
-                'harvest' => $harvest,
-                'harvestItems' => $harvestItems,
+                'harvests' => $harvests,
+                // 'harvestItems' => $harvestItems,
             ],
         ]);
     }
