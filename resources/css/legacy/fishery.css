@@ -1,6 +1,15 @@
 .mobile-only {
   display: none;
 }
+
+.float-indicator {
+  background-color: #b0e1f6 !important;
+}
+
+.sink-indicator {
+  background-color: #f1bb9b !important;
+}
+
 /* ---------- Standard Container ---------- */
 .fishery-page {
   max-width: 600px;

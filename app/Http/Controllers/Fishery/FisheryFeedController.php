@@ -14,7 +14,7 @@ class FisheryFeedController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
-        $feeds = FisheryFeed::orderByDesc('id')->get();
+        $feeds = FisheryFeed::orderBy('id')->get();
 
         return response()->json([
             'success' => true,

@@ -134,7 +134,7 @@ export default function FisheryFeedList() {
                     !isEditing ? (
                       <>
                         <div className="fishery-card-area">{p.weight}kg</div>
-                        <div className="fishery-card-area">
+                        <div className={`fishery-card-area ${p.type === 'float' ? 'float-indicator' : 'sink-indicator'}`}>
                           {
                             p.type === 'float' ? <WavesArrowUp /> : <WavesArrowDown />
                           }

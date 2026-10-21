@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import FisheryHeader from '../../components/FisheryHeader';
+import { toast } from 'sonner';
 
 export default function FisheryFeedAdd() {
   const navigate = useNavigate();
@@ -53,6 +54,7 @@ export default function FisheryFeedAdd() {
         return;
       }
 
+      toast.success('Berhasil menambahkan pakan.');
       navigate('/fishery/feed');
     } catch (err) {
       setError('Network error. Please try again.');
