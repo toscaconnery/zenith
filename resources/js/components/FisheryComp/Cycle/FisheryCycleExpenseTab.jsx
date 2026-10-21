@@ -43,8 +43,6 @@ export default function FisheryCycleExpenseTab({
     expense: null,
   });
 
-  const [fabOpen, setFabOpen] = useState(false);
-
   useEffect(() => {
     const loadFeeds = async () => {
       try {
@@ -362,10 +360,6 @@ export default function FisheryCycleExpenseTab({
           </div>
         )}
       </div>
-
-      {fabOpen && (
-        <div className="fishery-fab-backdrop" onClick={() => setFabOpen(false)} />
-      )}
 
       <div className="fishery-fab-container">
         <div className="fishery-fab-actions">

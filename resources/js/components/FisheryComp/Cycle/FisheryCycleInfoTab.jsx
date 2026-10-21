@@ -52,26 +52,11 @@ export default function FisheryCycleInfoTab({cycleId, cycle, pool, onDataLoaded,
     return <p className="fishery-empty">Loading...</p>;
   }
 
-  function formatFeedWeight (totalWeight) {
-    let total = totalWeight
-    let unit = 'KG'
-
-    if (totalWeight >= 10000) {
-      total = totalWeight / 1000
-      unit = 'Ton'
-    }
-    
-    return {
-      total,
-      unit
-    }
-  }
-
   function countFeedType(feedData, type) {
     const sum = feedData
                   .filter((item) => (item?.feed?.type === type))
                   .reduce((sumWeight, item) => sumWeight + (item.volume * item.feed.weight), 0);
-    return sum;
+    return formatNumber(sum);
   }
 
   // const displayedFeedWeight = feedWeight;
