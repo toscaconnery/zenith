@@ -1,4 +1,5 @@
 import { FileCheckCorner } from 'lucide-react';
+import FxButton from '../../Misc/FxButton';
 
 export default function EndCycleBtn({
   cycleId
@@ -23,9 +24,11 @@ export default function EndCycleBtn({
   }
 
   return (
-    <button className="fishery-danger-button mr-10" onClick={() => endThisCycle({cycleId})}>
-      <FileCheckCorner size={15}/>
-      Akhiri Siklus
-    </button>
+    <FxButton
+      label={"Akhiri Siklus"}
+      action={() => endThisCycle({cycleId})}
+      icon={<FileCheckCorner size={15}/>}
+      type={"danger"}
+    />
   );
 }

@@ -1,8 +1,15 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
-// import '../../css/fishery.css';
 import FisheryHeader from '../../components/FisheryHeader';
+import { 
+  WavesArrowUp,
+  WavesArrowDown,
+  Pencil,
+  Trash,
+  Plus,
+} from 'lucide-react';
+import FxButton from '../../components/Misc/FxButton';
 
 
 export default function FisheryFeedList() {
@@ -36,7 +43,7 @@ export default function FisheryFeedList() {
     setIsEditing(!currentIsEditing)
   }
 
-  function deleteFishery(id) {
+  function deleteFeed(id) {
     setDeleteTarget(id);
     setDeleteError('');
     setShowDeleteModal(true);
@@ -77,6 +84,10 @@ export default function FisheryFeedList() {
     setDeleteError('');
   }
 
+  function editFeed() {
+    toast.warning('Edit page not yet exist.')
+  }
+
   return (
     <>
       <FisheryHeader />
@@ -86,17 +97,18 @@ export default function FisheryFeedList() {
         </div>
 
         <div className="fishery-header-button">
-          <button className="fishery-add-btn" onClick={() => navigate('/fishery/feed/add')}>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
-              <line x1="12" y1="5" x2="12" y2="19" />
-              <line x1="5" y1="12" x2="19" y2="12" />
-            </svg>
-          </button>
-          <button className="fishery-add-btn" onClick={() => toggleIsEditing()}>
-            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z" />
-            </svg>
-          </button>
+          <FxButton
+            label=""
+            icon={<Plus size={18}/>}
+            action={() => navigate('/fishery/feed/add')}
+            big={true}
+          />
+          <FxButton
+            label=""
+            icon={<Pencil size={18}/>}
+            action={() => toggleIsEditing()}
+            big={true}
+          />
         </div>
 
         {!loading && feeds.length > 0 && (
@@ -120,33 +132,40 @@ export default function FisheryFeedList() {
                 <div className="fishery-row-div">
                   {
                     !isEditing ? (
-                      <div className="fishery-card-area">{p.weight}kg</div>
+                      <>
+                        <div className="fishery-card-area">{p.weight}kg</div>
+                        <div className="fishery-card-area">
+                          {
+                            p.type === 'float' ? <WavesArrowUp /> : <WavesArrowDown />
+                          }
+                        </div>
+                      </>
                     ) : <></>
                   }
                   {
                     isEditing ? (
-                      <button className="fishery-mng-btn" onClick={(e) => {
-                        e.stopPropagation();
-                        navigate(`/fishery/edit/${p.id}`);
-                      }}>
-                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                          <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z" />
-                        </svg>
-                      </button>
+                      <FxButton
+                        label={""}
+                        icon={<Pencil size={18} />}
+                        action={(e) => {
+                          e.stopPropagation();
+                          editFeed();
+                        }}
+                        type="green"
+                      />
                     ) : <></>
                   }
                   {
                     isEditing ? (
-                      <button className="fishery-mng-btn fishery-mng-btn--danger" onClick={(e) => {
-                        e.stopPropagation();
-                        deleteFishery(p.id)
-                      }}>
-                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                          <path d="M3 6h18" />
-                          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
-                          <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-                        </svg>
-                      </button>
+                      <FxButton
+                        label={""}
+                        icon={<Trash size={18} />}
+                        action={(e) => {
+                          e.stopPropagation();
+                          deleteFeed();
+                        }}
+                        type="danger"
+                      />
                     ) : <></>
                   }
                 </div>
@@ -160,17 +179,17 @@ export default function FisheryFeedList() {
         <div className="fishery-modal-overlay" onClick={cancelDelete}>
           <div className="fishery-modal" onClick={e => e.stopPropagation()}>
             <div className="fishery-modal-header">
-              <h2>Delete Fishery</h2>
+              <h2>Hapus pakan</h2>
               <button className="fishery-modal-close" onClick={cancelDelete}>&times;</button>
             </div>
-            <p className="fishery-modal-text">Are you sure you want to delete this fishery? This action cannot be undone.</p>
+            <p className="fishery-modal-text">Apakah kamu ingin menghapus pakan ini?</p>
             {deleteError && <p className="fishery-error">{deleteError}</p>}
             <div className="fishery-form-actions">
               <button type="button" className="fishery-btn-secondary" onClick={cancelDelete} disabled={deleting}>
-                Cancel
+                Batal
               </button>
               <button type="button" className="fishery-add-btn fishery-btn-danger" onClick={confirmDelete} disabled={deleting}>
-                {deleting ? 'Deleting...' : 'Delete'}
+                {deleting ? 'Menghapus...' : 'Hapus'}
               </button>
             </div>
           </div>

@@ -253,22 +253,9 @@
 }
 
 .fishery-danger-button {
-  display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  padding: 10px 20px;
-  background: linear-gradient(135deg, #ed7e7e, #b91310);
-  color: #fff;
-  border: none;
-  border-radius: 10px;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  text-decoration: none;
-  box-shadow: 0 2px 8px rgba(16, 88, 214, 0.25);
-  white-space: nowrap;
+  background: linear-gradient(135deg, #ed7e7e, #b91310) !important;
 }
 
 .fishery-btn-secondary {
@@ -314,23 +301,9 @@
 }
 
 .fishery-mng-btn {
-  display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  padding: 8px 30px;
-  background: linear-gradient(135deg, #10b981, #059669);
-  color: #fff;
-  border: none;
-  border-radius: 10px;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  text-decoration: none;
-  box-shadow: 0 2px 8px rgba(16, 185, 129, 0.25);
-  white-space: nowrap;
-  flex-shrink: 0;
+  background: linear-gradient(135deg, #10b981, #059669) !important;
 }
 
 .fishery-mng-btn--danger {
@@ -1531,9 +1504,14 @@
   align-items: start !important;
 }
 
+.btn-big-pad {
+  padding: 8px 20px !important;
+}
+
 .fishery-dx-button {
   display: inline-flex;          /* block-level → inline: lays out like a real button anywhere */
   align-items: center;
+  justify-content: center;
   gap: 5px;
   padding: 5px 14px;
   font-size: 14px;
