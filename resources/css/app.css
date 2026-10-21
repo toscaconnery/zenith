@@ -5,7 +5,7 @@
 @import "./legacy/fishery.css";
 @import "./legacy/farm.css";
 @import "./legacy/linkshortener.css";
-@import "./legacy/authlogin.css";
+@import "./legacy/auth.css";
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
