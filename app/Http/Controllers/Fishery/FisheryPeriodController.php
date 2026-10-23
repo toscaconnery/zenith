@@ -126,8 +126,8 @@ class FisheryPeriodController extends Controller
         $period = FisheryPeriod::with([
                 'periodCycles',
                 'poolCycles.expenses.feed',
-                'poolCycles.harvest',
-                'poolCycles.harvestItems',
+                'poolCycles.harvests',
+                'poolCycles.harvests.harvestItems',
             ])
             ->whereKey($id)
             ->first();

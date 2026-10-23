@@ -84,7 +84,9 @@ export default function FisheryPeriodList() {
           />
         </div>
 
-        <p >Laporan beberapa kolam dalam satu periode akan ditampilkan disini.</p>
+        <div className="mb-2">
+          <p>Laporan beberapa kolam dalam satu periode akan ditampilkan disini.</p>
+        </div>
 
         {loading ? (
           <p className="fishery-empty">Loading...</p>

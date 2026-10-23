@@ -1737,9 +1737,10 @@
   margin-bottom: 5px;
 }
 
-.loader-container p {
+.loader-container .loader-text {
   text-align: center;
-  align-content: center
+  align-content: center;
+  display: block;
 }
 
 /* ---------- Responsive ---------- */
