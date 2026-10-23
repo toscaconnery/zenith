@@ -4,27 +4,7 @@ import FisheryHeader from "../../components/FisheryHeader";
 import { formatCurrency, formatNumber } from "../../utils/formatter";
 import SingleExcelReportDownloadBtn from "../../components/FisheryComp/Report/SingleExcelReportDownloadBtn";
 import SpinnerLoader from "../../components/Misc/SpinnerLoader";
-
-function useIsMobile() {
-  const [isMobile, setIsMobile] = useState(
-    () =>
-      typeof window !== "undefined" &&
-      window.matchMedia("(max-width: 640px)").matches,
-  );
-
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-
-    const mq = window.matchMedia("(max-width: 640px)");
-    const onChange = (e) => setIsMobile(e.matches);
-
-    mq.addEventListener("change", onChange);
-
-    return () => mq.removeEventListener("change", onChange);
-  }, []);
-
-  return isMobile;
-}
+import useIsMobile from "../../hooks/useIsMobile";
 
 export default function FisheryPeriodDetail() {
   const { id } = useParams();
