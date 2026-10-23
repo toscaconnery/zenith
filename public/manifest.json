@@ -1,25 +1,33 @@
+
 {
+  "id": "/fishery/launch/",
   "name": "Fishery",
   "short_name": "Fishery",
   "description": "Manage your fishery activities",
-  "start_url": "/fishery",
-  "scope": "/fishery",
+  "start_url": "/fishery/launch/",
+  "scope": "/fishery/",
   "display": "standalone",
   "orientation": "portrait-primary",
   "background_color": "#ffffff",
   "theme_color": "#0aa8dd",
   "icons": [
     {
-      "src": "/fishery.png",
-      "sizes": "512x512",
+      "src": "/fishery-192.png",
+      "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
-      "src": "/favicon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "/fishery-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "/fishery-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

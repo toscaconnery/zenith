@@ -23,8 +23,7 @@ import FisheryUserUpdatePassword from './pages/fishery/FisheryUserUpdatePassword
 import AuthRegister from './pages/auth/AuthRegister';
 import AuthLogin from './pages/auth/AuthLogin';
 import RequireAuth from './components/RequireAuth';
-
-
+import FisheryLaunch from './pages/FisheryLaunch';
 
 export default function Root() {
     return (
@@ -38,7 +37,9 @@ export default function Root() {
                 <Route path="/auth/register" element={<AuthRegister />} />
                 <Route path="/auth/login" element={<AuthLogin />} />
 
+
                 {/* All /fishery/* pages are protected and only available to logged-in users */}
+                <Route path="/fishery/launch" element={<FisheryLaunch />} />
                 <Route path="/fishery" element={<RequireAuth />}>
                     <Route index element={<Fishery />} />
                     <Route path="pool" element={<FisheryPoolList />} />

@@ -22,8 +22,20 @@ export default defineConfig({
         react(),
         tailwindcss(),
     ],
+    
     server: {
-        // Proxy API requests from the Vite dev server to the Laravel backend
+        host: '0.0.0.0',
+        port: 5173,
+        strictPort: true,
+        origin: 'http://192.168.1.20:5173',
+        cors: {
+            origin: [
+                'http://192.168.1.20:8000',
+            ],
+        },
+        hmr: {
+            host: '192.168.1.20',
+        },
         proxy: {
             '/api': 'http://localhost:8000',
         },
@@ -31,4 +43,5 @@ export default defineConfig({
             ignored: ['**/storage/framework/views/**'],
         },
     },
+
 });

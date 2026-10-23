@@ -1,20 +1,21 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import FisheryHeader from '../../components/FisheryHeader';
-
+import SplashScreen from '../../components/SplashScreen';
 
 export default function Fishery() {
   const navigate = useNavigate();
+  const [showSplash, setShowSplash] = useState(true);
 
   useEffect(() => {
     document.title = 'Fishery';
-    navigate('/fishery/pool');
-  }, [])
 
-  return (
-    <>
-      <FisheryHeader />
-      <div>Fishery Main Page</div>
-    </>
-  );
+    const timer = setTimeout(() => {
+      setShowSplash(false);
+      navigate('/fishery/pool', { replace: true });
+    }, 4000);
+
+    return () => clearTimeout(timer);
+  }, [navigate]);
+
+  return showSplash ? <SplashScreen /> : null;
 }
