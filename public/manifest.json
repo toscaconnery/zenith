@@ -1,10 +1,10 @@
 
 {
-  "id": "/fishery/launch/",
+  "id": "/fishery/launch",
   "name": "Fishery",
   "short_name": "Fishery",
   "description": "Manage your fishery activities",
-  "start_url": "/fishery/launch/",
+  "start_url": "/fishery/launch",
   "scope": "/fishery/",
   "display": "standalone",
   "orientation": "portrait-primary",

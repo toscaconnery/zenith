@@ -1,7 +1,6 @@
 
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-// import SplashScreen from '../../components/SplashScreen';
 import SplashScreen from '../components/SplashScreen';
 
 export default function FisheryLaunch() {
