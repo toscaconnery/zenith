@@ -58,18 +58,18 @@ const tools = [
 
 const pillars = [
     {
-        title: 'Kolam',
-        text: 'Your data stays yours. Sign in and everything lives behind your account — nobody else sees your numbers.',
+        title: 'Pool',
+        text: 'Keep track of your ponds and cultivation cycles, from stocking fish to monitoring each cycle`s progress',
         icon: WavesHorizontal,
     },
     {
-        title: 'Pakan',
-        text: 'A lean toolset that loads in a blink, whether you are on a desktop or out in the field on a phone.',
+        title: 'Feed',
+        text: 'Record feed purchases, quantities and expenses to keep your operational costs under control.',
         icon: PaperBag,
     },
     {
-        title: 'Panen',
-        text: 'No plans, no paywalls, no trial clocks. Just focused tools that work when you need them.',
+        title: 'Harvest',
+        text: 'Log harvest quantities, weights and selling prices to track production and monitor your fishery income.',
         icon: BadgeCheck,
     },
 ];
@@ -166,21 +166,19 @@ export default function Home() {
 
                     <div className="hm-wrap">
                         <div className="hero-main">
-                            <span className="hero-badge">
+                            <span className="hero-badge floating-on-water">
                                 <span className="hero-badge__dot" aria-hidden="true" />
-                                Your all-in-one toolbox, built for daily life
+                                Your fishery, organised from day one
                             </span>
 
                             <h1 className="hero-title">
-                                Every tool you need,
+                                Manage your fishery,
                                 <br />
-                                <span className="gradient">none you don’t.</span>
+                                <span className="gradient">with clarity.</span>
                             </h1>
 
                             <p className="hero-sub">
-                                Link shortener, expense ledger, plantations and fishery —{' '}
-                                <strong>Fisherylog</strong> keeps your whole operation organised in one
-                                calm place.
+                                Track fish growth, feed expenses, harvests and income — <strong>Fisherylog</strong> keeps your fishery operations organised in one place.
                             </p>
 
                             <div className="hero-actions">
@@ -193,17 +191,17 @@ export default function Home() {
                                 </Link>
                             </div>
 
-                            <p className="hero-foot">No setup · No noise · Everything yours</p>
+                            <p className="hero-foot">Simple tracking · Clear records · Better decisions</p>
                         </div>
 
                         {/* Live dashboard preview */}
                         <div className="hero-visual">
-                            <div className="hero-chip hero-chip--tl" aria-hidden="true">
+                            {/* <div className="hero-chip hero-chip--tl" aria-hidden="true">
                                 <BadgeCheck size={14} strokeWidth={2.4} /> 2,048 links live
-                            </div>
-                            <div className="hero-chip hero-chip--br" aria-hidden="true">
+                            </div> */}
+                            {/* <div className="hero-chip hero-chip--br" aria-hidden="true">
                                 <Sparkles size={14} strokeWidth={2.4} /> 13-day streak
-                            </div>
+                            </div> */}
 
                             <figure className="hero-card" aria-label="Lagrange dashboard preview">
                                 <div className="hero-card__bar">
@@ -254,17 +252,14 @@ export default function Home() {
                 <section id="tools" className="tools reveal">
                     <div className="hm-wrap">
                         <div className="hm-center">
-                            <span className="hm-eyebrow">One toolbox, four superpowers</span>
+                            <span className="hm-eyebrow">Better-managed ponds. Better livelihoods for farmers.</span>
                             <h2 className="section-title">
-                                Tools that pull <span className="gradient">their weight.</span>
+                                System that pull <span className="gradient">the weight.</span>
                             </h2>
-                            <p className="section-sub">
-                                Every tool is a focused page with a single job — no clutter, no cruft,
-                                no settings you’ll never open.
-                            </p>
+                            {/* <span className="hm-eyebrow">One toolbox, four superpowers</span> */}
                         </div>
 
-                        <div className="tools-grid">
+                        {/* <div className="tools-grid">
                             {tools.map((tool) => (
                                 <Link
                                     to={tool.path}
@@ -292,7 +287,7 @@ export default function Home() {
                                     </span>
                                 </Link>
                             ))}
-                        </div>
+                        </div> */}
                     </div>
                 </section>
 
@@ -302,9 +297,9 @@ export default function Home() {
                 <section className="pillars reveal">
                     <div className="hm-wrap">
                         <div className="hm-center">
-                            <span className="hm-eyebrow">Built the way a toolbox should be</span>
+                            <span className="hm-eyebrow">Everything your fishery needs</span>
                             <h2 className="section-title">
-                                Private. <span className="gradient">Fast.</span> Free.
+                                Track. <span className="gradient">Manage.</span> Harvest.
                             </h2>
                         </div>
 

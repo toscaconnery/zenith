@@ -6,20 +6,23 @@
    ===================================================================== */
 
 .home-page {
-    --hm-bg: #f7f5fb;
+    --hm-bg: #f0f8fc;
     --hm-card: #ffffff;
-    --hm-border: #e7e2f2;
+    --hm-border: #d7e9f2;
     --hm-muted: var(--text);
     --hm-heading: var(--text-h);
-    --hm-accent: var(--accent);
-    --hm-accent-deep: #7a1fd6;
-    --hm-a2: #ff4fd8;
-    --hm-a3: #2fd6ff;
-    --hm-grad-a: #7a1fd6;
-    --hm-grad-b: #aa3bff;
-    --hm-grad-c: #c44ef8;
-    --hm-glow: rgba(170, 59, 255, 0.32);
-    --hm-card-glass: #10131d;
+
+    /* Override global purple accent */
+    --hm-accent: #168ac4;
+    --hm-accent-deep: #0879b9;
+    --hm-a2: #45bde8;
+    --hm-a3: #83e0d1;
+
+    --hm-grad-a: #0879b9;
+    --hm-grad-b: #159ed0;
+    --hm-grad-c: #45c5dc;
+    --hm-glow: rgba(21, 158, 208, 0.22);
+    --hm-card-glass: #101d27;
 
     width: 100%;
     min-height: 100svh;
@@ -29,6 +32,10 @@
     font-family: var(--font-sans);
     font-size: 16px;
     line-height: 1.6;
+}
+
+.hero .btn-primary {
+    background: linear-gradient(110deg, #0879b9, #159ed0, #45c5dc);
 }
 
 /* ---------------------------------------------------------------- */
@@ -165,17 +172,17 @@
     background-image:
         radial-gradient(
             1100px 640px at 12% 12%,
-            color-mix(in oklab, var(--hm-accent) 24%, transparent),
+            color-mix(in oklab, var(--hm-accent) 20%, transparent),
             transparent 62%
         ),
         radial-gradient(
             900px 560px at 88% 20%,
-            color-mix(in oklab, var(--hm-a2) 16%, transparent),
+            color-mix(in oklab, var(--hm-a2) 19%, transparent),
             transparent 60%
         ),
         radial-gradient(
             760px 620px at 55% 95%,
-            color-mix(in oklab, var(--hm-a3) 12%, transparent),
+            color-mix(in oklab, var(--hm-a3) 17%, transparent),
             transparent 58%
         );
 }
@@ -188,18 +195,26 @@
     background-image:
         linear-gradient(
             to right,
-            color-mix(in oklab, var(--hm-accent) 14%, transparent) 1px,
+            color-mix(in oklab, var(--hm-accent) 12%, transparent) 1px,
             transparent 1px
         ),
         linear-gradient(
             to bottom,
-            color-mix(in oklab, var(--hm-accent) 14%, transparent) 1px,
+            color-mix(in oklab, var(--hm-accent) 12%, transparent) 1px,
             transparent 1px
         );
     background-size: 42px 42px;
-    -webkit-mask: radial-gradient(58% 58% at 50% 30%, black 62%, transparent 100%);
-    mask: radial-gradient(58% 58% at 50% 30%, black 62%, transparent 100%);
-    opacity: 0.55;
+    -webkit-mask: radial-gradient(
+        58% 58% at 50% 30%,
+        black 62%,
+        transparent 100%
+    );
+    mask: radial-gradient(
+        58% 58% at 50% 30%,
+        black 62%,
+        transparent 100%
+    );
+    opacity: 0.45;
 }
 
 .hero-orb {
@@ -216,7 +231,7 @@
     height: 340px;
     left: -40px;
     top: 40px;
-    background-color: rgba(170, 59, 255, 0.28);
+    background-color: rgba(56, 161, 214, 0.24);
 }
 
 .hero-orb--b {
@@ -224,7 +239,7 @@
     height: 300px;
     right: -30px;
     top: 160px;
-    background-color: rgba(255, 79, 216, 0.24);
+    background-color: rgba(69, 189, 232, 0.22);
     animation-delay: -6s;
 }
 
@@ -505,6 +520,11 @@
 }
 
 /* Floating chips around the dashboard ------------------------------- */
+
+.floating-on-water {
+    box-shadow: var(--shadow);
+    animation: hero-chip-float 7s ease-in-out infinite;
+}
 
 .hero-chip {
     position: absolute;

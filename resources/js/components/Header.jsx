@@ -21,7 +21,7 @@ function useIsMobile() {
 
 const navLinks = [
   // { label: 'About', path: '/about' },
-  { label: 'Fishery', path: '/fishery' },
+  { label: 'Dashboard', path: '/fishery' },
   // { label: 'Link Shortener', path: '/linky/shorten' },
   // { label: 'Linky List', path: '/linky/list' },
   // { label: 'Expense Ledger', path: '/expense-ledger' },
