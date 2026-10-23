@@ -131,7 +131,7 @@ export default function FisheryCycleDetail() {
             className={`fishery-tab ${activeTab === 'biaya' ? 'fishery-tab--active' : ''}`}
             onClick={() => setActiveTab('biaya')}
           >
-            Biaya Operasional
+            Biaya
           </button>
           <button
             className={`fishery-tab ${activeTab === 'panen' ? 'fishery-tab--active' : ''}`}

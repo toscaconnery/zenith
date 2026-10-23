@@ -60,9 +60,9 @@ export default function FisheryPeriodList() {
     return (
       <div className="fishery-card" onClick={() => navigate(`/fishery/period/${period.id}`)}>
         <h3 className="fishery-card-title">{period.label}</h3>
-        <div className="fishery-row-div">
+        {/* <div className="fishery-row-div">
           <div className="fishery-card-area period-date-range-card">{timeRange.earliestSeedDate} - {timeRange?.latestEndDate}</div>
-        </div>
+        </div> */}
       </div>
     )
   }

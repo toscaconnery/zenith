@@ -77,7 +77,7 @@
 
 @media (max-width: 640px) {
   .fishery-navbar-link {
-    font-weight: 400;
+    font-weight: 600;
     font-size: 12px;
   }
 }
@@ -1421,16 +1421,19 @@
     font-size: 13px;
     padding: 4px 4px;
     font-weight: 500;
+    min-width: 45px;
   }
 }
 
 .fishery-tab:hover {
-  color: #0f172a;
+  color: #059669;
 }
 
 .fishery-tab--active {
   color: #059669;
   border-bottom-color: #10b981;
+  font-weight: 600;
+  background-color: #eefaf7;
 }
 
 /* ---------- Detail Sections ---------- */
