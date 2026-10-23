@@ -158,7 +158,7 @@ export default function Home() {
                 {/* ---------------------------------------------------- */}
                 {/* HERO                                                */}
                 {/* ---------------------------------------------------- */}
-                <section className="hero" aria-label="Welcome to Lagrange">
+                <section className="hero" aria-label="Welcome to Fisherylog">
                     <div className="hero-orb hero-orb--a" aria-hidden="true" />
                     <div className="hero-orb hero-orb--b" aria-hidden="true" />
 
@@ -177,7 +177,7 @@ export default function Home() {
 
                             <p className="hero-sub">
                                 Link shortener, expense ledger, plantations and fishery —{' '}
-                                <strong>Lagrange</strong> keeps your whole operation organised in one
+                                <strong>Fisherylog</strong> keeps your whole operation organised in one
                                 calm place.
                             </p>
 
@@ -186,7 +186,7 @@ export default function Home() {
                                     Explore the tools
                                     <ArrowRight size={18} strokeWidth={2.4} aria-hidden="true" />
                                 </button>
-                                <Link to="/auth/register" className="hm-btn hm-btn--ghost">
+                                <Link to="/fishery/register" className="hm-btn hm-btn--ghost">
                                     Get started — it’s free
                                 </Link>
                             </div>
@@ -210,7 +210,7 @@ export default function Home() {
                                         <span className="hero-card__dot" />
                                         <span className="hero-card__dot" />
                                     </span>
-                                    <span className="hero-card__title">lagrange — dashboard</span>
+                                    <span className="hero-card__title">Fisherylog — dashboard</span>
                                     <span className="hero-card__live">
                                         <span className="hero-card__pulse" aria-hidden="true" />
                                         live
@@ -334,10 +334,10 @@ export default function Home() {
                                 follow in a few clicks.
                             </p>
                             <div className="cta-actions">
-                                <Link to="/auth/register" className="hm-btn hm-btn--light">
+                                <Link to="/fishery/register" className="hm-btn hm-btn--light">
                                     Create free account
                                 </Link>
-                                <Link to="/auth/login" className="hm-btn hm-btn--outline-light">
+                                <Link to="/fishery/login" className="hm-btn hm-btn--outline-light">
                                     I already have one
                                 </Link>
                             </div>
@@ -345,42 +345,6 @@ export default function Home() {
                     </div>
                 </section>
             </main>
-
-            {/* -------------------------------------------------------- */}
-            {/* FOOTER                                                   */}
-            {/* -------------------------------------------------------- */}
-            {/* <footer className="footer">
-                <div className="hm-wrap">
-                    <div className="footer-grid">
-                        <div>
-                            <p className="footer-brand">Lagrange</p>
-                            <p className="footer-tag">
-                                A personal toolset for links, ledgers, and the land you work.
-                            </p>
-                        </div>
-
-                        <div className="footer-links">
-                            <p className="footer-col-title">Tools</p>
-                            <Link to="/linky/shorten">Link Shortener</Link>
-                            <Link to="/expense-ledger">Expense Ledger</Link>
-                            <Link to="/farm">Plantations</Link>
-                            <Link to="/fishery">Fishery</Link>
-                        </div>
-
-                        <div>
-                            <p className="footer-col-title">Status</p>
-                            <span className="footer-status">
-                                <span className="footer-status__pulse" aria-hidden="true" />
-                                All systems operational
-                            </span>
-                        </div>
-                    </div>
-
-                    <p className="footer-bottom">
-                        © {new Date().getFullYear()} Lagrange — crafted with Laravel &amp; React
-                    </p>
-                </div>
-            </footer> */}
         </div>
     );
 }

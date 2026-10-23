@@ -40,6 +40,8 @@ export default function Root() {
 
                 {/* All /fishery/* pages are protected and only available to logged-in users */}
                 <Route path="/fishery/launch" element={<FisheryLaunch />} />
+                <Route path="/fishery/login" element={<AuthLogin />} />
+                <Route path="/fishery/register" element={<AuthRegister />} />
                 <Route path="/fishery" element={<RequireAuth />}>
                     <Route index element={<Fishery />} />
                     <Route path="pool" element={<FisheryPoolList />} />

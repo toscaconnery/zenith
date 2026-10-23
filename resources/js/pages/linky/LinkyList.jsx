@@ -61,7 +61,7 @@ export default function LinksPage() {
       <div className="container">
 
         <header className="hero">
-          <h1>Lagrange</h1>
+          <h1>Fisherylog</h1>
           <p>Shorten and manage your links.</p>
         </header>
 

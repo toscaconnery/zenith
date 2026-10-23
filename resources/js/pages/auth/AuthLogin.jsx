@@ -61,7 +61,7 @@ export default function AuthLogin() {
       <div className="auth-container">
         <div className="auth-card">
           <header className="auth-hero">
-            <span className="auth-eyebrow">Lagrange</span>
+            <span className="auth-eyebrow">Fisherylog</span>
             <h1>
               Welcome <span className="gradient">back</span>
             </h1>
@@ -132,7 +132,7 @@ export default function AuthLogin() {
 
           <p className="auth-switch">
             Don't have an account?{' '}
-            <Link to="/auth/register">Create one</Link>
+            <Link to="/fishery/register">Create one</Link>
           </p>
         </div>
       </div>

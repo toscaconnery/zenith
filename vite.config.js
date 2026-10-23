@@ -24,21 +24,28 @@ export default defineConfig({
     ],
     
     server: {
-        host: '0.0.0.0',
+        // LOCAL DEVELOPMENT: use localhost:8000
+        host: 'localhost',
         port: 5173,
         strictPort: true,
-        origin: 'http://192.168.1.20:5173',
-        cors: {
-            origin: [
-                'http://192.168.1.20:8000',
-            ],
-        },
-        hmr: {
-            host: '192.168.1.20',
-        },
+
+        // LAN CONFIGURATION: uncomment these settings to test on your phone.
+        // host: '0.0.0.0',
+        // origin: 'http://192.168.1.20:5173',
+        // cors: {
+        //     origin: [
+        //         'http://192.168.1.20:8000',
+        //     ],
+        // },
+        // hmr: {
+        //     host: '192.168.1.20',
+        // },
+
+        // Keep the API proxy pointed at your local Laravel server.
         proxy: {
             '/api': 'http://localhost:8000',
         },
+
         watch: {
             ignored: ['**/storage/framework/views/**'],
         },

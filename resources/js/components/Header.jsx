@@ -2,6 +2,23 @@ import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 
+function useIsMobile() {
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined' && window.matchMedia('(max-width: 640px)').matches
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia('(max-width: 640px)');
+    const onChange = (e) => setIsMobile(e.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  return isMobile;
+}
+
+
 const navLinks = [
   // { label: 'About', path: '/about' },
   { label: 'Fishery', path: '/fishery' },
@@ -27,6 +44,8 @@ export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [loggedIn, setLoggedIn] = useState(!!localStorage.getItem('token'));
   const [userName, setUserName] = useState(getUserName());
+  
+  const isMobile = useIsMobile();
 
   useEffect(() => {
     const handleAuth = () => {
@@ -51,7 +70,7 @@ export default function Header() {
     <nav className="navbar">
       <div className="navbar-inner">
         <Link to="/" className="navbar-brand" onClick={closeMenu}>
-          DevSystem
+          FisheryLog
         </Link>
 
         {/* Hamburger toggle */}
@@ -67,7 +86,90 @@ export default function Header() {
 
         {/* Nav links + auth */}
         <div className={`navbar-right ${menuOpen ? 'open' : ''}`}>
-          <div className="navbar-links">
+          {
+            isMobile ? (
+              <>
+                <div className="navbar-links">
+                  {navLinks.map((link) => (
+                    <Link
+                      key={link.path}
+                      to={link.path}
+                      className="navbar-link"
+                      onClick={closeMenu}
+                    >
+                      {link.label}
+                    </Link>
+                  ))}
+                  {loggedIn ? (
+                    <>
+                      <div
+                        key={'logout-link'}
+                        className="navbar-link"
+                        onClick={() => { handleLogout(); closeMenu()}}
+                      >
+                        Logout
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <Link
+                        key={'register-link'}
+                        to={'/fishery/register'}
+                        className="navbar-link"
+                        onClick={closeMenu}
+                      >
+                        Register
+                      </Link>
+                      <Link
+                        key={'login-link'}
+                        to={'/fishery/login'}
+                        className="navbar-link"
+                        onClick={closeMenu}
+                      >
+                        Login
+                      </Link>
+                    </>
+                  )}
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="navbar-links">
+                  {navLinks.map((link) => (
+                    <Link
+                      key={link.path}
+                      to={link.path}
+                      className="navbar-link"
+                      onClick={closeMenu}
+                    >
+                      {link.label}
+                    </Link>
+                  ))}
+                </div>
+
+                <div className="navbar-auth">
+                  {loggedIn ? (
+                    <div className="navbar-user">
+                      <span className="navbar-username">{userName}</span>
+                      <button onClick={() => { handleLogout(); closeMenu(); }} className="navbar-logout">
+                        Logout
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="navbar-auth-links items-start">
+                      <Link to="/fishery/register" className="navbar-register" onClick={closeMenu}>
+                        Register
+                      </Link>
+                      <Link to="/fishery/login" className="navbar-login" onClick={closeMenu}>
+                        Login
+                      </Link>
+                    </div>
+                  )}
+                </div>
+              </>
+            )
+          }
+          {/* <div className="navbar-links">
             {navLinks.map((link) => (
               <Link
                 key={link.path}
@@ -89,16 +191,17 @@ export default function Header() {
                 </button>
               </div>
             ) : (
-              <div className="navbar-auth-links">
-                <Link to="/auth/register" className="navbar-register" onClick={closeMenu}>
+              <div className="navbar-auth-links items-start">
+                <Link to="/fishery/register" className="navbar-register" onClick={closeMenu}>
                   Register
                 </Link>
-                <Link to="/auth/login" className="navbar-login" onClick={closeMenu}>
+                <Link to="/fishery/login" className="navbar-login" onClick={closeMenu}>
                   Login
                 </Link>
               </div>
             )}
-          </div>
+          </div> */}
+
         </div>
       </div>
     </nav>

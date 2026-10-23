@@ -62,11 +62,11 @@ export default function AuthRegister() {
       <div className="auth-container">
         <div className="auth-card">
           <header className="auth-hero">
-            <span className="auth-eyebrow">Lagrange</span>
+            <span className="auth-eyebrow">Fisherylog</span>
             <h1>
               Create your <span className="gradient">account</span>
             </h1>
-            <p>Sign up to get started with Lagrange.</p>
+            <p>Sign up to get started with Fisherylog.</p>
           </header>
 
           {error && (
@@ -150,7 +150,7 @@ export default function AuthRegister() {
 
           <p className="auth-switch">
             Already have an account?{' '}
-            <Link to="/auth/login">Sign in</Link>
+            <Link to="/fishery/login">Sign in</Link>
           </p>
         </div>
       </div>

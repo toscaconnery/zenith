@@ -28,7 +28,7 @@ export default function SplashScreen() {
         />
 
         <p className="fishery-splash__version">
-          Version 1.0.3
+          Version 1.0.4
         </p>
       </div>
     </div>
