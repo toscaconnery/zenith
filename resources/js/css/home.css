@@ -31,25 +31,6 @@
     line-height: 1.6;
 }
 
-@media (prefers-color-scheme: dark) {
-    .home-page {
-        --hm-bg: #14151d;
-        --hm-card: #1b1d27;
-        --hm-border: #2e303a;
-        --hm-muted: #9ca3af;
-        --hm-heading: #f3f4f6;
-        --hm-accent: #c084fc;
-        --hm-accent-deep: #aa3bff;
-        --hm-a2: #e879f9;
-        --hm-a3: #22d3ee;
-        --hm-grad-a: #c084fc;
-        --hm-grad-b: #e879f9;
-        --hm-grad-c: #22d3ee;
-        --hm-glow: rgba(192, 132, 252, 0.4);
-        --hm-card-glass: #191c27;
-    }
-}
-
 /* ---------------------------------------------------------------- */
 /* Shared                                                             */
 /* ---------------------------------------------------------------- */

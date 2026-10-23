@@ -48,23 +48,6 @@
     line-height: 1.6;
 }
 
-@media (prefers-color-scheme: dark) {
-    .auth-page {
-        --au-bg: #14151d;
-        --au-card: #1b1d27;
-        --au-border: #2e303a;
-        --au-muted: #9ca3af;
-        --au-heading: #f3f4f6;
-        --au-accent: #c084fc;
-        --au-accent-deep: #aa3bff;
-        --au-a2: #e879f9;
-        --au-grad-a: #c084fc;
-        --au-grad-b: #e879f9;
-        --au-grad-c: #22d3ee;
-        --au-glow: rgba(192, 132, 252, 0.38);
-    }
-}
-
 /* ---- Back link ---- */
 
 .auth-back {
