@@ -10,6 +10,8 @@ import {
     BadgeCheck,
     Sparkles,
     ArrowRight,
+    PaperBag,
+    WavesHorizontal,
 } from 'lucide-react';
 import Header from '../components/Header';
 import '../css/home.css';
@@ -56,17 +58,17 @@ const tools = [
 
 const pillars = [
     {
-        title: 'Private by default',
+        title: 'Kolam',
         text: 'Your data stays yours. Sign in and everything lives behind your account — nobody else sees your numbers.',
-        icon: Shield,
+        icon: WavesHorizontal,
     },
     {
-        title: 'Fast everywhere',
+        title: 'Pakan',
         text: 'A lean toolset that loads in a blink, whether you are on a desktop or out in the field on a phone.',
-        icon: Zap,
+        icon: PaperBag,
     },
     {
-        title: 'Free forever',
+        title: 'Panen',
         text: 'No plans, no paywalls, no trial clocks. Just focused tools that work when you need them.',
         icon: BadgeCheck,
     },

@@ -34,8 +34,8 @@ export default function Root() {
                 <Route path="/" element={<Home />} />
                 <Route path="/about" element={<About />} />
 
-                <Route path="/auth/register" element={<AuthRegister />} />
-                <Route path="/auth/login" element={<AuthLogin />} />
+                {/* <Route path="/auth/register" element={<AuthRegister />} />
+                <Route path="/auth/login" element={<AuthLogin />} /> */}
 
 
                 {/* All /fishery/* pages are protected and only available to logged-in users */}

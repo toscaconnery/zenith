@@ -23,7 +23,7 @@ export default function RequireAuth({ children }) {
   }, []);
 
   if (!loggedIn) {
-    return <Navigate to="/auth/login" replace />;
+    return <Navigate to="/fishery/login" replace />;
   }
 
   return children || <Outlet />;
