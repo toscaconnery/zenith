@@ -10,13 +10,13 @@
     --au-border: #e7e2f2;
     --au-muted: var(--text);
     --au-heading: var(--text-h);
-    --au-accent: var(--accent);
-    --au-accent-deep: #7a1fd6;
-    --au-a2: #ff4fd8;
-    --au-grad-a: #7a1fd6;
-    --au-grad-b: #aa3bff;
-    --au-grad-c: #c44ef8;
-    --au-glow: rgba(170, 59, 255, 0.28);
+    --au-accent: #168ac4;
+    --au-accent-deep: #0879b9;
+    --au-a2: #45bde8;
+    --au-grad-a: #0879b9;
+    --au-grad-b: #159ed0;
+    --au-grad-c: #45c5dc;
+    --au-glow: rgba(21, 158, 208, 0.22);
 
     position: relative;
     overflow: hidden;
@@ -250,9 +250,9 @@
 .auth-input input {
     width: 100%;
     padding: 13px 16px 13px 45px;
-    border: 1px solid var(--au-border);
+    border: 1px solid #8ebdc6;
     border-radius: 12px;
-    background: var(--au-bg);
+    background: #f5f9fb;
     color: var(--au-heading);
     font-family: inherit;
     font-size: 0.95rem;

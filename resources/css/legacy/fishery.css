@@ -63,9 +63,9 @@
 }
 
 .fishery-navbar-link {
-  background: none;
+  /* background: none; */
   border: none;
-  color: #3AADDE;
+  color: #3595be;
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
@@ -73,17 +73,20 @@
   border-radius: 8px;
   font-family: inherit;
   transition: all 0.15s;
+  background-color: #e1f2f9;
+  min-width: 70px;
 }
 
 @media (max-width: 640px) {
   .fishery-navbar-link {
     font-weight: 600;
     font-size: 12px;
+    min-width: 10px;
   }
 }
 
 .fishery-navbar-active {
-  background-color: #e4ecf8;
+  background-color: #bbeaff;
 }
 
 .fishery-navbar-link:hover {
