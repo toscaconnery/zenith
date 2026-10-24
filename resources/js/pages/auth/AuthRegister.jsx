@@ -62,11 +62,11 @@ export default function AuthRegister() {
       <div className="auth-container">
         <div className="auth-card">
           <header className="auth-hero">
-            <span className="auth-eyebrow">Fisherylog</span>
+            <span className="auth-eyebrow">Patinvo</span>
             <h1>
               Create your <span className="gradient">account</span>
             </h1>
-            <p>Sign up to get started with Fisherylog.</p>
+            <p>Sign up to get started with Patinvo.</p>
           </header>
 
           {error && (

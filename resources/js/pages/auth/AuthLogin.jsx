@@ -61,7 +61,7 @@ export default function AuthLogin() {
       <div className="auth-container">
         <div className="auth-card">
           <header className="auth-hero">
-            <span className="auth-eyebrow">Fisherylog</span>
+            <span className="auth-eyebrow">Patinvo</span>
             <h1>
               Welcome <span className="gradient">back</span>
             </h1>

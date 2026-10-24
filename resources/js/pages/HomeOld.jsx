@@ -158,7 +158,7 @@ export default function Home() {
                 {/* ---------------------------------------------------- */}
                 {/* HERO                                                */}
                 {/* ---------------------------------------------------- */}
-                <section className="hero" aria-label="Welcome to Fisherylog">
+                <section className="hero" aria-label="Welcome to Patinvo">
                     <div className="hero-orb hero-orb--a" aria-hidden="true" />
                     <div className="hero-orb hero-orb--b" aria-hidden="true" />
 
@@ -177,7 +177,7 @@ export default function Home() {
 
                             <p className="hero-sub">
                                 Link shortener, expense ledger, plantations and fishery —{' '}
-                                <strong>Fisherylog</strong> keeps your whole operation organised in one
+                                <strong>Patinvo</strong> keeps your whole operation organised in one
                                 calm place.
                             </p>
 
@@ -210,7 +210,7 @@ export default function Home() {
                                         <span className="hero-card__dot" />
                                         <span className="hero-card__dot" />
                                     </span>
-                                    <span className="hero-card__title">Fisherylog — dashboard</span>
+                                    <span className="hero-card__title">Patinvo — dashboard</span>
                                     <span className="hero-card__live">
                                         <span className="hero-card__pulse" aria-hidden="true" />
                                         live

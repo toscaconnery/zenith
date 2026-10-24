@@ -70,7 +70,7 @@ export default function Header() {
     <nav className="navbar">
       <div className="navbar-inner">
         <Link to="/" className="navbar-brand" onClick={closeMenu}>
-          FisheryLog
+          Patinvo
         </Link>
 
         {/* Hamburger toggle */}

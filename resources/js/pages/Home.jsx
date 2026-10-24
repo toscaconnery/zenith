@@ -160,7 +160,7 @@ export default function Home() {
                 {/* ---------------------------------------------------- */}
                 {/* HERO                                                */}
                 {/* ---------------------------------------------------- */}
-                <section className="hero" aria-label="Welcome to Fisherylog">
+                <section className="hero" aria-label="Welcome to Patinvo">
                     <div className="hero-orb hero-orb--a" aria-hidden="true" />
                     <div className="hero-orb hero-orb--b" aria-hidden="true" />
 
@@ -178,7 +178,7 @@ export default function Home() {
                             </h1>
 
                             <p className="hero-sub">
-                                Track fish growth, feed expenses, harvests and income — <strong>Fisherylog</strong> keeps your fishery operations organised in one place.
+                                Track fish growth, feed expenses, harvests and income — <strong>Patinvo</strong> keeps your fishery operations organised in one place.
                             </p>
 
                             <div className="hero-actions">
@@ -210,7 +210,7 @@ export default function Home() {
                                         <span className="hero-card__dot" />
                                         <span className="hero-card__dot" />
                                     </span>
-                                    <span className="hero-card__title">Fisherylog — dashboard</span>
+                                    <span className="hero-card__title">Patinvo — dashboard</span>
                                     <span className="hero-card__live">
                                         <span className="hero-card__pulse" aria-hidden="true" />
                                         live
