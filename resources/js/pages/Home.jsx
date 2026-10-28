@@ -1,17 +1,18 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-    Link as LinkIcon,
-    Wallet,
     Fish,
-    Trees,
-    Shield,
-    Zap,
-    BadgeCheck,
-    Sparkles,
+    Waves,
+    ShoppingBag,
+    Scale,
     ArrowRight,
-    PaperBag,
-    WavesHorizontal,
+    FileText,
+    FileSpreadsheet,
+    Download,
+    Check,
+    Smartphone,
+    Zap,
+    Store,
 } from 'lucide-react';
 import Header from '../components/Header';
 import '../css/home.css';
@@ -20,65 +21,30 @@ import '../css/home.css';
 /* Content data                                                        */
 /* ------------------------------------------------------------------ */
 
-const tools = [
-    {
-        title: 'Fishery',
-        short: 'Fishery',
-        text: 'Stock your ponds, plan the cycles, and keep feed on budget with a clear pool-by-pool view of the whole operation.',
-        path: '/fishery/pool',
-        tone: 'cyan',
-        icon: Fish,
-    },
-    // {
-    //     title: 'Link Shortener',
-    //     short: 'Linky',
-    //     text: 'Paste a long URL, get a neat short link you can share anywhere — and keep every one of them in your Linky list.',
-    //     path: '/linky/shorten',
-    //     tone: 'violet',
-    //     icon: LinkIcon,
-    // },
-    // {
-    //     title: 'Expense Ledger',
-    //     short: 'Ledger',
-    //     text: 'Log every expense in seconds. Your totals stay sane, your entries stay searchable, and your budget stays visible.',
-    //     path: '/expense-ledger',
-    //     tone: 'pink',
-    //     icon: Wallet,
-    // },
-    // {
-    //     title: 'Plantations',
-    //     short: 'Farm',
-    //     text: 'Follow your farm from the first sapling to the final harvest — add plots, edit details, and inspect every tree.',
-    //     path: '/farm',
-    //     tone: 'green',
-    //     icon: Trees,
-    // },
-    
-];
-
 const pillars = [
     {
         title: 'Pool',
-        text: 'Keep track of your ponds and cultivation cycles, from stocking fish to monitoring each cycle`s progress',
-        icon: WavesHorizontal,
+        text: "Keep track of your ponds and cultivation cycles, from stocking fish to monitoring each cycle's progress.",
+        icon: Waves,
     },
     {
         title: 'Feed',
         text: 'Record feed purchases, quantities and expenses to keep your operational costs under control.',
-        icon: PaperBag,
+        icon: ShoppingBag,
     },
     {
         title: 'Harvest',
         text: 'Log harvest quantities, weights and selling prices to track production and monitor your fishery income.',
-        icon: BadgeCheck,
+        icon: Scale,
     },
 ];
 
+// Sample figures for the dashboard preview only (not real data).
 const stats = [
-    { label: 'Links shortened', value: 2048, tone: 'violet', icon: LinkIcon },
-    { label: 'Expenses tracked', value: 1284, tone: 'pink', icon: Wallet },
-    { label: 'Ponds stocked', value: 8, tone: 'cyan', icon: Fish },
-    { label: 'Saplings planted', value: 1024, tone: 'green', icon: Trees },
+    { label: 'Active ponds', value: 8, tone: 'cyan', icon: Waves },
+    { label: 'Fish stocked', value: 12000, tone: 'green', icon: Fish },
+    { label: 'Feed used (kg)', value: 1284, tone: 'pink', icon: ShoppingBag },
+    { label: 'Harvest (kg)', value: 2048, tone: 'violet', icon: Scale },
 ];
 
 /* ------------------------------------------------------------------ */
@@ -87,17 +53,6 @@ const stats = [
 
 function easeOutExpo(x) {
     return x === 1 ? 1 : 1 - Math.pow(2, -10 * x);
-}
-
-function trackSpotlight(event) {
-    const rect = event.currentTarget.getBoundingClientRect();
-    event.currentTarget.style.setProperty('--mx', `${event.clientX - rect.left}px`);
-    event.currentTarget.style.setProperty('--my', `${event.clientY - rect.top}px`);
-}
-
-function resetSpotlight(event) {
-    event.currentTarget.style.setProperty('--mx', '50%');
-    event.currentTarget.style.setProperty('--my', '40%');
 }
 
 /* ------------------------------------------------------------------ */
@@ -148,8 +103,37 @@ export default function Home() {
         return () => observer.disconnect();
     }, []);
 
-    const scrollToTools = () => {
-        document.getElementById('tools')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    // PWA install: capture the browser's install prompt (Chrome/Edge/Android).
+    const [installEvent, setInstallEvent] = useState(null);
+    const [installed, setInstalled] = useState(false);
+
+    useEffect(() => {
+        const onPrompt = (event) => {
+            event.preventDefault();
+            setInstallEvent(event);
+        };
+        const onInstalled = () => {
+            setInstalled(true);
+            setInstallEvent(null);
+        };
+
+        window.addEventListener('beforeinstallprompt', onPrompt);
+        window.addEventListener('appinstalled', onInstalled);
+        return () => {
+            window.removeEventListener('beforeinstallprompt', onPrompt);
+            window.removeEventListener('appinstalled', onInstalled);
+        };
+    }, []);
+
+    const handleInstall = async () => {
+        if (!installEvent) return;
+        installEvent.prompt();
+        await installEvent.userChoice;
+        setInstallEvent(null);
+    };
+
+    const scrollToFeatures = () => {
+        document.getElementById('features')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     };
 
     return (
@@ -168,7 +152,7 @@ export default function Home() {
                         <div className="hero-main">
                             <span className="hero-badge floating-on-water">
                                 <span className="hero-badge__dot" aria-hidden="true" />
-                                Your fishery, organised from day one
+                                Better-managed ponds. Better livelihoods for farmers.
                             </span>
 
                             <h1 className="hero-title">
@@ -182,8 +166,8 @@ export default function Home() {
                             </p>
 
                             <div className="hero-actions">
-                                <button type="button" className="hm-btn hm-btn--primary" onClick={scrollToTools}>
-                                    Explore the tools
+                                <button type="button" className="hm-btn hm-btn--primary" onClick={scrollToFeatures}>
+                                    See how it works
                                     <ArrowRight size={18} strokeWidth={2.4} aria-hidden="true" />
                                 </button>
                                 <Link to="/fishery/register" className="hm-btn hm-btn--ghost">
@@ -194,16 +178,9 @@ export default function Home() {
                             <p className="hero-foot">Simple tracking · Clear records · Better decisions</p>
                         </div>
 
-                        {/* Live dashboard preview */}
+                        {/* Dashboard preview (sample data) */}
                         <div className="hero-visual">
-                            {/* <div className="hero-chip hero-chip--tl" aria-hidden="true">
-                                <BadgeCheck size={14} strokeWidth={2.4} /> 2,048 links live
-                            </div> */}
-                            {/* <div className="hero-chip hero-chip--br" aria-hidden="true">
-                                <Sparkles size={14} strokeWidth={2.4} /> 13-day streak
-                            </div> */}
-
-                            <figure className="hero-card" aria-label="Lagrange dashboard preview">
+                            <figure className="hero-card" aria-label="Patinvo dashboard preview">
                                 <div className="hero-card__bar">
                                     <span className="hero-card__dots" aria-hidden="true">
                                         <span className="hero-card__dot" />
@@ -211,10 +188,7 @@ export default function Home() {
                                         <span className="hero-card__dot" />
                                     </span>
                                     <span className="hero-card__title">Patinvo — dashboard</span>
-                                    <span className="hero-card__live">
-                                        <span className="hero-card__pulse" aria-hidden="true" />
-                                        live
-                                    </span>
+                                    <span className="hero-card__live">sample</span>
                                 </div>
 
                                 <div className="hero-card__body">
@@ -238,7 +212,7 @@ export default function Home() {
 
                                 <div className="hero-card__log">
                                     <span className="hero-card__prompt" aria-hidden="true">›</span>
-                                    last sync 12s ago — all systems nominal
+                                    sample data — your own numbers appear once you add a pool
                                     <span className="hero-card__cursor" aria-hidden="true" />
                                 </div>
                             </figure>
@@ -247,59 +221,14 @@ export default function Home() {
                 </section>
 
                 {/* ---------------------------------------------------- */}
-                {/* TOOLS                                                */}
+                {/* FEATURES (Pool / Feed / Harvest)                     */}
                 {/* ---------------------------------------------------- */}
-                <section id="tools" className="tools reveal">
-                    <div className="hm-wrap">
-                        <div className="hm-center">
-                            <span className="hm-eyebrow">Better-managed ponds. Better livelihoods for farmers.</span>
-                            <h2 className="section-title">
-                                System that pull <span className="gradient">the weight.</span>
-                            </h2>
-                            {/* <span className="hm-eyebrow">One toolbox, four superpowers</span> */}
-                        </div>
-
-                        {/* <div className="tools-grid">
-                            {tools.map((tool) => (
-                                <Link
-                                    to={tool.path}
-                                    className="tool-card"
-                                    key={tool.path}
-                                    onMouseMove={trackSpotlight}
-                                    onMouseLeave={resetSpotlight}
-                                >
-                                    <span
-                                        className={`tool-card__icon tool-card__icon--${tool.tone}`}
-                                        aria-hidden="true"
-                                    >
-                                        <tool.icon size={21} strokeWidth={2.1} />
-                                    </span>
-                                    <h3 className="tool-card__title">{tool.title}</h3>
-                                    <p className="tool-card__text">{tool.text}</p>
-                                    <span className="tool-card__link">
-                                        Open {tool.short}
-                                        <ArrowRight
-                                            className="tool-card__arrow"
-                                            size={15}
-                                            strokeWidth={2.4}
-                                            aria-hidden="true"
-                                        />
-                                    </span>
-                                </Link>
-                            ))}
-                        </div> */}
-                    </div>
-                </section>
-
-                {/* ---------------------------------------------------- */}
-                {/* PILLARS                                              */}
-                {/* ---------------------------------------------------- */}
-                <section className="pillars reveal">
+                <section id="features" className="pillars reveal">
                     <div className="hm-wrap">
                         <div className="hm-center">
                             <span className="hm-eyebrow">Everything your fishery needs</span>
                             <h2 className="section-title">
-                                Track. <span className="gradient">Manage.</span> Harvest.
+                                Pool. <span className="gradient">Feed.</span> Harvest.
                             </h2>
                         </div>
 
@@ -320,15 +249,223 @@ export default function Home() {
                 </section>
 
                 {/* ---------------------------------------------------- */}
+                {/* REPORTS (PDF + Excel)                                */}
+                {/* ---------------------------------------------------- */}
+                <section id="reports" className="reports reveal" aria-label="Reports">
+                    <div className="hm-wrap">
+                        <div className="reports-inner">
+                            {/* File-like visual (decorative, sample content) */}
+                            <div className="reports-visual" aria-hidden="true">
+                                <div className="file-card file-card--xlsx">
+                                    <div className="file-card__head">
+                                        <span className="file-card__icon">
+                                            <FileSpreadsheet size={18} strokeWidth={2.2} />
+                                        </span>
+                                        <span className="file-card__name">Feed-Expenses-Oct.xlsx</span>
+                                    </div>
+                                    <div className="file-card__sheet">
+                                        {[
+                                            ['Date', 'Feed', 'Cost'],
+                                            ['02 Oct', 'Pellet 2mm', '450.000'],
+                                            ['09 Oct', 'Pellet 3mm', '520.000'],
+                                            ['16 Oct', 'Pellet 3mm', '520.000'],
+                                        ].map((row, r) =>
+                                            row.map((cell, c) => (
+                                                <span
+                                                    key={`${r}-${c}`}
+                                                    className={`file-card__cell${r === 0 ? ' file-card__cell--head' : ''}`}
+                                                >
+                                                    {cell}
+                                                </span>
+                                            ))
+                                        )}
+                                    </div>
+                                </div>
+
+                                <div className="file-card file-card--pdf">
+                                    <div className="file-card__head">
+                                        <span className="file-card__icon">
+                                            <FileText size={18} strokeWidth={2.2} />
+                                        </span>
+                                        <span className="file-card__name">Pool-A-Cycle-3-Report.pdf</span>
+                                    </div>
+                                    <div className="file-card__doc">
+                                        <span className="file-card__line file-card__line--title" />
+                                        <span className="file-card__line" />
+                                        <span className="file-card__line file-card__line--short" />
+                                        <div className="file-card__bars">
+                                            <span style={{ height: '38%' }} />
+                                            <span style={{ height: '62%' }} />
+                                            <span style={{ height: '48%' }} />
+                                            <span style={{ height: '80%' }} />
+                                            <span style={{ height: '70%' }} />
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <span className="reports-chip">
+                                    <Download size={14} strokeWidth={2.4} />
+                                    Ready to download
+                                </span>
+                            </div>
+
+                            <div className="reports-main">
+                                <span className="hm-eyebrow">Simplify your job</span>
+                                <h2 className="section-title">
+                                    Reports for your pool, <span className="gradient">ready in seconds.</span>
+                                </h2>
+                                <p className="reports-sub">
+                                    Turn your records into clean PDF and Excel reports — no formulas, no copy-pasting.
+                                    Pick a pool, choose a period, and download.
+                                </p>
+
+                                <ul className="reports-list">
+                                    <li>
+                                        <span className="reports-list__tick" aria-hidden="true">
+                                            <Check size={14} strokeWidth={3} />
+                                        </span>
+                                        <span><strong>PDF</strong> for sharing and printing</span>
+                                    </li>
+                                    <li>
+                                        <span className="reports-list__tick" aria-hidden="true">
+                                            <Check size={14} strokeWidth={3} />
+                                        </span>
+                                        <span><strong>Excel</strong> for your own analysis</span>
+                                    </li>
+                                    <li>
+                                        <span className="reports-list__tick" aria-hidden="true">
+                                            <Check size={14} strokeWidth={3} />
+                                        </span>
+                                        <span>Stocking, feed, harvest and income in one report</span>
+                                    </li>
+                                </ul>
+
+                                <div className="hero-actions">
+                                    <Link to="/fishery/register" className="hm-btn hm-btn--primary">
+                                        Try it free
+                                        <ArrowRight size={18} strokeWidth={2.4} aria-hidden="true" />
+                                    </Link>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                {/* ---------------------------------------------------- */}
+                {/* INSTALLABLE (PWA)                                    */}
+                {/* ---------------------------------------------------- */}
+                <section id="install" className="install reveal" aria-label="Install on your phone">
+                    <div className="hm-wrap">
+                        <div className="install-inner">
+                            <div className="install-main">
+                                <span className="hm-eyebrow">Built for the field</span>
+                                <h2 className="section-title">
+                                    Your fishery in your pocket, <span className="gradient">one tap away.</span>
+                                </h2>
+                                <p className="install-sub">
+                                    Patinvo is made for phones. Record feed, check your ponds and log a harvest
+                                    right at the pond side — then add it to your home screen and open it like any other app.
+                                </p>
+
+                                <ul className="install-list">
+                                    <li>
+                                        <span className="install-list__icon" aria-hidden="true">
+                                            <Smartphone size={18} strokeWidth={2.2} />
+                                        </span>
+                                        <div>
+                                            <strong>Mobile friendly</strong>
+                                            <span>Big, clear screens that are easy to use outdoors.</span>
+                                        </div>
+                                    </li>
+                                    <li>
+                                        <span className="install-list__icon" aria-hidden="true">
+                                            <Zap size={18} strokeWidth={2.2} />
+                                        </span>
+                                        <div>
+                                            <strong>Install in seconds</strong>
+                                            <span>Add it to your home screen straight from the browser.</span>
+                                        </div>
+                                    </li>
+                                    <li>
+                                        <span className="install-list__icon" aria-hidden="true">
+                                            <Store size={18} strokeWidth={2.2} />
+                                        </span>
+                                        <div>
+                                            <strong>No app store needed</strong>
+                                            <span>No download queue, no storage hog, always up to date.</span>
+                                        </div>
+                                    </li>
+                                </ul>
+
+                                <div className="install-actions">
+                                    {installEvent && (
+                                        <button type="button" className="hm-btn hm-btn--primary" onClick={handleInstall}>
+                                            Install app
+                                            <Download size={18} strokeWidth={2.4} aria-hidden="true" />
+                                        </button>
+                                    )}
+                                    {installed && (
+                                        <span className="install-done">
+                                            <Check size={16} strokeWidth={3} aria-hidden="true" /> App installed
+                                        </span>
+                                    )}
+                                    {!installEvent && !installed && (
+                                        <p className="install-hint">
+                                            <strong>Android (Chrome):</strong> menu ⋮ → <em>Install app</em>.{' '}
+                                            <strong>iPhone (Safari):</strong> Share → <em>Add to Home Screen</em>.
+                                        </p>
+                                    )}
+                                </div>
+                            </div>
+
+                            {/* Phone mockup (decorative) */}
+                            <div className="install-visual" aria-hidden="true">
+                                <div className="phone">
+                                    <div className="phone__notch" />
+                                    <div className="phone__screen">
+                                        <div className="phone__app">
+                                            <div className="phone__app-bar">
+                                                <Fish size={14} strokeWidth={2.4} /> Patinvo
+                                            </div>
+                                            <div className="phone__app-rows">
+                                                <span />
+                                                <span />
+                                                <span className="short" />
+                                            </div>
+                                        </div>
+
+                                        <div className="phone__sheet">
+                                            <span className="phone__sheet-icon">
+                                                <img src="/fishery-192.png" alt="Logo" />
+                                            </span>
+                                            <div className="phone__sheet-text">
+                                                <strong>Add Patinvo</strong>
+                                                <span>to your Home Screen</span>
+                                            </div>
+                                            <span className="phone__sheet-btn">Add</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <span className="install-chip">
+                                    <Check size={14} strokeWidth={3} />
+                                    Opens full screen
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                {/* ---------------------------------------------------- */}
                 {/* CTA                                                  */}
                 {/* ---------------------------------------------------- */}
-                <section className="cta-zone reveal">
+                <section className="cta-zone reveal mb-6">
                     <div className="hm-wrap">
                         <div className="cta">
-                            <h2 className="cta-title">Ready to tidy up your toolset?</h2>
+                            <h2 className="cta-title">Ready to put your ponds in order?</h2>
                             <p className="cta-sub">
-                                Create your account and start with the link shortener — the rest will
-                                follow in a few clicks.
+                                Create your account and record your first pool, feed purchase and
+                                harvest in a few minutes.
                             </p>
                             <div className="cta-actions">
                                 <Link to="/fishery/register" className="hm-btn hm-btn--light">
