@@ -1,5 +1,7 @@
 <?php
 
+// FisheryPeriod.php model
+
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;

@@ -81,14 +81,14 @@ export default function FisheryCycleInfoTab({cycleId, cycle, pool, onDataLoaded,
             </div>
 
             <div className="fishery-detail-section">
-              <div className="fishery-section-header">
+              {/* <div className="fishery-section-header">
                 <div></div>
                 <div>
                   <SingleExcelReportDownloadBtn cycleId={cycleId} cycle={cycle} type={'expense'} label={'Biaya'}/>
                   <SingleExcelReportDownloadBtn cycleId={cycleId} cycle={cycle} type={'harvest'} label={'Panen'}/>
                   <SingleExcelReportDownloadBtn cycleId={cycleId} cycle={cycle} type={'profit'} label={'Keuntungan Cek'}/>  
                 </div>
-              </div>
+              </div> */}
               <h2 className="fishery-detail-section-title">Info Siklus</h2>
               <div className="fishery-info-card">
                 <div className="fishery-detail-row">

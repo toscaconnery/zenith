@@ -15,11 +15,14 @@ export default function SingleExcelReportDownloadBtn({
       const response = await fetch(path, {
         headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
       });
-      
+
       if (!response.ok) throw new Error('Failed to download');
 
       // Convert response to blob
       const blob = await response.blob();
+
+      console.log('--- blob format:', blob.type, 'size:', blob.size, 'bytes')
+
       
       // Create a temporary link element
       const url = window.URL.createObjectURL(blob);
@@ -44,6 +47,7 @@ export default function SingleExcelReportDownloadBtn({
       label={label}
       icon={<FileChartColumn size={15}/>}
       action={() => downloadExcelReport({type})}
+      // action={() => checkExcelFormat()}
     />
   );
 }

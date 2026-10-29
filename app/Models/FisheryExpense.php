@@ -1,5 +1,7 @@
 <?php
+
 // FisheryExpense.php model
+
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;

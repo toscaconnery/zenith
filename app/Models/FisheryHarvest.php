@@ -1,5 +1,7 @@
 <?php
 
+// FisheryHarvest.php model
+
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;

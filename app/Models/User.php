@@ -1,5 +1,7 @@
 <?php
 
+// User.php model
+
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
