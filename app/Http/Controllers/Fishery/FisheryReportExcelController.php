@@ -240,6 +240,53 @@ class FisheryReportExcelController extends Controller
         'AE' => 11.859375, 'AF' => 1.5703125, 'AG' => 7.5703125,
     ];
 
+    // ---------------------------------------------------------------------------
+    // Recap Constants
+    // ---------------------------------------------------------------------------
+    //
+    // Layout mirrors the "REKAP OK" tab of the template:
+    //   F:H   NO. / KOLAM / SUMBER BIBIT
+    //   I:U   BIAYA   (Uraian I:O, Volume P, Harga Q, Jumlah R:U)
+    //   V:AF  PANEN   (Uraian V:Z, Volume AA, Harga AB, Jumlah AC:AF)
+    //   AG:AI KEUNTUNGAN (Rp)
+    //   AJ:AL FCR (%)
+    
+    private const RECAP_COLUMN_WIDTHS = [
+        'F' => 5.7, 'G' => 5.1, 'H' => 13.9,
+        'I' => 3.7, 'J' => 3.7, 'K' => 3.7, 'L' => 3.7, 'M' => 3.7, 'N' => 3.7, 'O' => 3.7,
+        'P' => 8.1, 'Q' => 10.3,
+        'R' => 3.7, 'S' => 3.7, 'T' => 2.4, 'U' => 3.7,
+        'V' => 3.7, 'W' => 3.7, 'X' => 3.7, 'Y' => 3.7, 'Z' => 3.7,
+        'AA' => 8.0, 'AB' => 8.7,
+        'AC' => 3.7, 'AD' => 3.7, 'AE' => 2.6, 'AF' => 3.7,
+        'AG' => 8.7, 'AH' => 1.6, 'AI' => 14.0,
+        'AJ' => 11.9, 'AK' => 1.6, 'AL' => 7.6,
+    ];
+    
+    private const RECAP_FIRST_COLUMN = 6;   // F
+    private const RECAP_LAST_COLUMN = 38;   // AL
+    private const RECAP_TITLE_ROW = 2;
+    private const RECAP_HEADER_ROW = 6;
+    private const RECAP_FIRST_DATA_ROW = 8;
+    private const RECAP_MIN_BODY_ROWS = 5;  // the Keuntungan / FCR summary needs 5 rows
+    
+    private const RECAP_SPACER_ROW_HEIGHT = 9.75;
+    private const RECAP_TITLE_ROW_HEIGHT = 17.6;
+    private const RECAP_HEADER_FIRST_ROW_HEIGHT = 31.5;
+    private const RECAP_HEADER_SECOND_ROW_HEIGHT = 18;
+    private const RECAP_DATA_ROW_HEIGHT = 15.95;
+    private const RECAP_TOTAL_ROW_HEIGHT = 21.95;
+    
+    private const RECAP_EXPENSE_CHARS_PER_LINE = 26; // Uraian I:O
+    private const RECAP_HARVEST_CHARS_PER_LINE = 18; // Uraian V:Z
+    
+    private const RECAP_NUMBER_FORMAT = '_-* #,##0_-;\-* #,##0_-;_-* "-"_-;_-@_-';
+    private const RECAP_QTY_FORMAT = '_-* #,##0.0_-;\-* #,##0.0_-;_-* "-"_-;_-@_-';
+
+    // ---------------------------------------------------------------------------
+    // End of Recap Constants
+    // ---------------------------------------------------------------------------
+
     /**
      * Indonesian month names, indexed by the month number.
      *
@@ -252,6 +299,117 @@ class FisheryReportExcelController extends Controller
     ];
 
     /**
+     * Number format for a Volume cell, as short as possible: thousands separator,
+     * and only the decimals the value really has (50000 => 50,000; 3 => 3; 2.5 => 2.5).
+     * One fixed Excel format can't do this, so it is chosen per value.
+     */
+    private function recapQuantityFormat(float $value): string
+    {
+        $text = rtrim(rtrim(number_format($value, 4, '.', ''), '0'), '.');
+        $dot = strpos($text, '.');
+        $decimals = $dot === false ? 0 : strlen($text) - $dot - 1;
+    
+        return $decimals > 0 ? '#,##0.'.str_repeat('0', $decimals) : '#,##0';
+    }
+
+    /**
+     * "PERIODE PEMELIHARAAN BULAN NOVEMBER 2025 S.D JUNI 2026": earliest seed date
+     * to latest harvest date (falls back to the latest cycle end date).
+     *
+     * @param  Collection<int, FisheryPoolCycle>  $cycles
+     */
+    private function recapPeriodLabel(Collection $cycles): string
+    {
+        $start = $cycles->pluck('seed_date')->filter()->min();
+    
+        $end = $cycles
+            ->flatMap(fn ($cycle) => $cycle->harvests->flatMap(fn ($harvest) => $harvest->harvestItems))
+            ->pluck('harvest_date')
+            ->filter()
+            ->max()
+            ?? $cycles->pluck('end_date')->filter()->max();
+    
+        if (! $start) {
+            return 'PERIODE PEMELIHARAAN';
+        }
+    
+        $month = fn ($date) => mb_strtoupper($date->copy()->locale('id')->translatedFormat('F Y'));
+    
+        return 'PERIODE PEMELIHARAAN BULAN '.$month($start).($end ? ' S.D '.$month($end) : '');
+    }
+
+    /**
+     * Total feed (pelet) used by a cycle, in Kg, for the FCR block.
+     *
+     * TODO: depends on how the feed is modelled (`expenses.feed`). Fill this in
+     * once the FisheryFeed model is known; until then FCR shows 0.
+     *
+     * @param  Collection<int, FisheryExpense>  $expenses
+     */
+    private function recapFeedKg(Collection $expenses): float
+    {
+        $feedskg = $expenses
+            ->filter(function ($value, $key) {
+                return $value->category === 'pakan';
+            })
+            ->reduce(function($carry, $item) {
+                return $carry + ($item->feed->weight * $item->volume);
+            }, 0);
+        return $feedskg;
+    }
+
+    public function checkExcelReport(Request $request, int $cycleId): Response
+    {
+        $cycle = $request->user()
+            ->fisheryPoolCycles()
+            ->with([
+                'harvests.harvestItems',
+                'expenses.feed',
+            ])
+            ->whereKey($cycleId)
+            ->first();
+    
+        if (! $cycle) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Siklus tidak ditemukan.',
+            ], 404);
+        }
+    
+        $cycles = collect([$cycle]);
+
+        $feedKg = $this->recapFeedKg($cycle->expenses);
+    
+        // $spreadsheet = new Spreadsheet;
+        // $sheet = $spreadsheet->getActiveSheet();
+        // $sheet->setTitle('REKAP DETAIL');
+    
+        // $this->buildRecapSheet($sheet, $cycles, $this->recapPeriodLabel($cycles));
+    
+        // $fileName = "Rekap {$cycle->label}.xlsx";
+    
+        // return response()->streamDownload(function () use ($spreadsheet) {
+        //     $writer = new XlsxWriter($spreadsheet);
+    
+        //     $writer->save('php://output');
+        // }, $fileName, [
+        //     'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        // ]);
+
+        return response()->json([
+            'success' => true,
+            'cycle' => $cycle,
+            'feedkg' => $feedKg,
+            // 'data' => [
+            //     // 'expenses' => $expenses,
+            // ],
+        ]);
+        
+    }
+
+
+    
+    /**
      * Download an XLSX expense (biaya) report for a fishery pool cycle
      * owned by the authenticated user.
      *
@@ -261,7 +419,7 @@ class FisheryReportExcelController extends Controller
     {
         $cycle = $request->user()
             ->fisheryPoolCycles()
-            ->with('pool')
+            ->with('expenses')
             ->whereKey($cycleId)
             ->first();
 
@@ -272,21 +430,11 @@ class FisheryReportExcelController extends Controller
             ], 404);
         }
 
-        $expenses = $cycle->expenses()
-            ->orderBy('id')
-            ->get();
-
         $spreadsheet = new Spreadsheet;
         $sheet = $spreadsheet->getActiveSheet();
         $sheet->setTitle('BIAYA');
 
-        $this->buildExpenseSheet(
-            $sheet,
-            $cycle->label,
-            $cycle->seed_date,
-            $expenses,
-            $request->user()->name ?: 'ADMIN',
-        );
+        $this->buildExpenseSheet($sheet, collect([$cycle]), $request->user()->name ?: 'ADMIN');
 
         $fileName = "Laporan_Biaya {$cycle->label}.xlsx";
 
@@ -345,6 +493,88 @@ class FisheryReportExcelController extends Controller
     }
 
     /**
+     * Download an XLSX recap (rekap) report for a fishery pool cycle
+     * owned by the authenticated user.
+     *
+     * URL: GET /v1/fishery/report/excel/recap/{cycleId}
+     */
+    public function recapExcelReport(Request $request, int $cycleId): Response
+    {
+        $cycle = $request->user()
+            ->fisheryPoolCycles()
+            ->with([
+                'harvests.harvestItems',
+                'expenses',
+            ])
+            ->whereKey($cycleId)
+            ->first();
+    
+        if (! $cycle) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Siklus tidak ditemukan.',
+            ], 404);
+        }
+    
+        $cycles = collect([$cycle]);
+    
+        $spreadsheet = new Spreadsheet;
+        $sheet = $spreadsheet->getActiveSheet();
+        $sheet->setTitle('REKAP DETAIL');
+    
+        $this->buildRecapSheet($sheet, $cycles, $this->recapPeriodLabel($cycles));
+    
+        $fileName = "Rekap {$cycle->label}.xlsx";
+    
+        return response()->streamDownload(function () use ($spreadsheet) {
+            $writer = new XlsxWriter($spreadsheet);
+    
+            $writer->save('php://output');
+        }, $fileName, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ]);
+    }
+
+    /**
+     * Download an XLSX expense (biaya) report for a fishery period
+     * owned by the authenticated user.
+     *
+     * URL: GET /v1/fishery/report/excel/period/expense/{periodId}
+     */
+    public function periodExpenseExcelReport(Request $request, int $periodId): Response
+    {
+        $period = FisheryPeriod::with([
+                'periodCycles',
+                'poolCycles.expenses',
+            ])
+            ->whereKey($periodId)
+            ->first();
+
+        if (! $period) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Periode tidak ditemukan.',
+            ], 404);
+        }
+
+        $spreadsheet = new Spreadsheet;
+        $sheet = $spreadsheet->getActiveSheet();
+        $sheet->setTitle('BIAYA');
+
+        $this->buildExpenseSheet($sheet, $period->poolCycles, $request->user()->name ?: 'ADMIN');
+
+        $fileName = "Laporan_Biaya_Periode.xlsx";
+
+        return response()->streamDownload(function () use ($spreadsheet) {
+            $writer = new XlsxWriter($spreadsheet);
+
+            $writer->save('php://output');
+        }, $fileName, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ]);
+    }
+
+    /**
      * Download an XLSX harvest (panen) report for a fishery period
      * owned by the authenticated user.
      *
@@ -379,6 +609,47 @@ class FisheryReportExcelController extends Controller
         return response()->streamDownload(function () use ($spreadsheet) {
             $writer = new XlsxWriter($spreadsheet);
 
+            $writer->save('php://output');
+        }, $fileName, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ]);
+    }
+
+    /**
+     * Download an XLSX recap (rekap) report for a fishery period
+     * owned by the authenticated user.
+     *
+     * URL: GET /v1/fishery/report/excel/period/recap/{periodId}
+     */
+    public function periodRecapExcelReport(Request $request, int $periodId): Response
+    {
+        $period = FisheryPeriod::with([
+                'periodCycles',
+                'poolCycles.expenses.feed',
+                'poolCycles.harvests',
+                'poolCycles.harvests.harvestItems',
+            ])
+            ->whereKey($periodId)
+            ->first();
+
+        if (! $period) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Periode tidak ditemukan.',
+            ], 404);
+        }
+    
+        $spreadsheet = new Spreadsheet;
+        $sheet = $spreadsheet->getActiveSheet();
+        $sheet->setTitle('REKAP PERIODE');
+
+        $this->buildRecapSheet($sheet, $period->poolCycles, $this->recapPeriodLabel($period->poolCycles));
+    
+        $fileName = "Rekap Periode.xlsx";
+    
+        return response()->streamDownload(function () use ($spreadsheet) {
+            $writer = new XlsxWriter($spreadsheet);
+    
             $writer->save('php://output');
         }, $fileName, [
             'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
@@ -915,231 +1186,225 @@ class FisheryReportExcelController extends Controller
     }
 
 
-/**
- * Build the harvest sheet: one table per cycle, stacked vertically.
- *
- * Expects FisheryPoolCycle models with harvests.harvestItems eager loaded:
- *   FisheryPoolCycle::with('harvests.harvestItems')
- */
-private function buildHarvestsSheet(Worksheet $sheet, Collection $cycles): void
-{
-    // --- Column widths & default row height (sheet-wide, once) ---
-    foreach (self::HARVEST_COLUMN_WIDTHS as $column => $width) {
-        $sheet->getColumnDimension($column)->setWidth($width);
-    }
-    $sheet->getDefaultRowDimension()->setRowHeight(15);
-
-    // $offset shifts the fixed row constants so the first table keeps the
-    // original layout and every next table is placed below the previous one.
-    $offset = 0;
-    $lastRow = self::HARVEST_FIRST_DATA_ROW;
-    $tableGap = 2; // blank rows between tables
-
-    $cycles = $cycles->values();
-
-    foreach ($cycles as $i => $cycle) {
-        // Each cycle's own label; falls back to the passed $cycleLabel if empty.
-        $label = $cycle->label;
-
-        // harvest_date lives on the item, so flatten harvests -> harvestItems
-        // and order the rows by the item's date.
-        $rows = $cycle->harvests
-            ->flatMap(fn ($harvest) => $harvest->harvestItems)
-            ->sortBy('harvest_date')
-            ->values()
-            ->map(fn ($item) => [
-                'date'        => $item->harvest_date,
-                'name'        => $item->name,
-                'scale_count' => (float) $item->scale_count,
-                'extra_kg'    => (float) $item->extra_kg,
-            ]);
-
-        $lastRow = $this->buildHarvestTable($sheet, (string) $label, $rows, $offset);
-
-        if ($i < $cycles->count() - 1) {
-            // Optional: start each cycle on its own printed page. Remove if not wanted.
-            $sheet->setBreak('A'.$lastRow, Worksheet::BREAK_ROW);
-
-            $offset = $lastRow + $tableGap - self::HARVEST_TITLE_ROW + 1;
-        }
-    }
-
-    // --- Page setup (once, after all tables) ---
-    $sheet->getPageSetup()
-        ->setPaperSize(PageSetup::PAPERSIZE_A4)
-        ->setOrientation(PageSetup::ORIENTATION_PORTRAIT)
-        ->setFitToPage(true)
-        ->setFitToWidth(1)
-        ->setFitToHeight(0)
-        ->setPrintArea('A1:H'.($lastRow + 2))
-        ->setHorizontalCentered(true);
-
-    $sheet->getPageMargins()
-        ->setLeft(0.3)
-        ->setRight(0.3)
-        ->setTop(0.4)
-        ->setBottom(0.4)
-        ->setHeader(0.2)
-        ->setFooter(0.2);
-
-    $sheet->getSheetView()->setView(SheetView::SHEETVIEW_PAGE_BREAK_PREVIEW);
-}
-
-/**
- * Draw one harvest table (title, two-row header, data rows, total row).
- *
- * @param Collection $rows   rows with keys: date, name, scale_count, extra_kg
- * @param int        $offset rows to shift the fixed layout constants down
- * @return int               row number of the table's total row (last row used)
- */
-private function buildHarvestTable(Worksheet $sheet, string $label, Collection $rows, int $offset): int
-{
-    $thin = ['borderStyle' => Border::BORDER_THIN, 'color' => ['rgb' => 'FF000000']];
-    $none = ['borderStyle' => Border::BORDER_NONE];
-
     /**
-     * Border a full table row. Merged cells need their inner edges set too, but the
-     * D:E and F:G "value + unit" pairs keep no vertical line between them.
-     */
-    $borderTableRow = function (int $rowNo) use ($sheet, $thin, $none) {
-        foreach (range(1, self::HARVEST_LAST_COLUMN) as $column) {
-            $borders = $sheet->getCell(Coordinate::stringFromColumnIndex($column).$rowNo)
-                ->getStyle()
-                ->getBorders();
-
-            $borders->getTop()->applyFromArray($thin);
-            $borders->getBottom()->applyFromArray($thin);
-            $borders->getLeft()->applyFromArray(in_array($column, [5, 7], true) ? $none : $thin);
-            $borders->getRight()->applyFromArray(in_array($column, [4, 6], true) ? $none : $thin);
-        }
-    };
-
-    // --- Title ---
-    $titleRow = self::HARVEST_TITLE_ROW + $offset;
-    $sheet->getRowDimension($titleRow)->setRowHeight(self::HARVEST_TITLE_ROW_HEIGHT);
-    $sheet->mergeCells("A{$titleRow}:H{$titleRow}");
-    $sheet->setCellValue("A{$titleRow}", "RINCIAN PANEN KOLAM {$label}");
-
-    $sheet->getStyle("A{$titleRow}:H{$titleRow}")->getFont()
-        ->setName('Calibri')->setSize(14)->setBold(true);
-    $sheet->getStyle("A{$titleRow}:H{$titleRow}")->getAlignment()
-        ->setHorizontal(Alignment::HORIZONTAL_CENTER);
-
-    // --- Two-row header ---
-    $firstHeaderRow = self::HARVEST_HEADER_ROW + $offset;
-    $secondHeaderRow = $firstHeaderRow + 1;
-
-    $sheet->getRowDimension($firstHeaderRow)->setRowHeight(self::HARVEST_HEADER_FIRST_ROW_HEIGHT);
-    $sheet->getRowDimension($secondHeaderRow)->setRowHeight(self::HARVEST_HEADER_SECOND_ROW_HEIGHT);
-
-    foreach (['A', 'B', 'C', 'H'] as $column) {
-        $sheet->mergeCells("{$column}{$firstHeaderRow}:{$column}{$secondHeaderRow}");
-    }
-
-    $sheet->mergeCells("D{$firstHeaderRow}:G{$firstHeaderRow}");
-    $sheet->mergeCells("D{$secondHeaderRow}:E{$secondHeaderRow}");
-    $sheet->mergeCells("F{$secondHeaderRow}:G{$secondHeaderRow}");
-
-    $sheet->setCellValue("A{$firstHeaderRow}", 'NO.');
-    $sheet->setCellValue("B{$firstHeaderRow}", 'HARI/TGL.');
-    $sheet->setCellValue("C{$firstHeaderRow}", 'PEMBELI');
-    $sheet->setCellValue("D{$firstHeaderRow}", 'JUMLAH');
-    $sheet->setCellValue("H{$firstHeaderRow}", 'TOTAL KG');
-    $sheet->setCellValue("D{$secondHeaderRow}", 'Jumlah Timbang');
-    $sheet->setCellValue("F{$secondHeaderRow}", 'Jumlah Kg');
-
-    foreach ([$firstHeaderRow, $secondHeaderRow] as $headerRowNo) {
-        $style = $sheet->getStyle("A{$headerRowNo}:H{$headerRowNo}");
-        $style->getFont()->setName('Calibri')->setSize(11);
-        $style->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER)->setVertical(Alignment::VERTICAL_CENTER);
-
-        // Range border application is unreliable across merged cells; set them
-        // cell by cell so every edge of every header cell is thin.
-        for ($column = 1; $column <= self::HARVEST_LAST_COLUMN; $column++) {
-            $borders = $sheet->getCell(Coordinate::stringFromColumnIndex($column).$headerRowNo)
-                ->getStyle()
-                ->getBorders();
-
-            $borders->getTop()->applyFromArray($thin);
-            $borders->getBottom()->applyFromArray($thin);
-            $borders->getLeft()->applyFromArray($thin);
-            $borders->getRight()->applyFromArray($thin);
-        }
-    }
-
-    // --- Data rows ---
-    $startRow = self::HARVEST_FIRST_DATA_ROW + $offset;
-    $rowNo = $startRow;
-
-    foreach ($rows as $index => $row) {
-        $sheet->getRowDimension($rowNo)->setRowHeight(self::HARVEST_DATA_ROW_HEIGHT);
-
-        $sheet->setCellValue("A{$rowNo}", $index + 1);
-        $sheet->setCellValue("B{$rowNo}", $row['date'] ? $this->formatDateWithDayIDN($row['date']) : '-');
-        $sheet->setCellValue("C{$rowNo}", $row['name']);
-        $sheet->setCellValue("D{$rowNo}", $row['scale_count']);
-        $sheet->setCellValue("E{$rowNo}", 'Timbang');
-        $sheet->setCellValue("F{$rowNo}", $row['extra_kg']);
-        $sheet->setCellValue("G{$rowNo}", 'Kg');
-        $sheet->setCellValue("H{$rowNo}", "=(D{$rowNo}*".self::HARVEST_KG_PER_TIMBANG.")+F{$rowNo}");
-
-        $style = $sheet->getStyle("A{$rowNo}:G{$rowNo}");
-        $style->getFont()->setName('Calibri')->setSize(12);
-        $style->getAlignment()->setVertical(Alignment::VERTICAL_CENTER);
-        $sheet->getStyle("A{$rowNo}:B{$rowNo}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
-        $sheet->getStyle("D{$rowNo}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
-        $sheet->getStyle("F{$rowNo}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
-
-        $style = $sheet->getStyle("H{$rowNo}");
-        $style->getFont()->setName('Calibri')->setSize(12);
-        $style->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT)->setVertical(Alignment::VERTICAL_BOTTOM);
-
-        $borderTableRow($rowNo);
-
-        $rowNo++;
-    }
-
-    // --- Total row ---
-    $lastDataRow = $rowNo - 1;
-    $hasRows = $lastDataRow >= $startRow; // guard: SUM over an inverted range if the cycle has no items
-    $sheet->getRowDimension($rowNo)->setRowHeight(self::HARVEST_DATA_ROW_HEIGHT);
-
-    $sheet->mergeCells("B{$rowNo}:C{$rowNo}");
-    $sheet->setCellValue("B{$rowNo}", 'JUMLAH KOLAM');
-    $sheet->setCellValue("D{$rowNo}", $hasRows ? "=SUM(D{$startRow}:D{$lastDataRow})" : 0);
-    $sheet->setCellValue("E{$rowNo}", 'Timbang');
-    $sheet->setCellValue("F{$rowNo}", $hasRows ? "=SUM(F{$startRow}:F{$lastDataRow})" : 0);
-    $sheet->setCellValue("G{$rowNo}", 'Kg');
-    $sheet->setCellValue("H{$rowNo}", $hasRows ? "=SUM(H{$startRow}:H{$lastDataRow})" : 0);
-
-    $style = $sheet->getStyle("A{$rowNo}:H{$rowNo}");
-    $style->getFont()->setName('Calibri')->setSize(12)->setBold(true);
-    $style->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER)->setVertical(Alignment::VERTICAL_CENTER);
-    $sheet->getStyle("E{$rowNo}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_LEFT);
-    $sheet->getStyle("G{$rowNo}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_LEFT);
-    $sheet->getStyle("H{$rowNo}")->getNumberFormat()->setFormatCode(self::KG_FORMAT);
-
-    $borderTableRow($rowNo);
-
-    return $rowNo;
-}
-
-    /**
-     * Draw the "BIAYA" worksheet.
+     * Draw the "BIAYA" worksheet: one expense table per pool cycle, each on its own page.
+     *
+     * Expects FisheryPoolCycle models with `expenses` eager loaded:
+     *   FisheryPoolCycle::with('expenses')
      *
      * The layout, fonts, number formats and — most visibly — the borders mirror
      * excel/Biaya.xlsx, the workbook produced by the original Node/ExcelJS
      * implementation of this report.
      *
-     * @param  Collection<int, FisheryExpense>  $expenses
+     * @param  Collection<int, FisheryPoolCycle>  $cycles
      */
-    private function buildExpenseSheet(
+    private function buildExpenseSheet(Worksheet $sheet, Collection $cycles, string $userName): void
+    {
+        // --- Sheet-wide settings, once ---
+        foreach (self::COLUMN_WIDTHS as $column => $width) {
+            $sheet->getColumnDimension($column)->setWidth($width);
+        }
+
+        $sheet->getDefaultRowDimension()->setRowHeight(self::DEFAULT_ROW_HEIGHT);
+
+        // $offset shifts every fixed row constant down, so the first table keeps the
+        // original layout and each next table starts on the row after the previous one.
+        $offset = 0;
+        $lastRow = 1;
+        $cycles = $cycles->values();
+
+        foreach ($cycles as $i => $cycle) {
+            $expenses = $cycle->expenses->sortBy('id')->values();
+
+            $lastRow = $this->buildExpenseTable(
+                $sheet,
+                (string) $cycle->label,
+                $cycle->seed_date,
+                $expenses,
+                $userName,
+                $offset,
+            );
+
+            if ($i < $cycles->count() - 1) {
+                // Each cycle starts on its own printed page. Remove if not wanted.
+                $sheet->setBreak('A'.$lastRow, Worksheet::BREAK_ROW);
+
+                $offset = $lastRow;
+            }
+        }
+
+        // --- Page setup, once, after all tables ---
+        $sheet->getPageSetup()
+            ->setPaperSize(PageSetup::PAPERSIZE_A4)
+            ->setOrientation(PageSetup::ORIENTATION_PORTRAIT)
+            ->setFitToPage(true)
+            ->setFitToWidth(1)
+            ->setFitToHeight(0)
+            ->setPrintArea('A1:X'.max(50, $lastRow + 2))
+            ->setHorizontalCentered(true);
+
+        $sheet->getPageMargins()
+            ->setLeft(0.3)
+            ->setRight(0.3)
+            ->setTop(0.4)
+            ->setBottom(0.4)
+            ->setHeader(0.2)
+            ->setFooter(0.2);
+
+        $sheet->getSheetView()->setView(SheetView::SHEETVIEW_PAGE_BREAK_PREVIEW);
+    }
+
+
+    /**
+     * Build the harvest sheet: one table per cycle, stacked vertically.
+     *
+     * Expects FisheryPoolCycle models with harvests.harvestItems eager loaded:
+     *   FisheryPoolCycle::with('harvests.harvestItems')
+     */
+    private function buildHarvestsSheet(Worksheet $sheet, Collection $cycles): void
+    {
+        // --- Column widths & default row height (sheet-wide, once) ---
+        foreach (self::HARVEST_COLUMN_WIDTHS as $column => $width) {
+            $sheet->getColumnDimension($column)->setWidth($width);
+        }
+        $sheet->getDefaultRowDimension()->setRowHeight(15);
+
+        // $offset shifts the fixed row constants so the first table keeps the
+        // original layout and every next table is placed below the previous one.
+        $offset = 0;
+        $lastRow = self::HARVEST_FIRST_DATA_ROW;
+        $tableGap = 2; // blank rows between tables
+
+        $cycles = $cycles->values();
+
+        foreach ($cycles as $i => $cycle) {
+            // Each cycle's own label; falls back to the passed $cycleLabel if empty.
+            $label = $cycle->label;
+
+            // harvest_date lives on the item, so flatten harvests -> harvestItems
+            // and order the rows by the item's date.
+            $rows = $cycle->harvests
+                ->flatMap(fn ($harvest) => $harvest->harvestItems)
+                ->sortBy('harvest_date')
+                ->values()
+                ->map(fn ($item) => [
+                    'date'        => $item->harvest_date,
+                    'name'        => $item->name,
+                    'scale_count' => (float) $item->scale_count,
+                    'extra_kg'    => (float) $item->extra_kg,
+                ]);
+
+            $lastRow = $this->buildHarvestTable($sheet, (string) $label, $rows, $offset);
+
+            if ($i < $cycles->count() - 1) {
+                // Optional: start each cycle on its own printed page. Remove if not wanted.
+                $sheet->setBreak('A'.$lastRow, Worksheet::BREAK_ROW);
+
+                $offset = $lastRow + $tableGap - self::HARVEST_TITLE_ROW + 1;
+            }
+        }
+
+        // --- Page setup (once, after all tables) ---
+        $sheet->getPageSetup()
+            ->setPaperSize(PageSetup::PAPERSIZE_A4)
+            ->setOrientation(PageSetup::ORIENTATION_PORTRAIT)
+            ->setFitToPage(true)
+            ->setFitToWidth(1)
+            ->setFitToHeight(0)
+            ->setPrintArea('A1:H'.($lastRow + 2))
+            ->setHorizontalCentered(true);
+
+        $sheet->getPageMargins()
+            ->setLeft(0.3)
+            ->setRight(0.3)
+            ->setTop(0.4)
+            ->setBottom(0.4)
+            ->setHeader(0.2)
+            ->setFooter(0.2);
+
+        $sheet->getSheetView()->setView(SheetView::SHEETVIEW_PAGE_BREAK_PREVIEW);
+    } 
+
+    /**
+     * Draw the "REKAP DETAIL" worksheet: one recap table per pool cycle, each on
+     * its own page. Mirrors the "REKAP OK" tab of the template workbook.
+     *
+     * Expects FisheryPoolCycle models with `expenses` and `harvests.harvestItems`
+     * eager loaded.
+     *
+     * @param  Collection<int, FisheryPoolCycle>  $cycles
+     */
+    private function buildRecapSheet(Worksheet $sheet, Collection $cycles, string $periodLabel): void
+    {
+        // --- Sheet-wide settings, once ---
+        foreach (self::RECAP_COLUMN_WIDTHS as $column => $width) {
+            $sheet->getColumnDimension($column)->setWidth($width);
+        }
+    
+        $sheet->getDefaultRowDimension()->setRowHeight(15);
+    
+        // $offset shifts the fixed row constants so the first table keeps the template
+        // layout and every next table starts on the row after the previous one.
+        $offset = 0;
+        $lastRow = 1;
+        $cycles = $cycles->values();
+    
+        foreach ($cycles as $i => $cycle) {
+            $lastRow = $this->buildRecapTable(
+                $sheet,
+                $cycle,
+                $cycle->expenses->sortBy('id')->values(),
+                $cycle->harvests->sortBy('id')->values(),
+                $i + 1,
+                $periodLabel,
+                $offset,
+            );
+    
+            if ($i < $cycles->count() - 1) {
+                // Each cycle starts on its own printed page. Remove if not wanted.
+                $sheet->setBreak('A'.($lastRow + 1), Worksheet::BREAK_ROW);
+    
+                $offset = $lastRow + 1;
+            }
+        }
+    
+        // --- Page setup, once, after all tables ---
+        $sheet->getPageSetup()
+            ->setPaperSize(PageSetup::PAPERSIZE_LEGAL)
+            ->setOrientation(PageSetup::ORIENTATION_LANDSCAPE)
+            ->setFitToPage(true)
+            ->setFitToWidth(1)
+            ->setFitToHeight(0)
+            ->setPrintArea('F1:AL'.($lastRow + 1))
+            ->setHorizontalCentered(true);
+    
+        $sheet->getPageMargins()
+            ->setLeft(0.3)
+            ->setRight(0.3)
+            ->setTop(0.4)
+            ->setBottom(0.4)
+            ->setHeader(0.2)
+            ->setFooter(0.2);
+    
+        $sheet->getSheetView()->setView(SheetView::SHEETVIEW_PAGE_BREAK_PREVIEW);
+    }
+
+    /**
+     * Draw one expense table (spacers, title, pool info, header, rows, divider,
+     * total, place/date and name).
+     *
+     * @param  Collection<int, FisheryExpense>  $expenses
+     * @param  int  $offset  rows to shift the fixed layout constants down
+     * @return int  row number of the name row (last row used by this table)
+     */
+    private function buildExpenseTable(
         Worksheet $sheet,
         string $cycleLabel,
         ?Carbon $seedDate,
         Collection $expenses,
         string $userName,
-    ): void {
+        int $offset,
+    ): int {
         $hair = ['borderStyle' => Border::BORDER_HAIR, 'color' => ['rgb' => 'FF000000']];
         $thin = ['borderStyle' => Border::BORDER_THIN, 'color' => ['rgb' => 'FF000000']];
 
@@ -1149,12 +1414,12 @@ private function buildHarvestTable(Worksheet $sheet, string $label, Collection $
         // --- Styling helpers ---
 
         /**
-         * Border every cell of a table row, including the cells that live inside a
-         * merged range. Excel draws the internal grid lines from those cells, so
-         * styling only the anchor cell of a merge leaves gaps in the grid.
-         * Column A is closed with a thin line on its left, the "Jumlah" block with a
-         * thin line on its right; every other edge stays hair thin.
-         */
+        * Border every cell of a table row, including the cells that live inside a
+        * merged range. Excel draws the internal grid lines from those cells, so
+        * styling only the anchor cell of a merge leaves gaps in the grid.
+        * Column A is closed with a thin line on its left, the "Jumlah" block with a
+        * thin line on its right; every other edge stays hair thin.
+        */
         $borderTableRow = function (int $rowNo, bool $outlined = false) use ($sheet, $hair, $thin, $lastColumn, $amountFirstColumn) {
             for ($column = 1; $column <= $lastColumn; $column++) {
                 $borders = $sheet->getCell(Coordinate::stringFromColumnIndex($column).$rowNo)
@@ -1169,8 +1434,8 @@ private function buildHarvestTable(Worksheet $sheet, string $label, Collection $
         };
 
         /**
-         * Apply an alignment (and optionally a number format) to a whole range.
-         */
+        * Apply an alignment (and optionally a number format) to a whole range.
+        */
         $alignRange = function (string $range, string $horizontal, string $vertical, bool $wrap = false, ?string $format = null) use ($sheet) {
             $alignment = $sheet->getStyle($range)->getAlignment();
 
@@ -1182,42 +1447,42 @@ private function buildHarvestTable(Worksheet $sheet, string $label, Collection $
         };
 
         /**
-         * Give a whole range the report font: Arial 11, optionally bold.
-         */
+        * Give a whole range the report font: Arial 11, optionally bold.
+        */
         $fontRange = function (string $range, bool $bold = false) use ($sheet) {
             $sheet->getStyle($range)->getFont()->setName('Arial')->setSize(11)->setBold($bold);
         };
 
         // --- Empty spacer rows above the title ---
-        for ($rowNo = 1; $rowNo <= self::SPACER_ROWS; $rowNo++) {
+        for ($rowNo = 1 + $offset; $rowNo <= self::SPACER_ROWS + $offset; $rowNo++) {
             $sheet->getRowDimension($rowNo)->setRowHeight(self::SPACER_ROW_HEIGHT);
         }
 
-        // --- Column widths ---
-        foreach (self::COLUMN_WIDTHS as $column => $width) {
-            $sheet->getColumnDimension($column)->setWidth($width);
-        }
-
         // --- Title ---
-        $sheet->getRowDimension(self::TITLE_ROW)->setRowHeight(self::TITLE_ROW_HEIGHT);
-        $sheet->mergeCells('A'.self::TITLE_ROW.':X'.self::TITLE_ROW);
-        $sheet->setCellValue('A'.self::TITLE_ROW, 'BIAYA DAN PENGGUNAAN PAKAN KOLAM IKAN');
+        $titleRow = self::TITLE_ROW + $offset;
+        $titleRange = "A{$titleRow}:X{$titleRow}";
 
-        $titleRange = 'A'.self::TITLE_ROW.':X'.self::TITLE_ROW;
+        $sheet->getRowDimension($titleRow)->setRowHeight(self::TITLE_ROW_HEIGHT);
+        $sheet->mergeCells($titleRange);
+        $sheet->setCellValue("A{$titleRow}", 'BIAYA DAN PENGGUNAAN PAKAN KOLAM IKAN');
+
         $sheet->getStyle($titleRange)->getFont()->setName('Arial')->setSize(14)->setBold(true);
         $sheet->getStyle($titleRange)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
 
         // --- Pool info ---
-        $sheet->setCellValue('A9', 'NAMA KOLAM');
-        $sheet->setCellValue('F9', ":  {$cycleLabel}");
-        $sheet->setCellValue('A10', 'TGL. MASUK BIBIT');
-        $sheet->setCellValue('F10', ':  '.($seedDate ? $this->formatDateIDN($seedDate) : '-'));
+        $poolRow = 9 + $offset;
+        $seedRow = 10 + $offset;
 
-        $fontRange('A9:A10');
-        $fontRange('F9:F10');
+        $sheet->setCellValue("A{$poolRow}", 'NAMA KOLAM');
+        $sheet->setCellValue("F{$poolRow}", ":  {$cycleLabel}");
+        $sheet->setCellValue("A{$seedRow}", 'TGL. MASUK BIBIT');
+        $sheet->setCellValue("F{$seedRow}", ':  '.($seedDate ? $this->formatDateIDN($seedDate) : '-'));
+
+        $fontRange("A{$poolRow}:A{$seedRow}");
+        $fontRange("F{$poolRow}:F{$seedRow}");
 
         // --- Header row ---
-        $headerRow = self::HEADER_ROW;
+        $headerRow = self::HEADER_ROW + $offset;
         $sheet->getRowDimension($headerRow)->setRowHeight(self::HEADER_ROW_HEIGHT);
 
         $headers = [
@@ -1230,12 +1495,12 @@ private function buildHarvestTable(Worksheet $sheet, string $label, Collection $
             ['U', 'X', 'Jumlah'],
         ];
 
-        foreach ($headers as [$from, $to, $label]) {
+        foreach ($headers as [$from, $to, $headerLabel]) {
             if ($from !== $to) {
                 $sheet->mergeCells("{$from}{$headerRow}:{$to}{$headerRow}");
             }
 
-            $sheet->setCellValue("{$from}{$headerRow}", $label);
+            $sheet->setCellValue("{$from}{$headerRow}", $headerLabel);
         }
 
         $fontRange("A{$headerRow}:X{$headerRow}");
@@ -1246,12 +1511,12 @@ private function buildHarvestTable(Worksheet $sheet, string $label, Collection $
         $dataGroups = [['B', 'D'], ['E', 'M'], ['N', 'O'], ['P', 'Q'], ['R', 'T'], ['U', 'X']];
 
         /**
-         * Merge and style one "biaya" row. The divider row of the reference workbook
-         * shares the alignment of a data row but keeps the workbook default font and
-         * generic number formats, hence the two flags.
-         *
-         * @param  array<int, array{0: string, 1: string}>  $groups
-         */
+        * Merge and style one "biaya" row. The divider row of the reference workbook
+        * shares the alignment of a data row but keeps the workbook default font and
+        * generic number formats, hence the two flags.
+        *
+        * @param  array<int, array{0: string, 1: string}>  $groups
+        */
         $drawExpenseRow = function (int $rowNo, array $groups, bool $withFont = true, bool $withFormats = true) use ($sheet, $alignRange, $fontRange, $borderTableRow) {
             foreach ($groups as [$from, $to]) {
                 if ($from !== $to) {
@@ -1275,7 +1540,7 @@ private function buildHarvestTable(Worksheet $sheet, string $label, Collection $
         };
 
         // --- Expense rows ---
-        $startRow = self::FIRST_DATA_ROW;
+        $startRow = self::FIRST_DATA_ROW + $offset;
         $rowNo = $startRow;
 
         foreach ($expenses as $index => $expense) {
@@ -1334,28 +1599,425 @@ private function buildHarvestTable(Worksheet $sheet, string $label, Collection $
         $rowNo += 4;
         $sheet->setCellValue("P{$rowNo}", $userName);
 
-        // --- Page setup ---
-        $sheet->getDefaultRowDimension()->setRowHeight(self::DEFAULT_ROW_HEIGHT);
-
-        $sheet->getPageSetup()
-            ->setPaperSize(PageSetup::PAPERSIZE_A4)
-            ->setOrientation(PageSetup::ORIENTATION_PORTRAIT)
-            ->setFitToPage(true)
-            ->setFitToWidth(1)
-            ->setFitToHeight(0)
-            ->setPrintArea('A1:X50')
-            ->setHorizontalCentered(true);
-
-        $sheet->getPageMargins()
-            ->setLeft(0.3)
-            ->setRight(0.3)
-            ->setTop(0.4)
-            ->setBottom(0.4)
-            ->setHeader(0.2)
-            ->setFooter(0.2);
-
-        $sheet->getSheetView()->setView(SheetView::SHEETVIEW_PAGE_BREAK_PREVIEW);
+        return $rowNo;
     }
+
+    /**
+     * Draw one harvest table (title, two-row header, data rows, total row).
+     *
+     * @param Collection $rows   rows with keys: date, name, scale_count, extra_kg
+     * @param int        $offset rows to shift the fixed layout constants down
+     * @return int               row number of the table's total row (last row used)
+     */
+    private function buildHarvestTable(Worksheet $sheet, string $label, Collection $rows, int $offset): int
+    {
+        $thin = ['borderStyle' => Border::BORDER_THIN, 'color' => ['rgb' => 'FF000000']];
+        $none = ['borderStyle' => Border::BORDER_NONE];
+
+        /**
+         * Border a full table row. Merged cells need their inner edges set too, but the
+         * D:E and F:G "value + unit" pairs keep no vertical line between them.
+         */
+        $borderTableRow = function (int $rowNo) use ($sheet, $thin, $none) {
+            foreach (range(1, self::HARVEST_LAST_COLUMN) as $column) {
+                $borders = $sheet->getCell(Coordinate::stringFromColumnIndex($column).$rowNo)
+                    ->getStyle()
+                    ->getBorders();
+
+                $borders->getTop()->applyFromArray($thin);
+                $borders->getBottom()->applyFromArray($thin);
+                $borders->getLeft()->applyFromArray(in_array($column, [5, 7], true) ? $none : $thin);
+                $borders->getRight()->applyFromArray(in_array($column, [4, 6], true) ? $none : $thin);
+            }
+        };
+
+        // --- Title ---
+        $titleRow = self::HARVEST_TITLE_ROW + $offset;
+        $sheet->getRowDimension($titleRow)->setRowHeight(self::HARVEST_TITLE_ROW_HEIGHT);
+        $sheet->mergeCells("A{$titleRow}:H{$titleRow}");
+        $sheet->setCellValue("A{$titleRow}", "RINCIAN PANEN KOLAM {$label}");
+
+        $sheet->getStyle("A{$titleRow}:H{$titleRow}")->getFont()
+            ->setName('Calibri')->setSize(14)->setBold(true);
+        $sheet->getStyle("A{$titleRow}:H{$titleRow}")->getAlignment()
+            ->setHorizontal(Alignment::HORIZONTAL_CENTER);
+
+        // --- Two-row header ---
+        $firstHeaderRow = self::HARVEST_HEADER_ROW + $offset;
+        $secondHeaderRow = $firstHeaderRow + 1;
+
+        $sheet->getRowDimension($firstHeaderRow)->setRowHeight(self::HARVEST_HEADER_FIRST_ROW_HEIGHT);
+        $sheet->getRowDimension($secondHeaderRow)->setRowHeight(self::HARVEST_HEADER_SECOND_ROW_HEIGHT);
+
+        foreach (['A', 'B', 'C', 'H'] as $column) {
+            $sheet->mergeCells("{$column}{$firstHeaderRow}:{$column}{$secondHeaderRow}");
+        }
+
+        $sheet->mergeCells("D{$firstHeaderRow}:G{$firstHeaderRow}");
+        $sheet->mergeCells("D{$secondHeaderRow}:E{$secondHeaderRow}");
+        $sheet->mergeCells("F{$secondHeaderRow}:G{$secondHeaderRow}");
+
+        $sheet->setCellValue("A{$firstHeaderRow}", 'NO.');
+        $sheet->setCellValue("B{$firstHeaderRow}", 'HARI/TGL.');
+        $sheet->setCellValue("C{$firstHeaderRow}", 'PEMBELI');
+        $sheet->setCellValue("D{$firstHeaderRow}", 'JUMLAH');
+        $sheet->setCellValue("H{$firstHeaderRow}", 'TOTAL KG');
+        $sheet->setCellValue("D{$secondHeaderRow}", 'Jumlah Timbang');
+        $sheet->setCellValue("F{$secondHeaderRow}", 'Jumlah Kg');
+
+        foreach ([$firstHeaderRow, $secondHeaderRow] as $headerRowNo) {
+            $style = $sheet->getStyle("A{$headerRowNo}:H{$headerRowNo}");
+            $style->getFont()->setName('Calibri')->setSize(11);
+            $style->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER)->setVertical(Alignment::VERTICAL_CENTER);
+
+            // Range border application is unreliable across merged cells; set them
+            // cell by cell so every edge of every header cell is thin.
+            for ($column = 1; $column <= self::HARVEST_LAST_COLUMN; $column++) {
+                $borders = $sheet->getCell(Coordinate::stringFromColumnIndex($column).$headerRowNo)
+                    ->getStyle()
+                    ->getBorders();
+
+                $borders->getTop()->applyFromArray($thin);
+                $borders->getBottom()->applyFromArray($thin);
+                $borders->getLeft()->applyFromArray($thin);
+                $borders->getRight()->applyFromArray($thin);
+            }
+        }
+
+        // --- Data rows ---
+        $startRow = self::HARVEST_FIRST_DATA_ROW + $offset;
+        $rowNo = $startRow;
+
+        foreach ($rows as $index => $row) {
+            $sheet->getRowDimension($rowNo)->setRowHeight(self::HARVEST_DATA_ROW_HEIGHT);
+
+            $sheet->setCellValue("A{$rowNo}", $index + 1);
+            $sheet->setCellValue("B{$rowNo}", $row['date'] ? $this->formatDateWithDayIDN($row['date']) : '-');
+            $sheet->setCellValue("C{$rowNo}", $row['name']);
+            $sheet->setCellValue("D{$rowNo}", $row['scale_count']);
+            $sheet->setCellValue("E{$rowNo}", 'Timbang');
+            $sheet->setCellValue("F{$rowNo}", $row['extra_kg']);
+            $sheet->setCellValue("G{$rowNo}", 'Kg');
+            $sheet->setCellValue("H{$rowNo}", "=(D{$rowNo}*".self::HARVEST_KG_PER_TIMBANG.")+F{$rowNo}");
+
+            $style = $sheet->getStyle("A{$rowNo}:G{$rowNo}");
+            $style->getFont()->setName('Calibri')->setSize(12);
+            $style->getAlignment()->setVertical(Alignment::VERTICAL_CENTER);
+            $sheet->getStyle("A{$rowNo}:B{$rowNo}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+            $sheet->getStyle("D{$rowNo}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+            $sheet->getStyle("F{$rowNo}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+
+            $style = $sheet->getStyle("H{$rowNo}");
+            $style->getFont()->setName('Calibri')->setSize(12);
+            $style->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT)->setVertical(Alignment::VERTICAL_BOTTOM);
+
+            $borderTableRow($rowNo);
+
+            $rowNo++;
+        }
+
+        // --- Total row ---
+        $lastDataRow = $rowNo - 1;
+        $hasRows = $lastDataRow >= $startRow; // guard: SUM over an inverted range if the cycle has no items
+        $sheet->getRowDimension($rowNo)->setRowHeight(self::HARVEST_DATA_ROW_HEIGHT);
+
+        $sheet->mergeCells("B{$rowNo}:C{$rowNo}");
+        $sheet->setCellValue("B{$rowNo}", 'JUMLAH KOLAM');
+        $sheet->setCellValue("D{$rowNo}", $hasRows ? "=SUM(D{$startRow}:D{$lastDataRow})" : 0);
+        $sheet->setCellValue("E{$rowNo}", 'Timbang');
+        $sheet->setCellValue("F{$rowNo}", $hasRows ? "=SUM(F{$startRow}:F{$lastDataRow})" : 0);
+        $sheet->setCellValue("G{$rowNo}", 'Kg');
+        $sheet->setCellValue("H{$rowNo}", $hasRows ? "=SUM(H{$startRow}:H{$lastDataRow})" : 0);
+
+        $style = $sheet->getStyle("A{$rowNo}:H{$rowNo}");
+        $style->getFont()->setName('Calibri')->setSize(12)->setBold(true);
+        $style->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER)->setVertical(Alignment::VERTICAL_CENTER);
+        $sheet->getStyle("E{$rowNo}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_LEFT);
+        $sheet->getStyle("G{$rowNo}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_LEFT);
+        $sheet->getStyle("H{$rowNo}")->getNumberFormat()->setFormatCode(self::KG_FORMAT);
+
+        $borderTableRow($rowNo);
+
+        return $rowNo;
+    }
+
+    /**
+     * Draw one recap table (spacer, title, two-row header, body, total row).
+     *
+     * @param  Collection<int, FisheryExpense>  $expenses
+     * @param  Collection<int, FisheryHarvest>  $harvests
+     * @param  int  $number  running number shown in the NO. column
+     * @param  int  $offset  rows to shift the fixed layout constants down
+     * @return int  row number of the total row (last row used by this table)
+     */
+    private function buildRecapTable(
+        Worksheet $sheet,
+        FisheryPoolCycle $cycle,
+        Collection $expenses,
+        Collection $harvests,
+        int $number,
+        string $periodLabel,
+        int $offset,
+    ): int {
+        $hair = ['borderStyle' => Border::BORDER_HAIR, 'color' => ['rgb' => 'FF000000']];
+        $thin = ['borderStyle' => Border::BORDER_THIN, 'color' => ['rgb' => 'FF000000']];
+        $medium = ['borderStyle' => Border::BORDER_MEDIUM, 'color' => ['rgb' => 'FF000000']];
+    
+        $firstColumn = self::RECAP_FIRST_COLUMN;
+        $lastColumn = self::RECAP_LAST_COLUMN;
+    
+        // Column blocks: [first column index, last column index]
+        $blocks = [
+            'info' => [6, 8],      // F:H
+            'biaya' => [9, 21],    // I:U
+            'panen' => [22, 32],   // V:AF
+            'profit' => [33, 35],  // AG:AI
+            'fcr' => [36, 38],     // AJ:AL
+        ];
+    
+        // --- Styling helpers (cell by cell: range borders are unreliable across merges) ---
+        $setEdge = function (int $row, int $column, string $side, array $style) use ($sheet) {
+            $sheet->getCell(Coordinate::stringFromColumnIndex($column).$row)
+                ->getStyle()
+                ->getBorders()
+                ->{'get'.$side}()
+                ->applyFromArray($style);
+        };
+    
+        $grid = function (int $r1, int $r2, int $c1, int $c2, array $style) use ($setEdge) {
+            for ($row = $r1; $row <= $r2; $row++) {
+                for ($column = $c1; $column <= $c2; $column++) {
+                    foreach (['Top', 'Bottom', 'Left', 'Right'] as $side) {
+                        $setEdge($row, $column, $side, $style);
+                    }
+                }
+            }
+        };
+    
+        $outline = function (int $r1, int $r2, int $c1, int $c2, array $style) use ($setEdge) {
+            for ($column = $c1; $column <= $c2; $column++) {
+                $setEdge($r1, $column, 'Top', $style);
+                $setEdge($r2, $column, 'Bottom', $style);
+            }
+    
+            for ($row = $r1; $row <= $r2; $row++) {
+                $setEdge($row, $c1, 'Left', $style);
+                $setEdge($row, $c2, 'Right', $style);
+            }
+        };
+    
+        // Horizontal line above $row, across columns $c1..$c2.
+        $hline = function (int $row, int $c1, int $c2, array $style) use ($setEdge) {
+            for ($column = $c1; $column <= $c2; $column++) {
+                $setEdge($row, $column, 'Top', $style);
+                $setEdge($row - 1, $column, 'Bottom', $style);
+            }
+        };
+    
+        $align = function (string $range, string $horizontal, string $vertical = Alignment::VERTICAL_CENTER, bool $wrap = false, ?string $format = null) use ($sheet) {
+            $sheet->getStyle($range)->getAlignment()
+                ->setHorizontal($horizontal)->setVertical($vertical)->setWrapText($wrap);
+    
+            if ($format !== null) {
+                $sheet->getStyle($range)->getNumberFormat()->setFormatCode($format);
+            }
+        };
+    
+        // --- Row numbers ---
+        $spacerRow = 1 + $offset;
+        $titleRow = self::RECAP_TITLE_ROW + $offset;
+        $headerRow = self::RECAP_HEADER_ROW + $offset;
+        $headerRow2 = $headerRow + 1;
+        $firstRow = self::RECAP_FIRST_DATA_ROW + $offset;
+    
+        $bodyRows = max($expenses->count(), $harvests->count(), self::RECAP_MIN_BODY_ROWS);
+        $lastDataRow = $firstRow + $bodyRows - 1;
+        $totalRow = $lastDataRow + 1;
+    
+        // --- Spacer + title ---
+        $sheet->getRowDimension($spacerRow)->setRowHeight(self::RECAP_SPACER_ROW_HEIGHT);
+    
+        foreach ([$titleRow, $titleRow + 1] as $row) {
+            $sheet->getRowDimension($row)->setRowHeight(self::RECAP_TITLE_ROW_HEIGHT);
+            $sheet->mergeCells("F{$row}:AL{$row}");
+        }
+    
+        $sheet->setCellValue("F{$titleRow}", 'REKAPITULASI USAHA KOLAM IKAN PATIN PEMBESARAN');
+        $sheet->setCellValue('F'.($titleRow + 1), $periodLabel);
+    
+        $sheet->getStyle("F{$titleRow}:AL".($titleRow + 1))->getFont()->setName('Arial')->setSize(12)->setBold(true);
+        $align("F{$titleRow}:AL".($titleRow + 1), Alignment::HORIZONTAL_CENTER);
+    
+        // --- Font for the whole table ---
+        $sheet->getStyle("F{$headerRow}:AL{$totalRow}")->getFont()->setName('Arial')->setSize(11);
+    
+        // --- Header ---
+        $sheet->getRowDimension($headerRow)->setRowHeight(self::RECAP_HEADER_FIRST_ROW_HEIGHT);
+        $sheet->getRowDimension($headerRow2)->setRowHeight(self::RECAP_HEADER_SECOND_ROW_HEIGHT);
+    
+        foreach (['F', 'G', 'H'] as $column) {
+            $sheet->mergeCells("{$column}{$headerRow}:{$column}{$headerRow2}");
+        }
+    
+        $sheet->mergeCells("I{$headerRow}:U{$headerRow}");
+        $sheet->mergeCells("I{$headerRow2}:O{$headerRow2}");
+        $sheet->mergeCells("R{$headerRow2}:U{$headerRow2}");
+        $sheet->mergeCells("V{$headerRow}:AF{$headerRow}");
+        $sheet->mergeCells("V{$headerRow2}:Z{$headerRow2}");
+        $sheet->mergeCells("AC{$headerRow2}:AF{$headerRow2}");
+        $sheet->mergeCells("AG{$headerRow}:AI{$headerRow2}");
+        $sheet->mergeCells("AJ{$headerRow}:AL{$headerRow2}");
+    
+        $sheet->setCellValue("F{$headerRow}", 'NO.');
+        $sheet->setCellValue("G{$headerRow}", 'KOLAM');
+        $sheet->setCellValue("H{$headerRow}", 'SUMBER BIBIT');
+        $sheet->setCellValue("I{$headerRow}", 'BIAYA');
+        $sheet->setCellValue("I{$headerRow2}", 'Uraian');
+        $sheet->setCellValue("P{$headerRow2}", 'Volume');
+        $sheet->setCellValue("Q{$headerRow2}", 'Harga');
+        $sheet->setCellValue("R{$headerRow2}", 'Jumlah');
+        $sheet->setCellValue("V{$headerRow}", 'PANEN (Kg)');
+        $sheet->setCellValue("V{$headerRow2}", 'Uraian');
+        $sheet->setCellValue("AA{$headerRow2}", 'Volume');
+        $sheet->setCellValue("AB{$headerRow2}", 'Harga');
+        $sheet->setCellValue("AC{$headerRow2}", 'Jumlah');
+        $sheet->setCellValue("AG{$headerRow}", 'KEUNTUNGAN (Rp)');
+        $sheet->setCellValue("AJ{$headerRow}", 'FCR (%)');
+    
+        $align("F{$headerRow}:AL{$headerRow2}", Alignment::HORIZONTAL_CENTER, Alignment::VERTICAL_CENTER, true);
+    
+        // --- Body rows ---
+        $seedDate = $cycle->seed_date;
+    
+        for ($index = 0; $index < $bodyRows; $index++) {
+            $row = $firstRow + $index;
+    
+            foreach (["I{$row}:O{$row}", "R{$row}:U{$row}", "V{$row}:Z{$row}", "AC{$row}:AF{$row}"] as $range) {
+                $sheet->mergeCells($range);
+            }
+    
+            $lines = 1;
+    
+            // Left: expense
+            if ($expense = $expenses->get($index)) {
+                $description = trim((string) $expense->description);
+                $unit = trim((string) $expense->unit);
+    
+                if ($unit !== '' && ! str_ends_with($description, ')')) {
+                    $description .= " ({$unit})";
+                }
+    
+                $sheet->setCellValue("I{$row}", $description);
+                $sheet->setCellValue("P{$row}", (float) $expense->volume);
+                $sheet->getStyle("P{$row}")->getNumberFormat()
+                    ->setFormatCode($this->recapQuantityFormat((float) $expense->volume));
+                $sheet->setCellValue("Q{$row}", (float) $expense->unit_price);
+                $sheet->setCellValue("R{$row}", "=P{$row}*Q{$row}");
+    
+                $lines = max($lines, (int) ceil(mb_strlen($description) / self::RECAP_EXPENSE_CHARS_PER_LINE));
+            }
+    
+            // Right: harvest (volume in Kg = timbang x scale + extra kg of its items)
+            if ($harvest = $harvests->get($index)) {
+                $kgPerScale = (float) ($harvest->scale ?: self::HARVEST_KG_PER_TIMBANG);
+                $volume = (float) $harvest->harvestItems->sum(
+                    fn ($item) => ((float) $item->scale_count * $kgPerScale) + (float) $item->extra_kg
+                );
+                $label = trim((string) $harvest->label);
+    
+                $sheet->setCellValue("V{$row}", $label);
+                $sheet->setCellValue("AA{$row}", $volume);
+                $sheet->setCellValue("AB{$row}", (float) $harvest->price);
+                $sheet->setCellValue("AC{$row}", "=AA{$row}*AB{$row}");
+    
+                $lines = max($lines, (int) ceil(mb_strlen($label) / self::RECAP_HARVEST_CHARS_PER_LINE));
+            }
+    
+            $sheet->getRowDimension($row)->setRowHeight(max(self::RECAP_DATA_ROW_HEIGHT, $lines * self::RECAP_DATA_ROW_HEIGHT));
+        }
+    
+        $align("I{$firstRow}:O{$lastDataRow}", Alignment::HORIZONTAL_LEFT, Alignment::VERTICAL_CENTER, true);
+        $align("P{$firstRow}:P{$lastDataRow}", Alignment::HORIZONTAL_CENTER, Alignment::VERTICAL_CENTER, false, self::RECAP_QTY_FORMAT);
+        $align("Q{$firstRow}:U{$lastDataRow}", Alignment::HORIZONTAL_CENTER, Alignment::VERTICAL_CENTER, false, self::RECAP_NUMBER_FORMAT);
+        $align("V{$firstRow}:Z{$lastDataRow}", Alignment::HORIZONTAL_LEFT, Alignment::VERTICAL_CENTER, true);
+        $align("AA{$firstRow}:AF{$lastDataRow}", Alignment::HORIZONTAL_CENTER, Alignment::VERTICAL_CENTER, false, self::RECAP_NUMBER_FORMAT);
+    
+        // NO. / KOLAM / SUMBER BIBIT: written once, spanning the whole body
+        foreach (['F', 'G', 'H'] as $column) {
+            $sheet->mergeCells("{$column}{$firstRow}:{$column}{$lastDataRow}");
+        }
+    
+        $sheet->setCellValue("F{$firstRow}", $number);
+        $sheet->setCellValue("G{$firstRow}", (string) $cycle->label);
+        $sheet->setCellValue("H{$firstRow}", $seedDate ? $this->formatDateIDN($seedDate) : '-');
+    
+        $align("F{$firstRow}:H{$lastDataRow}", Alignment::HORIZONTAL_CENTER, Alignment::VERTICAL_CENTER, true);
+        $sheet->getStyle("F{$firstRow}:G{$firstRow}")->getFont()->setBold(true);
+    
+        // --- Keuntungan / FCR summary (top of the body, as in the template) ---
+        $feedKg = $this->recapFeedKg($expenses);
+    
+        $summary = [
+            // [first row, last row, label, value column(s), value, number format]
+            ['AG', 'AH', 'AI', $firstRow, $firstRow + 2, 'Jumlah Panen', "=AC{$totalRow}"],
+            ['AG', 'AH', 'AI', $firstRow + 3, $firstRow + 4, 'Jumlah Biaya', "=R{$totalRow}"],
+            ['AJ', 'AK', 'AL', $firstRow, $firstRow + 2, 'Jumlah Pelet (Kg)', $feedKg],
+            ['AJ', 'AK', 'AL', $firstRow + 3, $firstRow + 4, 'Jumlah Panen (Kg)', "=AA{$totalRow}"],
+        ];
+    
+        foreach ($summary as [$labelColumn, $colonColumn, $valueColumn, $from, $to, $label, $value]) {
+            foreach ([$labelColumn, $colonColumn, $valueColumn] as $column) {
+                $sheet->mergeCells("{$column}{$from}:{$column}{$to}");
+            }
+    
+            $sheet->setCellValue("{$labelColumn}{$from}", $label);
+            $sheet->setCellValue("{$colonColumn}{$from}", ':');
+            $sheet->setCellValue("{$valueColumn}{$from}", $value);
+    
+            $align("{$labelColumn}{$from}:{$labelColumn}{$to}", Alignment::HORIZONTAL_CENTER, Alignment::VERTICAL_CENTER, true);
+            $align("{$colonColumn}{$from}:{$colonColumn}{$to}", Alignment::HORIZONTAL_CENTER);
+            $align("{$valueColumn}{$from}:{$valueColumn}{$to}", Alignment::HORIZONTAL_CENTER, Alignment::VERTICAL_CENTER, false, self::RECAP_NUMBER_FORMAT);
+        }
+    
+        // --- Total row ---
+        $sheet->getRowDimension($totalRow)->setRowHeight(self::RECAP_TOTAL_ROW_HEIGHT);
+    
+        foreach (["I{$totalRow}:O{$totalRow}", "R{$totalRow}:U{$totalRow}", "V{$totalRow}:Z{$totalRow}", "AC{$totalRow}:AF{$totalRow}", "AG{$totalRow}:AI{$totalRow}", "AJ{$totalRow}:AL{$totalRow}"] as $range) {
+            $sheet->mergeCells($range);
+        }
+    
+        $sheet->setCellValue("I{$totalRow}", 'JUMLAH');
+        $sheet->setCellValue("R{$totalRow}", "=SUM(R{$firstRow}:R{$lastDataRow})");
+        $sheet->setCellValue("V{$totalRow}", 'JUMLAH');
+        $sheet->setCellValue("AA{$totalRow}", "=SUM(AA{$firstRow}:AA{$lastDataRow})");
+        $sheet->setCellValue("AC{$totalRow}", "=SUM(AC{$firstRow}:AC{$lastDataRow})");
+        // Keuntungan = jumlah panen - jumlah biaya; FCR as in the template = panen Kg / pelet Kg.
+        $sheet->setCellValue("AG{$totalRow}", '=AI'.$firstRow.'-AI'.($firstRow + 3));
+        $sheet->setCellValue("AJ{$totalRow}", "=IF(AL{$firstRow}>0,AL".($firstRow + 3)."/AL{$firstRow},0)");
+    
+        $sheet->getStyle("F{$totalRow}:AL{$totalRow}")->getFont()->setBold(true);
+        $align("F{$totalRow}:AL{$totalRow}", Alignment::HORIZONTAL_CENTER, Alignment::VERTICAL_CENTER, false, self::RECAP_NUMBER_FORMAT);
+        $align("I{$totalRow}:O{$totalRow}", Alignment::HORIZONTAL_CENTER);
+        $align("V{$totalRow}:Z{$totalRow}", Alignment::HORIZONTAL_CENTER);
+        $sheet->getStyle("AJ{$totalRow}:AL{$totalRow}")->getNumberFormat()->setFormatCode('0.00');
+    
+        // --- Borders: hair grid in the three table blocks, thin rules, medium outline per block ---
+        foreach (['info', 'biaya', 'panen'] as $name) {
+            [$c1, $c2] = $blocks[$name];
+    
+            $grid($headerRow, $totalRow, $c1, $c2, $hair);
+        }
+    
+        $hline($firstRow, $firstColumn, $lastColumn, $thin);
+        $hline($totalRow, $firstColumn, $lastColumn, $thin);
+    
+        foreach ($blocks as [$c1, $c2]) {
+            $outline($headerRow, $totalRow, $c1, $c2, $medium);
+        }
+    
+        return $totalRow;
+    }
+    
 
     /**
      * Format a date as an Indonesian long date, e.g. "12 September 2026".

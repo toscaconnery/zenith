@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import FisheryHeader from "../../components/FisheryHeader";
 import { formatCurrency, formatNumber } from "../../utils/formatter";
-import SingleExcelReportDownloadBtn from "../../components/FisheryComp/Report/SingleExcelReportDownloadBtn";
 import PeriodExcelReportDownloadBtn from "../../components/FisheryComp/Report/PeriodExcelReportDownloadBtn";
 import SpinnerLoader from "../../components/Misc/SpinnerLoader";
 import useIsMobile from "../../hooks/useIsMobile";
@@ -175,26 +174,22 @@ export default function FisheryPeriodDetail() {
             <div></div>
 
             <div>
-              <SingleExcelReportDownloadBtn
-                cycleId={1}
-                cycle={null}
+              <PeriodExcelReportDownloadBtn
+                periodId={id}
                 type="expense"
-                label="Biaya"
+                label="Biaya Periode"
               />
 
               <PeriodExcelReportDownloadBtn
-                // cycleId={1}
-                // cycle={null}
                 periodId={id}
                 type="harvest"
                 label="Panen Periode"
               />
 
-              <SingleExcelReportDownloadBtn
-                cycleId={1}
-                cycle={null}
-                type="profit"
-                label="Keuntungan Cek"
+              <PeriodExcelReportDownloadBtn
+                periodId={id}
+                type="recap"
+                label="Rekap Periode"
               />
             </div>
           </div>

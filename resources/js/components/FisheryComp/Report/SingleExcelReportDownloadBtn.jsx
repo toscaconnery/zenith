@@ -7,6 +7,20 @@ export default function SingleExcelReportDownloadBtn({
   type,
   label
 }) {
+
+  const checkExcelFormat = async () => {
+    try {
+      console.log('OKOOKOK')
+      const dataRes = await fetch(`/api/v1/fishery/report/excel-dummy/recap/${cycleId}`, {
+        headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
+      })
+      const dataJson = await dataRes.json();
+      console.log('--- data json', dataJson)
+      
+    } catch (error) {
+      console.error('Download error:', error);
+    }
+  }
   
   const downloadExcelReport = async ({type}) => {
     try {
