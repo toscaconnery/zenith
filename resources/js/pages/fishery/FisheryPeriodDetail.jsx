@@ -191,6 +191,12 @@ export default function FisheryPeriodDetail() {
                 type="recap"
                 label="Rekap Periode"
               />
+
+              <PeriodExcelReportDownloadBtn
+                periodId={id}
+                type="summary"
+                label="Ringkasan Periode"
+              />
             </div>
           </div>
 

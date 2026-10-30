@@ -92,6 +92,7 @@ export default function FisheryCycleReportTab({cycleId, cycle, pool, onDataLoade
                   <SingleExcelReportDownloadBtn cycleId={cycleId} cycle={cycle} type={'expense'} label={'Biaya'}/>
                   <SingleExcelReportDownloadBtn cycleId={cycleId} cycle={cycle} type={'harvest'} label={'Panen'}/> 
                   <SingleExcelReportDownloadBtn cycleId={cycleId} cycle={cycle} type={'recap'} label={'Rekap'}/> 
+                  <SingleExcelReportDownloadBtn cycleId={cycleId} cycle={cycle} type={'summary'} label={'Ringkasan'}/> 
                 </div>
               </div>
               <h2 className="fishery-detail-section-title">Biaya</h2>

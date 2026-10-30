@@ -94,9 +94,11 @@ Route::prefix('v1/fishery')->middleware('auth:sanctum')->group(function () {
             Route::get('/harvest/{cycleId}', [FisheryReportExcelController::class, 'harvestExcelReport']);
             Route::get('/profit/{cycleId}', [FisheryReportExcelController::class, 'profitExcelReport']);
             Route::get('/recap/{cycleId}', [FisheryReportExcelController::class, 'recapExcelReport']);
+            Route::get('/summary/{cycleId}', [FisheryReportExcelController::class, 'summaryExcelReport']);
             Route::get('/period/expense/{periodId}', [FisheryReportExcelController::class, 'periodExpenseExcelReport']);
             Route::get('/period/harvest/{periodId}', [FisheryReportExcelController::class, 'periodHarvestExcelReport']);
             Route::get('/period/recap/{periodId}', [FisheryReportExcelController::class, 'periodRecapExcelReport']);
+            Route::get('/period/summary/{periodId}', [FisheryReportExcelController::class, 'periodSummaryExcelReport']);
         });
     });
     // Route::get('/profit/{cycleId}', [FisheryReportController::class, 'harvestReport']);
