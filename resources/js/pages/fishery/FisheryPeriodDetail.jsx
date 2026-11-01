@@ -177,25 +177,25 @@ export default function FisheryPeriodDetail() {
               <PeriodExcelReportDownloadBtn
                 periodId={id}
                 type="expense"
-                label="Biaya Periode"
+                label="Biaya"
               />
 
               <PeriodExcelReportDownloadBtn
                 periodId={id}
                 type="harvest"
-                label="Panen Periode"
+                label="Panen"
               />
 
               <PeriodExcelReportDownloadBtn
                 periodId={id}
                 type="recap"
-                label="Rekap Periode"
+                label="Rekap"
               />
 
               <PeriodExcelReportDownloadBtn
                 periodId={id}
                 type="summary"
-                label="Ringkasan Periode"
+                label="Ringkasan"
               />
             </div>
           </div>

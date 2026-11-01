@@ -469,7 +469,7 @@ class FisheryReportExcelController extends Controller
         $sheet = $spreadsheet->getActiveSheet();
         $sheet->setTitle('Kesimpulan');
 
-        $this->buildSummarySheet($sheet, $cycles, null);
+        $this->buildSummarySheet($sheet, $cycles);
 
         $fileName = "Kesimpulan {$cycle->label}.xlsx";
 
@@ -631,7 +631,7 @@ class FisheryReportExcelController extends Controller
         $sheet = $spreadsheet->getActiveSheet();
         $sheet->setTitle('Kesimpulan');
 
-        $this->buildSummarySheet($sheet, $cycles, $period->label);
+        $this->buildSummarySheet($sheet, $cycles);
 
         $fileName = "Kesimpulan Periode {$period->label}.xlsx";
 
@@ -882,7 +882,7 @@ class FisheryReportExcelController extends Controller
      *
      * @param  Collection<int, FisheryPoolCycle>  $cycles
      */
-    private function buildSummarySheet(Worksheet $sheet, Collection $cycles, ?string $periodLabel): void
+    private function buildSummarySheet(Worksheet $sheet, Collection $cycles): void
     {
         $medium = ['borderStyle' => Border::BORDER_MEDIUM, 'color' => ['rgb' => 'FF000000']];
         $thin   = ['borderStyle' => Border::BORDER_THIN,   'color' => ['rgb' => 'FF000000']];
@@ -903,40 +903,22 @@ class FisheryReportExcelController extends Controller
         $firstRow  = self::SUMMARY_FIRST_DATA_ROW;
         $lastRow   = $firstRow + $cycleCount - 1;
 
-        $hasTotal  = $periodLabel !== null;
+        $hasTotal = $cycles->count() > 1;
         $totalRow  = $lastRow + 1;
 
-        // --- Spacer + title + period ---
+        // --- Spacer + period ---
         $sheet->getRowDimension(1)->setRowHeight(self::SUMMARY_SPACER_ROW_HEIGHT);
-        $sheet->getRowDimension($titleRow)->setRowHeight(self::SUMMARY_TITLE_ROW_HEIGHT);
         $sheet->getRowDimension($periodRow)->setRowHeight(self::SUMMARY_TITLE_ROW_HEIGHT);
 
-        $sheet->mergeCells("A{$titleRow}:G{$titleRow}");
-        $sheet->setCellValue("A{$titleRow}", $periodLabel ?? 'KOLAM');
+        $periodRange = "A{$periodRow}:G{$periodRow}";
 
-        $sheet->mergeCells("A{$periodRow}:G{$periodRow}");
-        $sheet->setCellValue(
-            "A{$periodRow}",
-            $periodLabel !== null
-                ? 'PERIODE PEMELIHARAAN BULAN '.$this->formatMonthIDN(
-                    $cycles->pluck('seed_date')->filter()->min()
-                    ?? $cycles->pluck('created_at')->filter()->min()
-                    ?? Carbon::now()
-                ).' S.D '.$this->formatMonthIDN(
-                    $cycles->pluck('end_date')->filter()->max()
-                    ?? $cycles->pluck('seed_date')->filter()->max()
-                    ?? Carbon::now()
-                )
-                : $this->recapPeriodLabel($cycles)
-        );
+        $sheet->mergeCells($periodRange);
+        $sheet->setCellValue("A{$periodRow}", $this->recapPeriodLabel($cycles));
 
-        foreach ([$titleRow, $periodRow] as $rowNo) {
-            $range = "A{$rowNo}:G{$rowNo}";
-            $sheet->getStyle($range)->getFont()->setName('Arial')->setSize(12)->setBold(true);
-            $sheet->getStyle($range)->getAlignment()
-                ->setHorizontal(Alignment::HORIZONTAL_LEFT)
-                ->setVertical(Alignment::VERTICAL_CENTER);
-        }
+        $sheet->getStyle($periodRange)->getFont()->setName('Arial')->setSize(12)->setBold(true);
+        $sheet->getStyle($periodRange)->getAlignment()
+            ->setHorizontal(Alignment::HORIZONTAL_CENTER)
+            ->setVertical(Alignment::VERTICAL_CENTER);
 
         // --- Header row ---
         $sheet->getRowDimension($headerRow)->setRowHeight(self::SUMMARY_HEADER_ROW_HEIGHT);
@@ -1014,6 +996,7 @@ class FisheryReportExcelController extends Controller
                 $sheet->setCellValue("E{$totalRow}", 0);
                 $sheet->setCellValue("F{$totalRow}", 0);
             }
+            $sheet->setCellValue("G{$totalRow}", "=IFERROR(D{$totalRow}/B{$totalRow},0)");
 
             $range = "A{$totalRow}:G{$totalRow}";
             $sheet->getStyle($range)->getFont()->setName('Arial')->setSize(11)->setBold(true);
@@ -1022,6 +1005,8 @@ class FisheryReportExcelController extends Controller
                 ->setVertical(Alignment::VERTICAL_CENTER);
 
             $sheet->getStyle("B{$totalRow}:F{$totalRow}")->getNumberFormat()->setFormatCode(self::RECAP_NUMBER_FORMAT);
+            $sheet->getStyle("B{$totalRow}:F{$totalRow}")->getNumberFormat()->setFormatCode(self::RECAP_NUMBER_FORMAT);
+            $sheet->getStyle("G{$totalRow}")->getNumberFormat()->setFormatCode(self::SUMMARY_FCR_FORMAT);
         }
 
         // --- Borders: hair grid, thin rules above header and above total, medium outline ---
