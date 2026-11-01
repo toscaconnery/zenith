@@ -1,6 +1,7 @@
 import { useState, useEffect, Fragment } from 'react';
 import { Package, Fish, PaperBag } from 'lucide-react';
 import Plus from '../../../../svg/Plus';
+import EmptyReceipt from '../../../../svg/EmptyReceipt';
 import {
   formatDateShort,
   formatStringToNumber,
@@ -11,6 +12,7 @@ import GeneralExpenseModal from './GeneralExpenseModal';
 import FeedExpenseModal from './FeedExpenseModal';
 import SeedExpenseModal from './SeedExpenseModal';
 import FxButton from '../../Misc/FxButton';
+import EmptyState from '../../Misc/EmptyState';
 import useIsMobile from '../../../hooks/useIsMobile';
 
 export default function FisheryCycleExpenseTab({
@@ -165,11 +167,10 @@ export default function FisheryCycleExpenseTab({
         {loading ? (
           <p className="fishery-empty">Loading...</p>
         ) : !expenses?.length ? (
-          <div className="fishery-detail-row">
-            <span className="fishery-detail-label">
-              Belum ada biaya tercatat.
-            </span>
-          </div>
+          <EmptyState
+            illustration={<EmptyReceipt size={92} />}
+            title={'Belum ada biaya tercatat.'}
+          />
         ) : (
           <div className="fishery-table-wrap">
             {isMobile ? (

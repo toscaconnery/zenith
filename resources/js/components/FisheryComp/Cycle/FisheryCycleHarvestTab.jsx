@@ -3,7 +3,10 @@ import SpinnerLoader from '../../Misc/SpinnerLoader';
 import HarvestByCategory from './HarvestByCategory';
 import NewHarvestModal from './NewHarvestModal';
 import FxButton from '../../Misc/FxButton';
+import EmptyState from '../../Misc/EmptyState';
 import Plus from '../../../../svg/Plus';
+import LandingNet from '../../../../svg/LandingNet';
+import ConnectionDown from '../../../../svg/ConnectionDown';
 
 export default function FisheryCycleHarvestTab({
   cycleId,
@@ -135,16 +138,24 @@ export default function FisheryCycleHarvestTab({
                     }
                   </>
                 ) : (
-                  <>
-                    <div>THIS CYCLE HAS NO HARVEST</div>
-                  </>
+                  <div className="fishery-info-card">
+                    <EmptyState
+                      illustration={<LandingNet size={116} />}
+                      title={'Belum ada panen tercatat.'}
+                      description={'Tekan tombol Panen untuk mencatat panen pertama pada siklus ini.'}
+                    />
+                  </div>
                 )
               }
             </>
           ) : (
-            <>
-              <div>HARVEST NOT EXISTS</div>
-            </>
+            <div className="fishery-info-card">
+              <EmptyState
+                illustration={<ConnectionDown size={112} />}
+                title={'Gagal memuat data panen.'}
+                description={'Periksa koneksi internet Anda, lalu muat ulang halaman ini.'}
+              />
+            </div>
           )}
 
         </>
