@@ -123,19 +123,19 @@ class FisheryReportExcelController extends Controller
     //   AJ:AL FCR (%)
     
     private const RECAP_COLUMN_WIDTHS = [
-        'F' => 5.7, 'G' => 5.1, 'H' => 13.9,
-        'I' => 3.7, 'J' => 3.7, 'K' => 3.7, 'L' => 3.7, 'M' => 3.7, 'N' => 3.7, 'O' => 3.7,
-        'P' => 8.1, 'Q' => 10.3,
-        'R' => 3.7, 'S' => 3.7, 'T' => 2.4, 'U' => 3.7,
-        'V' => 3.7, 'W' => 3.7, 'X' => 3.7, 'Y' => 3.7, 'Z' => 3.7,
-        'AA' => 8.0, 'AB' => 8.7,
-        'AC' => 3.7, 'AD' => 3.7, 'AE' => 2.6, 'AF' => 3.7,
-        'AG' => 8.7, 'AH' => 1.6, 'AI' => 14.0,
-        'AJ' => 11.9, 'AK' => 1.6, 'AL' => 7.6,
+        'A' => 5.7, 'B' => 5.1, 'C' => 13.9,
+        'D' => 3.7, 'E' => 3.7, 'F' => 3.7, 'G' => 3.7, 'H' => 3.7, 'I' => 3.7, 'J' => 3.7,
+        'K' => 8.1, 'L' => 10.3,
+        'M' => 3.7, 'N' => 3.7, 'O' => 2.4, 'P' => 3.7,
+        'Q' => 3.7, 'R' => 3.7, 'S' => 3.7, 'T' => 3.7, 'U' => 3.7,
+        'V' => 8.0, 'W' => 8.7,
+        'X' => 3.7, 'Y' => 3.7, 'Z' => 2.6, 'AA' => 3.7,
+        'AB' => 8.7, 'AC' => 1.6, 'AD' => 14.0,
+        'AE' => 11.9, 'AF' => 1.6, 'AG' => 7.6,
     ];
     
-    private const RECAP_FIRST_COLUMN = 6;   // F
-    private const RECAP_LAST_COLUMN = 38;   // AL
+    private const RECAP_FIRST_COLUMN = 1;   // A
+    private const RECAP_LAST_COLUMN = 33;   // AG
     private const RECAP_TITLE_ROW = 2;
     private const RECAP_HEADER_ROW = 6;
     private const RECAP_FIRST_DATA_ROW = 8;
@@ -857,7 +857,7 @@ class FisheryReportExcelController extends Controller
             ->setFitToPage(true)
             ->setFitToWidth(1)
             ->setFitToHeight(0)
-            ->setPrintArea('F1:AL'.($lastRow + 1))
+            ->setPrintArea('A1:AG'.($lastRow + 1))
             ->setHorizontalCentered(true);
     
         $sheet->getPageMargins()
@@ -1448,19 +1448,19 @@ class FisheryReportExcelController extends Controller
         $hair = ['borderStyle' => Border::BORDER_HAIR, 'color' => ['rgb' => 'FF000000']];
         $thin = ['borderStyle' => Border::BORDER_THIN, 'color' => ['rgb' => 'FF000000']];
         $medium = ['borderStyle' => Border::BORDER_MEDIUM, 'color' => ['rgb' => 'FF000000']];
-    
+
         $firstColumn = self::RECAP_FIRST_COLUMN;
         $lastColumn = self::RECAP_LAST_COLUMN;
-    
+
         // Column blocks: [first column index, last column index]
         $blocks = [
-            'info' => [6, 8],      // F:H
-            'biaya' => [9, 21],    // I:U
-            'panen' => [22, 32],   // V:AF
-            'profit' => [33, 35],  // AG:AI
-            'fcr' => [36, 38],     // AJ:AL
+            'info' => [1, 3],      // A:C
+            'biaya' => [4, 16],    // D:P
+            'panen' => [17, 27],   // Q:AA
+            'profit' => [28, 30],  // AB:AD
+            'fcr' => [31, 33],     // AE:AG
         ];
-    
+
         // --- Styling helpers (cell by cell: range borders are unreliable across merges) ---
         $setEdge = function (int $row, int $column, string $side, array $style) use ($sheet) {
             $sheet->getCell(Coordinate::stringFromColumnIndex($column).$row)
@@ -1469,7 +1469,7 @@ class FisheryReportExcelController extends Controller
                 ->{'get'.$side}()
                 ->applyFromArray($style);
         };
-    
+
         $grid = function (int $r1, int $r2, int $c1, int $c2, array $style) use ($setEdge) {
             for ($row = $r1; $row <= $r2; $row++) {
                 for ($column = $c1; $column <= $c2; $column++) {
@@ -1479,19 +1479,19 @@ class FisheryReportExcelController extends Controller
                 }
             }
         };
-    
+
         $outline = function (int $r1, int $r2, int $c1, int $c2, array $style) use ($setEdge) {
             for ($column = $c1; $column <= $c2; $column++) {
                 $setEdge($r1, $column, 'Top', $style);
                 $setEdge($r2, $column, 'Bottom', $style);
             }
-    
+
             for ($row = $r1; $row <= $r2; $row++) {
                 $setEdge($row, $c1, 'Left', $style);
                 $setEdge($row, $c2, 'Right', $style);
             }
         };
-    
+
         // Horizontal line above $row, across columns $c1..$c2.
         $hline = function (int $row, int $c1, int $c2, array $style) use ($setEdge) {
             for ($column = $c1; $column <= $c2; $column++) {
@@ -1499,110 +1499,110 @@ class FisheryReportExcelController extends Controller
                 $setEdge($row - 1, $column, 'Bottom', $style);
             }
         };
-    
+
         $align = function (string $range, string $horizontal, string $vertical = Alignment::VERTICAL_CENTER, bool $wrap = false, ?string $format = null) use ($sheet) {
             $sheet->getStyle($range)->getAlignment()
                 ->setHorizontal($horizontal)->setVertical($vertical)->setWrapText($wrap);
-    
+
             if ($format !== null) {
                 $sheet->getStyle($range)->getNumberFormat()->setFormatCode($format);
             }
         };
-    
+
         // --- Row numbers ---
         $spacerRow = 1 + $offset;
         $titleRow = self::RECAP_TITLE_ROW + $offset;
         $headerRow = self::RECAP_HEADER_ROW + $offset;
         $headerRow2 = $headerRow + 1;
         $firstRow = self::RECAP_FIRST_DATA_ROW + $offset;
-    
+
         $bodyRows = max($expenses->count(), $harvests->count(), self::RECAP_MIN_BODY_ROWS);
         $lastDataRow = $firstRow + $bodyRows - 1;
         $totalRow = $lastDataRow + 1;
-    
+
         // --- Spacer + title ---
         $sheet->getRowDimension($spacerRow)->setRowHeight(self::RECAP_SPACER_ROW_HEIGHT);
-    
+
         foreach ([$titleRow, $titleRow + 1] as $row) {
             $sheet->getRowDimension($row)->setRowHeight(self::RECAP_TITLE_ROW_HEIGHT);
-            $sheet->mergeCells("F{$row}:AL{$row}");
+            $sheet->mergeCells("A{$row}:AG{$row}");
         }
-    
-        $sheet->setCellValue("F{$titleRow}", 'REKAPITULASI USAHA KOLAM IKAN PATIN PEMBESARAN');
-        $sheet->setCellValue('F'.($titleRow + 1), $periodLabel);
-    
-        $sheet->getStyle("F{$titleRow}:AL".($titleRow + 1))->getFont()->setName('Arial')->setSize(12)->setBold(true);
-        $align("F{$titleRow}:AL".($titleRow + 1), Alignment::HORIZONTAL_CENTER);
-    
+
+        $sheet->setCellValue("A{$titleRow}", 'REKAPITULASI USAHA KOLAM IKAN PATIN PEMBESARAN');
+        $sheet->setCellValue('A'.($titleRow + 1), $periodLabel);
+
+        $sheet->getStyle("A{$titleRow}:AG".($titleRow + 1))->getFont()->setName('Arial')->setSize(12)->setBold(true);
+        $align("A{$titleRow}:AG".($titleRow + 1), Alignment::HORIZONTAL_CENTER);
+
         // --- Font for the whole table ---
-        $sheet->getStyle("F{$headerRow}:AL{$totalRow}")->getFont()->setName('Arial')->setSize(11);
-    
+        $sheet->getStyle("A{$headerRow}:AG{$totalRow}")->getFont()->setName('Arial')->setSize(11);
+
         // --- Header ---
         $sheet->getRowDimension($headerRow)->setRowHeight(self::RECAP_HEADER_FIRST_ROW_HEIGHT);
         $sheet->getRowDimension($headerRow2)->setRowHeight(self::RECAP_HEADER_SECOND_ROW_HEIGHT);
-    
-        foreach (['F', 'G', 'H'] as $column) {
+
+        foreach (['A', 'B', 'C'] as $column) {
             $sheet->mergeCells("{$column}{$headerRow}:{$column}{$headerRow2}");
         }
-    
-        $sheet->mergeCells("I{$headerRow}:U{$headerRow}");
-        $sheet->mergeCells("I{$headerRow2}:O{$headerRow2}");
-        $sheet->mergeCells("R{$headerRow2}:U{$headerRow2}");
-        $sheet->mergeCells("V{$headerRow}:AF{$headerRow}");
-        $sheet->mergeCells("V{$headerRow2}:Z{$headerRow2}");
-        $sheet->mergeCells("AC{$headerRow2}:AF{$headerRow2}");
-        $sheet->mergeCells("AG{$headerRow}:AI{$headerRow2}");
-        $sheet->mergeCells("AJ{$headerRow}:AL{$headerRow2}");
-    
-        $sheet->setCellValue("F{$headerRow}", 'NO.');
-        $sheet->setCellValue("G{$headerRow}", 'KOLAM');
-        $sheet->setCellValue("H{$headerRow}", 'SUMBER BIBIT');
-        $sheet->setCellValue("I{$headerRow}", 'BIAYA');
-        $sheet->setCellValue("I{$headerRow2}", 'Uraian');
-        $sheet->setCellValue("P{$headerRow2}", 'Volume');
-        $sheet->setCellValue("Q{$headerRow2}", 'Harga');
-        $sheet->setCellValue("R{$headerRow2}", 'Jumlah');
-        $sheet->setCellValue("V{$headerRow}", 'PANEN (Kg)');
-        $sheet->setCellValue("V{$headerRow2}", 'Uraian');
-        $sheet->setCellValue("AA{$headerRow2}", 'Volume');
-        $sheet->setCellValue("AB{$headerRow2}", 'Harga');
-        $sheet->setCellValue("AC{$headerRow2}", 'Jumlah');
-        $sheet->setCellValue("AG{$headerRow}", 'KEUNTUNGAN (Rp)');
-        $sheet->setCellValue("AJ{$headerRow}", 'FCR (%)');
-    
-        $align("F{$headerRow}:AL{$headerRow2}", Alignment::HORIZONTAL_CENTER, Alignment::VERTICAL_CENTER, true);
-    
+
+        $sheet->mergeCells("D{$headerRow}:P{$headerRow}");
+        $sheet->mergeCells("D{$headerRow2}:J{$headerRow2}");
+        $sheet->mergeCells("M{$headerRow2}:P{$headerRow2}");
+        $sheet->mergeCells("Q{$headerRow}:AA{$headerRow}");
+        $sheet->mergeCells("Q{$headerRow2}:U{$headerRow2}");
+        $sheet->mergeCells("X{$headerRow2}:AA{$headerRow2}");
+        $sheet->mergeCells("AB{$headerRow}:AD{$headerRow2}");
+        $sheet->mergeCells("AE{$headerRow}:AG{$headerRow2}");
+
+        $sheet->setCellValue("A{$headerRow}", 'NO.');
+        $sheet->setCellValue("B{$headerRow}", 'KOLAM');
+        $sheet->setCellValue("C{$headerRow}", 'SUMBER BIBIT');
+        $sheet->setCellValue("D{$headerRow}", 'BIAYA');
+        $sheet->setCellValue("D{$headerRow2}", 'Uraian');
+        $sheet->setCellValue("K{$headerRow2}", 'Volume');
+        $sheet->setCellValue("L{$headerRow2}", 'Harga');
+        $sheet->setCellValue("M{$headerRow2}", 'Jumlah');
+        $sheet->setCellValue("Q{$headerRow}", 'PANEN (Kg)');
+        $sheet->setCellValue("Q{$headerRow2}", 'Uraian');
+        $sheet->setCellValue("V{$headerRow2}", 'Volume');
+        $sheet->setCellValue("W{$headerRow2}", 'Harga');
+        $sheet->setCellValue("X{$headerRow2}", 'Jumlah');
+        $sheet->setCellValue("AB{$headerRow}", 'KEUNTUNGAN (Rp)');
+        $sheet->setCellValue("AE{$headerRow}", 'FCR (%)');
+
+        $align("A{$headerRow}:AG{$headerRow2}", Alignment::HORIZONTAL_CENTER, Alignment::VERTICAL_CENTER, true);
+
         // --- Body rows ---
         $seedDate = $cycle->seed_date;
-    
+
         for ($index = 0; $index < $bodyRows; $index++) {
             $row = $firstRow + $index;
-    
-            foreach (["I{$row}:O{$row}", "R{$row}:U{$row}", "V{$row}:Z{$row}", "AC{$row}:AF{$row}"] as $range) {
+
+            foreach (["D{$row}:J{$row}", "M{$row}:P{$row}", "Q{$row}:U{$row}", "X{$row}:AA{$row}"] as $range) {
                 $sheet->mergeCells($range);
             }
-    
+
             $lines = 1;
-    
+
             // Left: expense
             if ($expense = $expenses->get($index)) {
                 $description = trim((string) $expense->description);
                 $unit = trim((string) $expense->unit);
-    
+
                 if ($unit !== '' && ! str_ends_with($description, ')')) {
                     $description .= " ({$unit})";
                 }
-    
-                $sheet->setCellValue("I{$row}", $description);
-                $sheet->setCellValue("P{$row}", (float) $expense->volume);
-                $sheet->getStyle("P{$row}")->getNumberFormat()
+
+                $sheet->setCellValue("D{$row}", $description);
+                $sheet->setCellValue("K{$row}", (float) $expense->volume);
+                $sheet->getStyle("K{$row}")->getNumberFormat()
                     ->setFormatCode($this->recapQuantityFormat((float) $expense->volume));
-                $sheet->setCellValue("Q{$row}", (float) $expense->unit_price);
-                $sheet->setCellValue("R{$row}", "=P{$row}*Q{$row}");
-    
+                $sheet->setCellValue("L{$row}", (float) $expense->unit_price);
+                $sheet->setCellValue("M{$row}", "=K{$row}*L{$row}");
+
                 $lines = max($lines, (int) ceil(mb_strlen($description) / self::RECAP_EXPENSE_CHARS_PER_LINE));
             }
-    
+
             // Right: harvest (volume in Kg = timbang x scale + extra kg of its items)
             if ($harvest = $harvests->get($index)) {
                 $kgPerScale = (float) ($harvest->scale ?: self::HARVEST_KG_PER_TIMBANG);
@@ -1610,97 +1610,97 @@ class FisheryReportExcelController extends Controller
                     fn ($item) => ((float) $item->scale_count * $kgPerScale) + (float) $item->extra_kg
                 );
                 $label = trim((string) $harvest->label);
-    
-                $sheet->setCellValue("V{$row}", $label);
-                $sheet->setCellValue("AA{$row}", $volume);
-                $sheet->setCellValue("AB{$row}", (float) $harvest->price);
-                $sheet->setCellValue("AC{$row}", "=AA{$row}*AB{$row}");
-    
+
+                $sheet->setCellValue("Q{$row}", $label);
+                $sheet->setCellValue("V{$row}", $volume);
+                $sheet->setCellValue("W{$row}", (float) $harvest->price);
+                $sheet->setCellValue("X{$row}", "=V{$row}*W{$row}");
+
                 $lines = max($lines, (int) ceil(mb_strlen($label) / self::RECAP_HARVEST_CHARS_PER_LINE));
             }
-    
+
             $sheet->getRowDimension($row)->setRowHeight(max(self::RECAP_DATA_ROW_HEIGHT, $lines * self::RECAP_DATA_ROW_HEIGHT));
         }
-    
-        $align("I{$firstRow}:O{$lastDataRow}", Alignment::HORIZONTAL_LEFT, Alignment::VERTICAL_CENTER, true);
-        $align("P{$firstRow}:P{$lastDataRow}", Alignment::HORIZONTAL_CENTER, Alignment::VERTICAL_CENTER, false, null);
-        $align("Q{$firstRow}:U{$lastDataRow}", Alignment::HORIZONTAL_CENTER, Alignment::VERTICAL_CENTER, false, self::RECAP_NUMBER_FORMAT);
-        $align("V{$firstRow}:Z{$lastDataRow}", Alignment::HORIZONTAL_LEFT, Alignment::VERTICAL_CENTER, true);
-        $align("AA{$firstRow}:AF{$lastDataRow}", Alignment::HORIZONTAL_CENTER, Alignment::VERTICAL_CENTER, false, self::RECAP_NUMBER_FORMAT);
-    
+
+        $align("D{$firstRow}:J{$lastDataRow}", Alignment::HORIZONTAL_LEFT, Alignment::VERTICAL_CENTER, true);
+        $align("K{$firstRow}:K{$lastDataRow}", Alignment::HORIZONTAL_CENTER, Alignment::VERTICAL_CENTER, false, null);
+        $align("L{$firstRow}:P{$lastDataRow}", Alignment::HORIZONTAL_CENTER, Alignment::VERTICAL_CENTER, false, self::RECAP_NUMBER_FORMAT);
+        $align("Q{$firstRow}:U{$lastDataRow}", Alignment::HORIZONTAL_LEFT, Alignment::VERTICAL_CENTER, true);
+        $align("V{$firstRow}:AA{$lastDataRow}", Alignment::HORIZONTAL_CENTER, Alignment::VERTICAL_CENTER, false, self::RECAP_NUMBER_FORMAT);
+
         // NO. / KOLAM / SUMBER BIBIT: written once, spanning the whole body
-        foreach (['F', 'G', 'H'] as $column) {
+        foreach (['A', 'B', 'C'] as $column) {
             $sheet->mergeCells("{$column}{$firstRow}:{$column}{$lastDataRow}");
         }
-    
-        $sheet->setCellValue("F{$firstRow}", $number);
-        $sheet->setCellValue("G{$firstRow}", (string) $cycle->label);
-        $sheet->setCellValue("H{$firstRow}", $seedDate ? $this->formatDateIDN($seedDate) : '-');
-    
-        $align("F{$firstRow}:H{$lastDataRow}", Alignment::HORIZONTAL_CENTER, Alignment::VERTICAL_CENTER, true);
-        $sheet->getStyle("F{$firstRow}:G{$firstRow}")->getFont()->setBold(true);
-    
+
+        $sheet->setCellValue("A{$firstRow}", $number);
+        $sheet->setCellValue("B{$firstRow}", (string) $cycle->label);
+        $sheet->setCellValue("C{$firstRow}", $seedDate ? $this->formatDateIDN($seedDate) : '-');
+
+        $align("A{$firstRow}:C{$lastDataRow}", Alignment::HORIZONTAL_CENTER, Alignment::VERTICAL_CENTER, true);
+        $sheet->getStyle("A{$firstRow}:B{$firstRow}")->getFont()->setBold(true);
+
         // --- Keuntungan / FCR summary (top of the body, as in the template) ---
         $feedKg = $this->recapFeedKg($expenses);
-    
+
         $summary = [
-            // [first row, last row, label, value column(s), value, number format]
-            ['AG', 'AH', 'AI', $firstRow, $firstRow + 2, 'Jumlah Panen', "=AC{$totalRow}"],
-            ['AG', 'AH', 'AI', $firstRow + 3, $firstRow + 4, 'Jumlah Biaya', "=R{$totalRow}"],
-            ['AJ', 'AK', 'AL', $firstRow, $firstRow + 2, 'Jumlah Pelet (Kg)', $feedKg],
-            ['AJ', 'AK', 'AL', $firstRow + 3, $firstRow + 4, 'Jumlah Panen (Kg)', "=AA{$totalRow}"],
+            // [label column, colon column, value column, first row, last row, label, value]
+            ['AB', 'AC', 'AD', $firstRow, $firstRow + 2, 'Jumlah Panen', "=X{$totalRow}"],
+            ['AB', 'AC', 'AD', $firstRow + 3, $firstRow + 4, 'Jumlah Biaya', "=M{$totalRow}"],
+            ['AE', 'AF', 'AG', $firstRow, $firstRow + 2, 'Jumlah Pelet (Kg)', $feedKg],
+            ['AE', 'AF', 'AG', $firstRow + 3, $firstRow + 4, 'Jumlah Panen (Kg)', "=V{$totalRow}"],
         ];
-    
+
         foreach ($summary as [$labelColumn, $colonColumn, $valueColumn, $from, $to, $label, $value]) {
             foreach ([$labelColumn, $colonColumn, $valueColumn] as $column) {
                 $sheet->mergeCells("{$column}{$from}:{$column}{$to}");
             }
-    
+
             $sheet->setCellValue("{$labelColumn}{$from}", $label);
             $sheet->setCellValue("{$colonColumn}{$from}", ':');
             $sheet->setCellValue("{$valueColumn}{$from}", $value);
-    
+
             $align("{$labelColumn}{$from}:{$labelColumn}{$to}", Alignment::HORIZONTAL_CENTER, Alignment::VERTICAL_CENTER, true);
             $align("{$colonColumn}{$from}:{$colonColumn}{$to}", Alignment::HORIZONTAL_CENTER);
             $align("{$valueColumn}{$from}:{$valueColumn}{$to}", Alignment::HORIZONTAL_CENTER, Alignment::VERTICAL_CENTER, false, self::RECAP_NUMBER_FORMAT);
         }
-    
+
         // --- Total row ---
         $sheet->getRowDimension($totalRow)->setRowHeight(self::RECAP_TOTAL_ROW_HEIGHT);
-    
-        foreach (["I{$totalRow}:O{$totalRow}", "R{$totalRow}:U{$totalRow}", "V{$totalRow}:Z{$totalRow}", "AC{$totalRow}:AF{$totalRow}", "AG{$totalRow}:AI{$totalRow}", "AJ{$totalRow}:AL{$totalRow}"] as $range) {
+
+        foreach (["D{$totalRow}:J{$totalRow}", "M{$totalRow}:P{$totalRow}", "Q{$totalRow}:U{$totalRow}", "X{$totalRow}:AA{$totalRow}", "AB{$totalRow}:AD{$totalRow}", "AE{$totalRow}:AG{$totalRow}"] as $range) {
             $sheet->mergeCells($range);
         }
-    
-        $sheet->setCellValue("I{$totalRow}", 'JUMLAH');
-        $sheet->setCellValue("R{$totalRow}", "=SUM(R{$firstRow}:R{$lastDataRow})");
-        $sheet->setCellValue("V{$totalRow}", 'JUMLAH');
-        $sheet->setCellValue("AA{$totalRow}", "=SUM(AA{$firstRow}:AA{$lastDataRow})");
-        $sheet->setCellValue("AC{$totalRow}", "=SUM(AC{$firstRow}:AC{$lastDataRow})");
+
+        $sheet->setCellValue("D{$totalRow}", 'JUMLAH');
+        $sheet->setCellValue("M{$totalRow}", "=SUM(M{$firstRow}:M{$lastDataRow})");
+        $sheet->setCellValue("Q{$totalRow}", 'JUMLAH');
+        $sheet->setCellValue("V{$totalRow}", "=SUM(V{$firstRow}:V{$lastDataRow})");
+        $sheet->setCellValue("X{$totalRow}", "=SUM(X{$firstRow}:X{$lastDataRow})");
         // Keuntungan = jumlah panen - jumlah biaya; FCR as in the template = panen Kg / pelet Kg.
-        $sheet->setCellValue("AG{$totalRow}", '=AI'.$firstRow.'-AI'.($firstRow + 3));
-        $sheet->setCellValue("AJ{$totalRow}", "=IF(AL{$firstRow}>0,AL".($firstRow + 3)."/AL{$firstRow},0)");
-    
-        $sheet->getStyle("F{$totalRow}:AL{$totalRow}")->getFont()->setBold(true);
-        $align("F{$totalRow}:AL{$totalRow}", Alignment::HORIZONTAL_CENTER, Alignment::VERTICAL_CENTER, false, self::RECAP_NUMBER_FORMAT);
-        $align("I{$totalRow}:O{$totalRow}", Alignment::HORIZONTAL_CENTER);
-        $align("V{$totalRow}:Z{$totalRow}", Alignment::HORIZONTAL_CENTER);
-        $sheet->getStyle("AJ{$totalRow}:AL{$totalRow}")->getNumberFormat()->setFormatCode('0.00');
-    
+        $sheet->setCellValue("AB{$totalRow}", '=AD'.$firstRow.'-AD'.($firstRow + 3));
+        $sheet->setCellValue("AE{$totalRow}", "=IF(AG{$firstRow}>0,AG".($firstRow + 3)."/AG{$firstRow},0)");
+
+        $sheet->getStyle("A{$totalRow}:AG{$totalRow}")->getFont()->setBold(true);
+        $align("A{$totalRow}:AG{$totalRow}", Alignment::HORIZONTAL_CENTER, Alignment::VERTICAL_CENTER, false, self::RECAP_NUMBER_FORMAT);
+        $align("D{$totalRow}:J{$totalRow}", Alignment::HORIZONTAL_CENTER);
+        $align("Q{$totalRow}:U{$totalRow}", Alignment::HORIZONTAL_CENTER);
+        $sheet->getStyle("AE{$totalRow}:AG{$totalRow}")->getNumberFormat()->setFormatCode('0.00');
+
         // --- Borders: hair grid in the three table blocks, thin rules, medium outline per block ---
         foreach (['info', 'biaya', 'panen'] as $name) {
             [$c1, $c2] = $blocks[$name];
-    
+
             $grid($headerRow, $totalRow, $c1, $c2, $hair);
         }
-    
+
         $hline($firstRow, $firstColumn, $lastColumn, $thin);
         $hline($totalRow, $firstColumn, $lastColumn, $thin);
-    
+
         foreach ($blocks as [$c1, $c2]) {
             $outline($headerRow, $totalRow, $c1, $c2, $medium);
         }
-    
+
         return $totalRow;
     }
 
