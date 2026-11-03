@@ -1,8 +1,10 @@
 import { useState, useEffect, useRef } from 'react';
-import { ShoppingBag, Target, Fish, CalendarClock, Pencil } from 'lucide-react';
+import { Target, Fish, CalendarClock, Pencil, PaperBag, FileChartColumn } from 'lucide-react';
 import { formatDateIDN, formatNumber } from '../../../utils/formatter';
-import SingleExcelReportDownloadBtn from '../Report/SingleExcelReportDownloadBtn';
 import EndCycleBtn from './EndCycleBtn';
+import CycleSummarySection from './CycleSummarySection';
+import CycleDownloadModal from './CycleDownloadModal';
+import FxButton from '../../Misc/FxButton';
 import { getCycleDuration } from '../../../utils/time';
 
 function useCountUp(target) {
@@ -83,7 +85,7 @@ function FeedProgress({ used, target }) {
 
       <div className="cycle-progress__foot">
         <span>{formatNumber(used)} Kg terpakai</span>
-        <span>{isOver ? `Melebihi target ${formatNumber(target)} Kg` : `Target ${formatNumber(target)} Kg`}</span>
+        <span>{isOver ? `Kelebihan ${formatNumber(used-target)} Kg` : `Target ${formatNumber(target)} Kg`}</span>
       </div>
     </div>
   );
@@ -94,6 +96,7 @@ export default function FisheryCycleInfoTab({cycleId, cycle, pool, onDataLoaded,
   const [editingTarget, setEditingTarget] = useState(false);
   const [targetDraft, setTargetDraft] = useState('');
   const [savingTarget, setSavingTarget] = useState(false);
+  const [showDownloadModal, setShowDownloadModal] = useState(false);
 
   useEffect(() => {
     // If we already have the data, no need to fetch again
@@ -189,8 +192,23 @@ export default function FisheryCycleInfoTab({cycleId, cycle, pool, onDataLoaded,
       {
         cycle ? (
           <>
+            <div className="fishery-section-header">
+              <div></div>
+              <div>
+                <FxButton
+                  label={'Laporan'}
+                  icon={<FileChartColumn size={15}/>}
+                  action={() => setShowDownloadModal(true)}
+                />
+              </div>
+            </div>
+
             <div className="cycle-stats">
-              <StatTile icon={ShoppingBag} tone="pink" value={Number(feedWeight)} unit="Kg" label="Pakan terpakai" />
+              <StatTile icon={Fish} tone="green" value={Number(cycle.seed_count)} unit="ekor" label="Bibit ditebar" />
+
+              <StatTile icon={CalendarClock} tone="cyan" value={cycleDuration.months} unit="bulan" label="Durasi" />
+
+              <StatTile icon={PaperBag} tone="pink" value={Number(feedWeight)} unit="Kg" label="Pakan terpakai" />
 
               {
                 editingTarget ? (
@@ -230,10 +248,7 @@ export default function FisheryCycleInfoTab({cycleId, cycle, pool, onDataLoaded,
                 )
               }
 
-              <StatTile icon={Fish} tone="green" value={Number(cycle.seed_count)} unit="ekor" label="Bibit ditebar" />
-
-              <StatTile icon={CalendarClock} tone="cyan" value={cycleDuration.months} unit="bulan" label="Durasi" />
-
+              
               {
                 feedTarget !== null &&
                 <FeedProgress used={Number(feedWeight) || 0} target={feedTarget} />
@@ -248,10 +263,6 @@ export default function FisheryCycleInfoTab({cycleId, cycle, pool, onDataLoaded,
                   <span className="fishery-detail-label">Tanggal Masuk Bibit</span>
                   <span className="fishery-detail-value">{formatDateIDN(cycle.seed_date)}</span>
                 </div>
-                {/* <div className="fishery-detail-row">
-                  <span className="fishery-detail-label">Jumlah Bibit</span>
-                  <span className="fishery-detail-value">{formatNumber(cycle.seed_count)} ekor</span>
-                </div> */}
                 <div className="fishery-detail-row">
                   <span className="fishery-detail-label">Biaya Bibit</span>
                   <span className="fishery-detail-value">Rp {Number(cycle.seed_price * cycle.seed_count).toLocaleString('id-ID')}</span>
@@ -273,6 +284,8 @@ export default function FisheryCycleInfoTab({cycleId, cycle, pool, onDataLoaded,
               </div>
             </div>
 
+            <CycleSummarySection cycleId={cycleId} />
+
             {
               cycle?.status === 'ongoing' &&
               <div className="fishery-detail-section">
@@ -284,6 +297,13 @@ export default function FisheryCycleInfoTab({cycleId, cycle, pool, onDataLoaded,
                 </div>
               </div>
             }
+
+            <CycleDownloadModal
+              open={showDownloadModal}
+              cycleId={cycleId}
+              cycle={cycle}
+              onClose={() => setShowDownloadModal(false)}
+            />
 
           </> 
         ) : (

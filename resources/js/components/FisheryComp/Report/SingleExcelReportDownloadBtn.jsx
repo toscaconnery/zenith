@@ -1,11 +1,13 @@
 import { FileChartColumn } from 'lucide-react';
 import FxButton from '../../Misc/FxButton';
+import ExcelIcon from '../../../../svg/ExcelIcon'
 
 export default function SingleExcelReportDownloadBtn({
   cycleId,
   cycle,
   type,
-  label
+  label,
+  additionalClass=null
 }) {
 
   const checkExcelFormat = async () => {
@@ -59,9 +61,11 @@ export default function SingleExcelReportDownloadBtn({
   return (
     <FxButton
       label={label}
-      icon={<FileChartColumn size={15}/>}
+      icon={<ExcelIcon size={15}/>}
       action={() => downloadExcelReport({type})}
       // action={() => checkExcelFormat()}
+      additionalClass={additionalClass}
+      type={"green"}
     />
   );
 }

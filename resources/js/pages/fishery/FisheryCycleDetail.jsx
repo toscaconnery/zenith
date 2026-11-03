@@ -4,7 +4,6 @@ import FisheryHeader from '../../components/FisheryHeader';
 import FisheryCycleInfoTab from '../../components/FisheryComp/Cycle/FisheryCycleInfoTab';
 import FisheryCycleExpenseTab from '../../components/FisheryComp/Cycle/FisheryCycleExpenseTab';
 import FisheryCycleHarvestTab from '../../components/FisheryComp/Cycle/FisheryCycleHarvestTab';
-import FisheryCycleReportTab from '../../components/FisheryComp/Cycle/FisheryCycleReportTab';
 
 export default function FisheryCycleDetail() {
   const { id } = useParams();
@@ -44,10 +43,6 @@ export default function FisheryCycleDetail() {
     updateTabData('expenses', data)
   }, [updateTabData])
 
-  // const handleHarvestDataLoaded = useCallback((data) => {
-  //   updateTabData('harvest', data)
-  // }, [updateTabData])
-
   const handleHarvestsDataLoaded = useCallback((data) => {
     updateTabData('harvests', data)
   }, [updateTabData])
@@ -55,10 +50,6 @@ export default function FisheryCycleDetail() {
   const handleHarvestItemsDataLoaded = useCallback((data) => {
     updateTabData('harvestItems', data)
   }, [updateTabData])
-
-  // const handleReportDataLoaded = useCallback((data) => {
-  //   updateTabData('report', data)
-  // }, [updateTabData])
 
   const handleFeedUpdated = useCallback((updatedExpense, feedDefinitions) => {
     setTabData((prev) => {
@@ -139,12 +130,12 @@ export default function FisheryCycleDetail() {
           >
             Panen
           </button>
-          <button
+          {/* <button
             className={`fishery-tab ${activeTab === 'laporan' ? 'fishery-tab--active' : ''}`}
             onClick={() => setActiveTab('laporan')}
           >
             Laporan
-          </button>
+          </button> */}
         </div>
 
         {activeTab === 'info' && (
@@ -179,17 +170,6 @@ export default function FisheryCycleDetail() {
               harvestItems={tabData.harvestItems}
               onHarvestsLoaded={handleHarvestsDataLoaded}
               onHarvestItemsLoaded={handleHarvestItemsDataLoaded}
-            />
-          </>
-        )}
-
-        {activeTab === 'laporan' && (
-          <>
-            <FisheryCycleReportTab
-              cycleId={id}
-              pool={tabData.info.pool}
-              cycle={tabData.info.cycle}
-              onDataLoaded={handleInfoDataLoaded}
             />
           </>
         )}
