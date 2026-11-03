@@ -2,9 +2,11 @@ import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import FisheryHeader from "../../components/FisheryHeader";
 import { formatCurrency, formatNumber } from "../../utils/formatter";
-import PeriodExcelReportDownloadBtn from "../../components/FisheryComp/Report/PeriodExcelReportDownloadBtn";
 import SpinnerLoader from "../../components/Misc/SpinnerLoader";
 import useIsMobile from "../../hooks/useIsMobile";
+import PeriodDownloadModal from "../../components/FisheryComp/Period/PeriodDownloadModal";
+import FxButton from "../../components/Misc/FxButton";
+import { FileChartColumn } from "lucide-react";
 
 export default function FisheryPeriodDetail() {
   const { id } = useParams();
@@ -12,6 +14,7 @@ export default function FisheryPeriodDetail() {
   const [loading, setLoading] = useState(true);
   const [periodLabel, setPeriodLabel] = useState('');
   const [poolCycles, setPoolCycles] = useState([]);
+  const [showDownloadModal, setShowDownloadModal] = useState(false);
 
   const isMobile = useIsMobile();
 
@@ -174,28 +177,10 @@ export default function FisheryPeriodDetail() {
             <div></div>
 
             <div>
-              <PeriodExcelReportDownloadBtn
-                periodId={id}
-                type="expense"
-                label="Biaya"
-              />
-
-              <PeriodExcelReportDownloadBtn
-                periodId={id}
-                type="harvest"
-                label="Panen"
-              />
-
-              <PeriodExcelReportDownloadBtn
-                periodId={id}
-                type="recap"
-                label="Rekap"
-              />
-
-              <PeriodExcelReportDownloadBtn
-                periodId={id}
-                type="summary"
-                label="Ringkasan"
+              <FxButton
+                label={'Laporan'}
+                action={() => {setShowDownloadModal(true)}}
+                icon={<FileChartColumn size={15}/>}
               />
             </div>
           </div>
@@ -412,8 +397,15 @@ export default function FisheryPeriodDetail() {
               )}
             </div>
           </div>
+
         </div>
       </div>
+
+      <PeriodDownloadModal 
+        open={showDownloadModal}
+        periodId={id}
+        onClose={() => setShowDownloadModal(false)}
+      />
     </>
   );
 }

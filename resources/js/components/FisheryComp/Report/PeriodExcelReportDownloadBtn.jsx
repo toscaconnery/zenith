@@ -1,5 +1,6 @@
-import { FileChartColumn } from 'lucide-react';
 import FxButton from '../../Misc/FxButton';
+import ExcelIcon from '../../../../svg/ExcelIcon';
+import PeriodReportButton from '../../Misc/PeriodReportButton';
 
 export default function PeriodExcelReportDownloadBtn({
   periodId,
@@ -10,6 +11,7 @@ export default function PeriodExcelReportDownloadBtn({
   const downloadExcelReport = async ({type}) => {
     try {
       let path = `/api/v1/fishery/report/excel/period/${type}/${periodId}`
+      // let paxh = `/api/v1/fishery/report/excel/period/all/{periodId}`
 
       const response = await fetch(path, {
         headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
@@ -42,11 +44,11 @@ export default function PeriodExcelReportDownloadBtn({
   }
 
   return (
-    <FxButton
+    <PeriodReportButton
       label={label}
-      icon={<FileChartColumn size={15}/>}
+      icon={<ExcelIcon size={15}/>}
       action={() => downloadExcelReport({type})}
-      // action={() => checkExcelFormat()}
+      // type={'green'}
     />
   );
 }

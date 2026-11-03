@@ -192,6 +192,18 @@ class FisheryReportExcelController extends Controller
     // ---------------------------------------------------------------------------
 
     /**
+     * Sheets of the combined workbook, in tab order: query key => sheet title.
+     *
+     * @var array<string, string>
+     */
+    private const REPORT_SHEETS = [
+        'expense' => 'BIAYA',
+        'harvest' => 'PANEN',
+        'recap'   => 'REKAP',
+        'summary' => 'KESIMPULAN',
+    ];
+
+    /**
      * Indonesian month names, indexed by the month number.
      *
      * @var array<int, string>
@@ -201,6 +213,34 @@ class FisheryReportExcelController extends Controller
         5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
         9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember',
     ];
+
+    /**
+     * Stream a spreadsheet to the browser as an .xlsx download.
+     */
+    private function streamSpreadsheet(Spreadsheet $spreadsheet, string $fileName): Response
+    {
+        return response()->streamDownload(function () use ($spreadsheet) {
+            (new XlsxWriter($spreadsheet))->save('php://output');
+        }, $fileName, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ]);
+    }
+
+    private function notFoundResponse(string $message): Response
+    {
+        return response()->json([
+            'success' => false,
+            'message' => $message,
+        ], 404);
+    }
+
+    private function invalidSheetsResponse(): Response
+    {
+        return response()->json([
+            'success' => false,
+            'message' => 'Parameter sheets tidak valid. Gunakan: '.implode(', ', array_keys(self::REPORT_SHEETS)).'.',
+        ], 422);
+    }
 
     /**
      * Number format for a Volume cell, as short as possible: thousands separator,
@@ -283,22 +323,6 @@ class FisheryReportExcelController extends Controller
         $cycles = collect([$cycle]);
 
         $feedKg = $this->recapFeedKg($cycle->expenses);
-    
-        // $spreadsheet = new Spreadsheet;
-        // $sheet = $spreadsheet->getActiveSheet();
-        // $sheet->setTitle('REKAP DETAIL');
-    
-        // $this->buildRecapSheet($sheet, $cycles, $this->recapPeriodLabel($cycles));
-    
-        // $fileName = "Rekap {$cycle->label}.xlsx";
-    
-        // return response()->streamDownload(function () use ($spreadsheet) {
-        //     $writer = new XlsxWriter($spreadsheet);
-    
-        //     $writer->save('php://output');
-        // }, $fileName, [
-        //     'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-        // ]);
 
         return response()->json([
             'success' => true,
@@ -307,8 +331,140 @@ class FisheryReportExcelController extends Controller
             // 'data' => [
             //     // 'expenses' => $expenses,
             // ],
-        ]);
-        
+        ]);   
+    }
+
+
+    /**
+     * Download ONE workbook with the BIAYA, PANEN, REKAP and KESIMPULAN sheets for a
+     * fishery pool cycle owned by the authenticated user.
+     *
+     * Optional: ?sheets=expense,harvest,recap,summary  (any subset, default = all four)
+     *
+     * URL: GET /v1/fishery/report/excel/all/{cycleId}
+     */
+    public function combinedExcelReport(Request $request, int $cycleId): Response
+    {
+        $sheets = $this->requestedSheets($request);
+
+        if ($sheets === []) {
+            return $this->invalidSheetsResponse();
+        }
+
+        $cycle = $request->user()
+            ->fisheryPoolCycles()
+            ->with([
+                'expenses.feed',
+                'harvests.harvestItems',
+            ])
+            ->whereKey($cycleId)
+            ->first();
+
+        if (! $cycle) {
+            return $this->notFoundResponse('Siklus tidak ditemukan.');
+        }
+
+        $spreadsheet = $this->buildCombinedWorkbook(
+            collect([$cycle]),
+            $request->user()->name ?: 'ADMIN',
+            $sheets,
+        );
+
+        return $this->streamSpreadsheet($spreadsheet, "Laporan {$cycle->label}.xlsx");
+    }
+
+    /**
+     * Build one workbook holding the requested report sheets, in the fixed tab order of
+     * REPORT_SHEETS, each drawn by the same builder the single-report endpoints use.
+     *
+     * Expects cycles with `expenses.feed` and `harvests.harvestItems` eager loaded.
+     *
+     * @param  Collection<int, FisheryPoolCycle>  $cycles
+     * @param  array<int, string>  $sheets  keys of REPORT_SHEETS
+     */
+    private function buildCombinedWorkbook(Collection $cycles, string $userName, array $sheets): Spreadsheet
+    {
+        $spreadsheet = new Spreadsheet;
+
+        foreach (array_values($sheets) as $position => $key) {
+            // A new Spreadsheet already has one (empty) sheet; reuse it for the first tab.
+            $sheet = $position === 0
+                ? $spreadsheet->getActiveSheet()
+                : $spreadsheet->createSheet();
+
+            $sheet->setTitle(self::REPORT_SHEETS[$key]);
+
+            match ($key) {
+                'expense' => $this->buildExpenseSheet($sheet, $cycles, $userName),
+                'harvest' => $this->buildHarvestsSheet($sheet, $cycles),
+                'recap'   => $this->buildRecapSheet($sheet, $cycles, $this->recapPeriodLabel($cycles)),
+                'summary' => $this->buildSummarySheet($sheet, $cycles),
+            };
+        }
+
+        // Open on the first tab.
+        $spreadsheet->setActiveSheetIndex(0);
+
+        return $spreadsheet;
+    }
+
+    /**
+     * Read ?sheets=expense,recap into a list of REPORT_SHEETS keys. No parameter means
+     * all four. The result always follows the canonical tab order, whatever order the
+     * caller wrote, and unknown names are ignored (an empty result means nothing valid).
+     *
+     * @return array<int, string>
+     */
+    private function requestedSheets(Request $request): array
+    {
+        $raw = $request->query('sheets');
+
+        if (! is_string($raw) || trim($raw) === '') {
+            return array_keys(self::REPORT_SHEETS);
+        }
+
+        $wanted = array_map('trim', explode(',', strtolower($raw)));
+
+        return array_values(array_filter(
+            array_keys(self::REPORT_SHEETS),
+            fn (string $key): bool => in_array($key, $wanted, true),
+        ));
+    }
+
+    /**
+     * Download ONE workbook with the BIAYA, PANEN, REKAP and KESIMPULAN sheets for a
+     * fishery period.
+     *
+     * Optional: ?sheets=expense,harvest,recap,summary  (any subset, default = all four)
+     *
+     * URL: GET /v1/fishery/report/excel/period/all/{periodId}
+     */
+    public function periodCombinedExcelReport(Request $request, int $periodId): Response
+    {
+        $sheets = $this->requestedSheets($request);
+
+        if ($sheets === []) {
+            return $this->invalidSheetsResponse();
+        }
+
+        $period = FisheryPeriod::with([
+                'poolCycles.expenses.feed',
+                'poolCycles.harvests.harvestItems',
+            ])
+            ->whereKey($periodId)
+            ->first();
+
+        if (! $period) {
+            return $this->notFoundResponse('Periode tidak ditemukan.');
+        }
+
+        $spreadsheet = $this->buildCombinedWorkbook(
+            $period->poolCycles->values(),
+            $request->user()->name ?: 'ADMIN',
+            $sheets,
+        );
+
+        return $this->streamSpreadsheet($spreadsheet, "Laporan Periode {$period->label}.xlsx");
     }
 
 

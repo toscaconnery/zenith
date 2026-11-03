@@ -152,12 +152,14 @@ export default function FisheryCycleExpenseTab({
             label={"Pakan"}
             icon={<Plus />}
             action={openCreateFeed}
+            additionalClass=""
           />
 
           <FxButton
             label={"Biaya"}
             icon={<Plus />}
             action={openCreateExpense}
+            additionalClass="ml-2"
           />
 
         </div>
