@@ -240,6 +240,7 @@ class FisheryCycleController extends Controller
             'label' => ['required', 'string', 'max:100'],
             'seed_count' => ['required', 'integer', 'min:1'],
             'seed_price' => ['required', 'numeric', 'min:0'],
+            'feed_target' => ['nullable', 'numeric', 'min:0'],
         ]);
 
         $pool = $request->user()
@@ -264,6 +265,7 @@ class FisheryCycleController extends Controller
                 'seed_date' => $validated['seed_date'],
                 'seed_count' => $seedCount,
                 'seed_price' => $seedPrice,
+                'feed_target' => $validated['feed_target'] ?? null,
                 'status' => 'ongoing',
                 'end_date' => null,
             ]);
@@ -293,6 +295,42 @@ class FisheryCycleController extends Controller
             'message' => 'Siklus berhasil ditambahkan.',
             'data' => $cycle,
         ], 201);
+    }
+
+    /**
+     * Set the target feed consumption for a fishery pool cycle.
+     *
+     * URL: POST /v1/fishery/cycle/feed-target/{id}
+     *
+     * Body: { "feed_target": numeric|null }
+     */
+    public function updateFeedTarget(Request $request, int $id): JsonResponse
+    {
+        $validated = $request->validate([
+            'feed_target' => ['nullable', 'numeric', 'min:0'],
+        ]);
+
+        $cycle = $request->user()
+            ->fisheryPoolCycles()
+            ->whereKey($id)
+            ->first();
+
+        if (! $cycle) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Siklus tidak ditemukan.',
+            ], 404);
+        }
+
+        $cycle->update([
+            'feed_target' => $validated['feed_target'] ?? null,
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Target konsumsi pakan berhasil diperbarui.',
+            'data' => $cycle,
+        ]);
     }
 
     /**

@@ -1,12 +1,99 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import { ShoppingBag, Target, Fish, CalendarClock, Pencil } from 'lucide-react';
 import { formatDateIDN, formatNumber } from '../../../utils/formatter';
 import SingleExcelReportDownloadBtn from '../Report/SingleExcelReportDownloadBtn';
 import EndCycleBtn from './EndCycleBtn';
 import { getCycleDuration } from '../../../utils/time';
 
-export default function FisheryCycleInfoTab({cycleId, cycle, pool, onDataLoaded, feed, feedWeight}) {
+function useCountUp(target) {
+  const [display, setDisplay] = useState(0);
+  const currentRef = useRef(0);
 
+  useEffect(() => {
+    const from = currentRef.current;
+    let start;
+    let raf;
+
+    const tick = (now) => {
+      if (start === undefined) start = now;
+      const t = Math.min((now - start) / 700, 1);
+      const eased = t === 1 ? 1 : 1 - Math.pow(2, -10 * t);
+      const value = t === 1 ? target : Math.round(from + (target - from) * eased);
+
+      currentRef.current = value;
+      setDisplay(value);
+      if (t < 1) raf = requestAnimationFrame(tick);
+    };
+
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [target]);
+
+  return display;
+}
+
+function StatTile({ icon: Icon, tone, value, unit, label, action }) {
+  const display = useCountUp(value ?? 0);
+
+  return (
+    <div className="cycle-stat-tile">
+      <span className={`cycle-stat-tile__icon cycle-stat-tile__icon--${tone}`} aria-hidden="true">
+        <Icon size={18} strokeWidth={2.2} />
+      </span>
+      <div className="cycle-stat-tile__meta">
+        <span className="cycle-stat-tile__value">
+          {value === null || value === undefined ? '-' : `${formatNumber(display)} ${unit}`}
+        </span>
+        <span className="cycle-stat-tile__label">{label}</span>
+      </div>
+      {action}
+    </div>
+  );
+}
+
+// The track is sized to whichever is larger, so usage past the target still fits
+// inside the bar and the target stays readable as the split between the two fills.
+function FeedProgress({ used, target }) {
+  const [mounted, setMounted] = useState(false);
+  const isOver = used > target;
+  const denominator = isOver ? used : target;
+  const fillWidth = denominator === 0 ? 0 : (Math.min(used, target) / denominator) * 100;
+  const overWidth = isOver ? ((used - target) / used) * 100 : 0;
+  const percent = target > 0 ? Math.round((used / target) * 100) : null;
+
+  useEffect(() => {
+    const raf = requestAnimationFrame(() => setMounted(true));
+    return () => cancelAnimationFrame(raf);
+  }, []);
+
+  return (
+    <div className="cycle-progress">
+      <div className="cycle-progress__head">
+        <span className="cycle-progress__title">Progres konsumsi pakan</span>
+        <span className={`cycle-progress__percent${isOver ? ' cycle-progress__percent--over' : ''}`}>
+          {percent === null ? '-' : `${formatNumber(percent)}%`}
+        </span>
+      </div>
+
+      <div className="cycle-progress__track" role="img" aria-label={`${formatNumber(used)} Kg terpakai dari target ${formatNumber(target)} Kg`}>
+        <span className="cycle-progress__fill" style={{ width: mounted ? `${fillWidth}%` : 0 }} />
+        {isOver && <span className="cycle-progress__over" style={{ width: mounted ? `${overWidth}%` : 0 }} />}
+        {isOver && <span className="cycle-progress__marker" style={{ left: `${(target / used) * 100}%` }} />}
+      </div>
+
+      <div className="cycle-progress__foot">
+        <span>{formatNumber(used)} Kg terpakai</span>
+        <span>{isOver ? `Melebihi target ${formatNumber(target)} Kg` : `Target ${formatNumber(target)} Kg`}</span>
+      </div>
+    </div>
+  );
+}
+
+export default function FisheryCycleInfoTab({cycleId, cycle, pool, onDataLoaded, feed, feedWeight}) {
   const [loading, setLoading] = useState(!(cycle && pool));
+  const [editingTarget, setEditingTarget] = useState(false);
+  const [targetDraft, setTargetDraft] = useState('');
+  const [savingTarget, setSavingTarget] = useState(false);
 
   useEffect(() => {
     // If we already have the data, no need to fetch again
@@ -63,42 +150,108 @@ export default function FisheryCycleInfoTab({cycleId, cycle, pool, onDataLoaded,
   const sinkingFeedWeight = countFeedType(feed, 'sink');
   const floatingFeedWeight = countFeedType(feed, 'float');
   const cycleDuration = getCycleDuration(cycle);
+  const feedTarget = cycle?.feed_target === null || cycle?.feed_target === undefined ? null : Number(cycle.feed_target);
+
+  const startEditTarget = () => {
+    setTargetDraft(feedTarget === null ? '' : String(feedTarget));
+    setEditingTarget(true);
+  };
+
+  const saveFeedTarget = async () => {
+    const value = targetDraft === '' ? null : Number(targetDraft);
+
+    setSavingTarget(true);
+    try {
+      const res = await fetch(`/api/v1/fishery/cycle/feed-target/${cycleId}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${localStorage.getItem('token')}`,
+        },
+        body: JSON.stringify({ feed_target: value }),
+      });
+
+      const json = await res.json();
+
+      if (json.success) {
+        onDataLoaded({ cycle: { ...cycle, feed_target: value }, pool, feed, feedWeight });
+        setEditingTarget(false);
+      }
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setSavingTarget(false);
+    }
+  };
 
   return (
     <>
       {
         cycle ? (
           <>
-            <div className="fishery-stats-cycle">
-              <div className="fishery-stat-card fishery-stat-cycle-card">
-                <div className="stat-value">{formatNumber(feedWeight)} KG</div>
-                <div className="stat-label">Pakan</div>
-              </div>
-              <div className="fishery-stat-card fishery-stat-cycle-card">
-                <div className="stat-value">{cycleDuration.months}</div>
-                <div className="stat-label">Bulan</div>
-              </div>
+            <div className="cycle-stats">
+              <StatTile icon={ShoppingBag} tone="pink" value={Number(feedWeight)} unit="Kg" label="Pakan terpakai" />
+
+              {
+                editingTarget ? (
+                  <div className="cycle-stat-tile cycle-stat-tile--editing">
+                    <input
+                      className="cycle-stat-tile__input"
+                      type="number"
+                      min={0}
+                      step="0.1"
+                      autoFocus
+                      value={targetDraft}
+                      onChange={e => setTargetDraft(e.target.value)}
+                      aria-label="Target konsumsi pakan (kg)"
+                    />
+                    <div className="cycle-stat-tile__edit-actions">
+                      <button type="button" className="cycle-stat-tile__btn" onClick={saveFeedTarget} disabled={savingTarget}>
+                        {savingTarget ? 'Menyimpan...' : 'Simpan'}
+                      </button>
+                      <button type="button" className="cycle-stat-tile__btn cycle-stat-tile__btn--ghost" onClick={() => setEditingTarget(false)} disabled={savingTarget}>
+                        Batal
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <StatTile
+                    icon={Target}
+                    tone="violet"
+                    value={feedTarget}
+                    unit="Kg"
+                    label="Target pakan"
+                    action={
+                      <button type="button" className="cycle-stat-tile__edit" onClick={startEditTarget} aria-label="Ubah target konsumsi pakan">
+                        <Pencil size={13} strokeWidth={2.2} />
+                      </button>
+                    }
+                  />
+                )
+              }
+
+              <StatTile icon={Fish} tone="green" value={Number(cycle.seed_count)} unit="ekor" label="Bibit ditebar" />
+
+              <StatTile icon={CalendarClock} tone="cyan" value={cycleDuration.months} unit="bulan" label="Durasi" />
+
+              {
+                feedTarget !== null &&
+                <FeedProgress used={Number(feedWeight) || 0} target={feedTarget} />
+              }
             </div>
 
             <div className="fishery-detail-section">
-              {/* <div className="fishery-section-header">
-                <div></div>
-                <div>
-                  <SingleExcelReportDownloadBtn cycleId={cycleId} cycle={cycle} type={'expense'} label={'Biaya'}/>
-                  <SingleExcelReportDownloadBtn cycleId={cycleId} cycle={cycle} type={'harvest'} label={'Panen'}/>
-                  <SingleExcelReportDownloadBtn cycleId={cycleId} cycle={cycle} type={'profit'} label={'Keuntungan Cek'}/>  
-                </div>
-              </div> */}
+
               <h2 className="fishery-detail-section-title">Info Siklus</h2>
               <div className="fishery-info-card">
                 <div className="fishery-detail-row">
                   <span className="fishery-detail-label">Tanggal Masuk Bibit</span>
                   <span className="fishery-detail-value">{formatDateIDN(cycle.seed_date)}</span>
                 </div>
-                <div className="fishery-detail-row">
+                {/* <div className="fishery-detail-row">
                   <span className="fishery-detail-label">Jumlah Bibit</span>
                   <span className="fishery-detail-value">{formatNumber(cycle.seed_count)} ekor</span>
-                </div>
+                </div> */}
                 <div className="fishery-detail-row">
                   <span className="fishery-detail-label">Biaya Bibit</span>
                   <span className="fishery-detail-value">Rp {Number(cycle.seed_price * cycle.seed_count).toLocaleString('id-ID')}</span>

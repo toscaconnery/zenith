@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-#[Fillable(['pool_id', 'user_id', 'label', 'seed_date', 'seed_count', 'seed_price', 'status', 'end_date'])]
+#[Fillable(['pool_id', 'user_id', 'label', 'seed_date', 'seed_count', 'seed_price', 'feed_target', 'status', 'end_date'])]
 class FisheryPoolCycle extends Model
 {
     use SoftDeletes;
@@ -25,6 +25,7 @@ class FisheryPoolCycle extends Model
         return [
             'seed_date' => 'date',
             'seed_price' => 'decimal:2',
+            'feed_target' => 'decimal:2',
             'end_date' => 'date',
         ];
     }

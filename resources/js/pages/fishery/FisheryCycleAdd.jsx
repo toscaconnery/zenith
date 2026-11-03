@@ -16,6 +16,7 @@ export default function FisheryCycleAdd() {
   );
   const [seedCount, setSeedCount] = useState('');
   const [seedPrice, setSeedPrice] = useState('');
+  const [feedTarget, setFeedTarget] = useState('');
   // const [totalSeedPrice, setTotalSeedPrice] = useState('');
 
   const [pools, setPools] = useState([]);
@@ -112,7 +113,8 @@ export default function FisheryCycleAdd() {
           seed_date: seedDate,
           label: label,
           seed_count: seedCount,
-          seed_price: seedPrice
+          seed_price: seedPrice,
+          feed_target: feedTarget === '' ? null : Number(feedTarget)
         }),
       });
 
@@ -253,6 +255,19 @@ export default function FisheryCycleAdd() {
                   disabled
                   value={formatCurrency(totalSeedPrice)}
                   min={0}
+                />
+              </div>
+
+              <div className="fishery-form-group">
+                <label htmlFor="feed_target">Target konsumsi pakan (kg)</label>
+                <input
+                  id="feed_target"
+                  type="number"
+                  value={feedTarget}
+                  min={0}
+                  step="0.1"
+                  placeholder="Opsional"
+                  onChange={e => setFeedTarget(e.target.value)}
                 />
               </div>
 
