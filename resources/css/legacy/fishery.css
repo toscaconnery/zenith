@@ -1554,10 +1554,6 @@
   transform: translateY(0);
 }
 
-.fishery-dx-button + .fishery-dx-button {
-  margin-left: 10px;             /* spacing between adjacent report buttons (old mr-10) */
-}
-
 @media (max-width: 640px) {
   .fishery-dx-button {
     font-size: 12px;
