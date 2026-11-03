@@ -127,7 +127,7 @@ export default function HarvestByCategory({
 
   return (
     <>
-      <div className="fishery-detail-section fishery-detail-harvest-section">
+      <div className="fishery-detail-section fishery-detail-harvest-section border border-neutral-200/80">
         <div className="fishery-section-header-title">
           <h2 className="fishery-detail-section-title">{title}</h2>
         </div>
