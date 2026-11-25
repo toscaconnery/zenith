@@ -56,7 +56,7 @@ export default function AuthRegister() {
     <div className="auth-page">
       <Link to="/" className="auth-back">
         <ArrowLeft size={15} strokeWidth={2.4} aria-hidden="true" />
-        Back to home
+        Back to homepage
       </Link>
 
       <div className="auth-container">
@@ -66,7 +66,7 @@ export default function AuthRegister() {
             <h1>
               Create your <span className="gradient">account</span>
             </h1>
-            <p>Sign up to get started with Patinvo.</p>
+            <p>Create your account to get started.</p>
           </header>
 
           {error && (
@@ -125,7 +125,7 @@ export default function AuthRegister() {
                   name="password"
                   value={form.password}
                   onChange={handleChange}
-                  placeholder="Create a strong password"
+                  placeholder="Enter your password"
                   autoComplete="new-password"
                   required
                 />
@@ -140,10 +140,10 @@ export default function AuthRegister() {
               {loading ? (
                 <span className="btn-loading">
                   <span className="spinner" />
-                  Creating account…
+                  Signing up…
                 </span>
               ) : (
-                'Create Account'
+                'Sign Up'
               )}
             </button>
           </form>
