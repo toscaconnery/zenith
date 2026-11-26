@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { toast } from 'sonner';
-import { ArrowLeft, Mail, Lock } from 'lucide-react';
+import { ArrowLeft, Mail, Lock, Eye, EyeOff } from 'lucide-react';
 
 export default function AuthLogin() {
   const navigate = useNavigate();
   const [form, setForm] = useState({
     email: '',
     password: '',
+    showPassword: false,
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -16,6 +17,10 @@ export default function AuthLogin() {
     const { name, value } = e.target;
     setForm((prev) => ({ ...prev, [name]: value }));
     if (error) setError('');
+  };
+
+  const handleShowPassword = () => {
+    setForm((prev) => ({ ...prev, showPassword: !prev.showPassword }));
   };
 
   const handleSubmit = async (e) => {
@@ -103,7 +108,7 @@ export default function AuthLogin() {
                 <Lock size={17} strokeWidth={2} aria-hidden="true" />
                 <input
                   id="password"
-                  type="password"
+                  type={form.showPassword ? "text" : "password"}
                   name="password"
                   value={form.password}
                   onChange={handleChange}
@@ -111,6 +116,18 @@ export default function AuthLogin() {
                   autoComplete="current-password"
                   required
                 />
+                <button
+                  type="button"
+                  onClick={handleShowPassword}
+                  className="show-password-btn"
+                  aria-label={form.showPassword ? "Hide password" : "Show password"}
+                >
+                  {form.showPassword ? (
+                    <EyeOff size={17} strokeWidth={2} aria-hidden="true" />
+                  ) : (
+                    <Eye size={17} strokeWidth={2} aria-hidden="true" />
+                  )}
+                </button>
               </div>
             </div>
 

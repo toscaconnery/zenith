@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { toast } from 'sonner';
-import { ArrowLeft, User, Mail, Lock } from 'lucide-react';
+import { ArrowLeft, User, Mail, Lock, Eye, EyeOff } from 'lucide-react';
 
 export default function AuthRegister() {
   const navigate = useNavigate();
@@ -9,24 +9,74 @@ export default function AuthRegister() {
     name: '',
     email: '',
     password: '',
+    showPassword: false,
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [nameError, setNameError] = useState('');
+  const [emailError, setEmailError] = useState('');
+  const [passwordError, setPasswordError] = useState('');
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setForm((prev) => ({ ...prev, [name]: value }));
     if (error) setError('');
+    if (nameError) setNameError('');
+    if (emailError) setEmailError('');
+  };
+
+  const handleShowPassword = () => {
+    setForm((prev) => ({ ...prev, showPassword: !prev.showPassword }));
+  };
+
+  const handleEmailChange = (e) => {
+    const email = e.target.value;
+    setForm((prev) => ({ ...prev, email }));
+    // Validate email format
+    const emailRegex = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;
+    if (!emailRegex.test(email)) {
+      setEmailError('Please enter a valid email address');
+    } else {
+      setEmailError('');
+    }
+  };
+
+  const handlePasswordChange = (e) => {
+    const password = e.target.value;
+    setForm((prev) => ({ ...prev, password }));
+    // Validate password length (min 8 characters)
+    if (password.length < 8) {
+      setPasswordError('Password must be at least 8 characters long');
+    } else {
+      setPasswordError('');
+    }
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!form.name || !form.email || !form.password) return;
-
+    
     setLoading(true);
     setError('');
+    setNameError('');
+    setEmailError('');
+    setPasswordError('');
 
     try {
+      // Validate password length
+      if (form.password.length < 8) {
+        setPasswordError('Password must be at least 8 characters long');
+        setLoading(false);
+        return;
+      }
+
+      // Validate email format
+      const emailRegex = /^[^@]+@[^@]+\.[^@]+$/;
+      if (!emailRegex.test(form.email)) {
+        setEmailError('Please enter a valid email address');
+        setLoading(false);
+        return;
+      }
+
       const res = await fetch('/api/v1/auth/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -77,6 +127,19 @@ export default function AuthRegister() {
                 <line x1="9" y1="9" x2="15" y2="15" />
               </svg>
               {error}
+              <button
+                type="button"
+                onClick={() => {
+                  setError('');
+                  setForm({ name: '', email: '', password: '' });
+                  setNameError('');
+                  setEmailError('');
+                  setPasswordError('');
+                }}
+                className="retry-button"
+              >
+                Try again
+              </button>
             </div>
           )}
 
@@ -90,12 +153,16 @@ export default function AuthRegister() {
                   type="text"
                   name="name"
                   value={form.name}
-                  onChange={handleChange}
+                  onChange={(e) => {
+                    handleChange(e);
+                    setForm((prev) => ({ ...prev, name: e.target.value }));
+                  }}
                   placeholder="Your full name"
                   autoComplete="name"
                   required
                 />
               </div>
+              {nameError && <span className="input-error">{nameError}</span>}
             </div>
 
             <div className="form-group">
@@ -107,12 +174,13 @@ export default function AuthRegister() {
                   type="email"
                   name="email"
                   value={form.email}
-                  onChange={handleChange}
+                  onChange={handleEmailChange}
                   placeholder="you@example.com"
                   autoComplete="email"
                   required
                 />
               </div>
+              {emailError && <span className="input-error">{emailError}</span>}
             </div>
 
             <div className="form-group">
@@ -121,15 +189,28 @@ export default function AuthRegister() {
                 <Lock size={17} strokeWidth={2} aria-hidden="true" />
                 <input
                   id="password"
-                  type="password"
+                  type={form.showPassword ? "text" : "password"}
                   name="password"
                   value={form.password}
-                  onChange={handleChange}
+                  onChange={handlePasswordChange}
                   placeholder="Enter your password"
                   autoComplete="new-password"
                   required
                 />
+                <button
+                  type="button"
+                  onClick={handleShowPassword}
+                  className="show-password-btn"
+                  aria-label={form.showPassword ? "Hide password" : "Show password"}
+                >
+                  {form.showPassword ? (
+                    <EyeOff size={17} strokeWidth={2} aria-hidden="true" />
+                  ) : (
+                    <Eye size={17} strokeWidth={2} aria-hidden="true" />
+                  )}
+                </button>
               </div>
+              {passwordError && <span className="input-error">{passwordError}</span>}
             </div>
 
             <button

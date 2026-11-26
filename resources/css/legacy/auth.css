@@ -390,3 +390,78 @@
     }
 }
 
+/* ---- Input error ---- */
+
+.input-error {
+    display: block;
+    font-size: 0.8rem;
+    color: #dc2626;
+    font-weight: 500;
+    margin-top: 4px;
+}
+
+/* ---- Retry button ---- */
+
+.retry-button {
+    margin-left: auto;
+    padding: 6px 14px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #dc2626;
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    border-radius: 8px;
+    cursor: pointer;
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease;
+}
+
+.retry-button:hover {
+    background: rgba(239, 68, 68, 0.2);
+    border-color: rgba(239, 68, 68, 0.5);
+}
+
+.retry-button:focus {
+    outline: none;
+    border-color: #ef4444;
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.2);
+}
+
+.auth-error .retry-button {
+    margin-top: 4px;
+
+
+  /* ---- Show password button ---- */
+
+  .show-password-btn {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 4px;
+    color: var(--au-accent);
+    opacity: 0.65;
+    transition:
+      opacity 0.2s ease,
+      transform 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .show-password-btn:hover {
+    opacity: 1;
+  }
+
+  .show-password-btn:focus {
+    outline: none;
+  }
+
+  .show-password-btn svg {
+    pointer-events: none;
+  }
+}
