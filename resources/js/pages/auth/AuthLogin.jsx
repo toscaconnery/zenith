@@ -115,6 +115,7 @@ export default function AuthLogin() {
                   placeholder="Enter your password"
                   autoComplete="current-password"
                   required
+                  className="password-input"
                 />
                 <button
                   type="button"

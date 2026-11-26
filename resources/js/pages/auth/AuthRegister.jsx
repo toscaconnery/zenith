@@ -196,6 +196,7 @@ export default function AuthRegister() {
                   placeholder="Enter your password"
                   autoComplete="new-password"
                   required
+                  className="password-input"
                 />
                 <button
                   type="button"
