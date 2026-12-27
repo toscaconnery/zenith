@@ -149,6 +149,10 @@ export default function AuthLogin() {
           </form>
 
           <p className="auth-switch">
+            <Link to="/forgot-password">Forgot your password?</Link>
+          </p>
+
+          <p className="auth-switch">
             Don't have an account?{' '}
             <Link to="/fishery/register">Create one</Link>
           </p>

@@ -24,6 +24,9 @@ import AuthLogin from './pages/auth/AuthLogin';
 import RequireAuth from './components/RequireAuth';
 import FisheryLaunch from './pages/FisheryLaunch';
 
+import AuthForgotPassword from './pages/auth/AuthForgotPassword';
+import AuthResetPassword from './pages/auth/AuthResetPassword';
+
 export default function Root() {
     return (
         <BrowserRouter>
@@ -42,6 +45,10 @@ export default function Root() {
                 <Route path="/fishery/launch" element={<FisheryLaunch />} />
                 <Route path="/fishery/login" element={<AuthLogin />} />
                 <Route path="/fishery/register" element={<AuthRegister />} />
+                <Route path="/forgot-password" element={<AuthForgotPassword />} />
+                <Route path="/reset-password" element={<AuthResetPassword />} />
+                
+
                 <Route path="/fishery" element={<RequireAuth />}>
                     <Route index element={<Fishery />} />
                     <Route path="pool" element={<FisheryPoolList />} />
@@ -69,6 +76,8 @@ export default function Root() {
                     <Route path="user/profile" element={<FisheryUserProfile />} />
                     <Route path="user/update-profile" element={<FisheryUserUpdateProfile />} />
                     <Route path="user/update-password" element={<FisheryUserUpdatePassword />} />
+                    
+                    
 
                     {/* Unknown fishery paths fall back to the pool list */}
                     <Route path="*" element={<Navigate to="/fishery/pool" replace />} />
