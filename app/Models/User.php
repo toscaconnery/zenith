@@ -10,6 +10,7 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -47,11 +48,11 @@ class User extends Authenticatable
     /**
      * Get the fishery pools that belong to the user.
      *
-     * @return HasMany<FisheryPool, $this>
+     * @return BelongsToMany<FisheryPool, $this>
      */
     public function fisheryPools()
     {
-        return $this->hasMany(FisheryPool::class, 'user_id');
+        return $this->belongsToMany(FisheryPool::class, 'fishery_pool_user', 'user_id', 'pool_id');
     }
 
     /**
@@ -59,8 +60,15 @@ class User extends Authenticatable
      *
      * @return HasMany<FisheryPoolCycle, $this>
      */
+    // public function fisheryPoolCycles()
+    // {
+    //     return $this->hasMany(FisheryPoolCycle::class, 'pool_id');
+    // }
     public function fisheryPoolCycles()
     {
-        return $this->hasMany(FisheryPoolCycle::class, 'user_id');
+        return FisheryPoolCycle::whereIn(
+            'pool_id',
+            $this->fisheryPools()->pluck('fishery_pools.id')
+        );
     }
 }

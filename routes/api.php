@@ -34,6 +34,11 @@ Route::prefix('v1/fishery')->middleware('auth:sanctum')->group(function () {
         Route::post('/add', [FisheryPoolController::class, 'store']);
         Route::put('/edit/{id}', [FisheryPoolController::class, 'edit']);
         Route::delete('/{id}', [FisheryPoolController::class, 'destroy']);
+
+        // Pool users (managers) endpoints
+        Route::get('/users/{id}', [FisheryPoolController::class, 'showUsers']);
+        Route::post('/users/{id}/add', [FisheryPoolController::class, 'addUser']);
+        Route::post('/users/{id}/remove', [FisheryPoolController::class, 'removeUser']);
     });
 
     // Fishery feed endpoints (require an authenticated user; data is shared across users)

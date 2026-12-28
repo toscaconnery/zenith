@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Fishery;
 
 use App\Http\Controllers\Controller;
+use App\Models\FisheryPool;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -10,7 +11,7 @@ use Illuminate\Http\Request;
 class FisheryPoolController extends Controller
 {
     /**
-     * Get a single fishery pool for the authenticated user.
+     * Get a single fishery pool that the authenticated user can manage.
      *
      * URL: { id: int }
      */
@@ -24,7 +25,7 @@ class FisheryPoolController extends Controller
         if (! $pool) {
             return response()->json([
                 'success' => false,
-                'message' => 'Kolam tidak ditemukan.',
+                'message' => 'Kolam tidak ditemukan atau Anda tidak memiliki akses.',
             ], 404);
         }
 
@@ -35,7 +36,7 @@ class FisheryPoolController extends Controller
     }
 
     /**
-     * List the active fishery pools for the authenticated user.
+     * List the fishery pools that the authenticated user can manage.
      *
      * Query: { withNoCycle?: bool }
      */
@@ -43,7 +44,6 @@ class FisheryPoolController extends Controller
     {
         $query = $request->user()
             ->fisheryPools();
-        // ->where('status', 'active');
 
         if ($request->boolean('withNoCycle')) {
             $query->whereDoesntHave('poolCycles', function (Builder $subQuery) {
@@ -63,6 +63,9 @@ class FisheryPoolController extends Controller
      * Create a new fishery pool for the authenticated user.
      *
      * Body: { "name": string }
+     *
+     * Note: The authenticated user is automatically assigned to the new pool.
+     * Additional users can be added via the pool users endpoint.
      */
     public function store(Request $request): JsonResponse
     {
@@ -70,9 +73,14 @@ class FisheryPoolController extends Controller
             'name' => ['required', 'string', 'max:100'],
         ]);
 
-        $pool = $request->user()->fisheryPools()->create([
-            'name' => $validated['name'],
-        ]);
+        $pool = $request->user()
+            ->fisheryPools()
+            ->create([
+                'name' => $validated['name'],
+            ]);
+
+        // Automatically assign the authenticated user to the new pool
+        // $pool->users()->attach($request->user());
 
         return response()->json([
             'success' => true,
@@ -82,7 +90,7 @@ class FisheryPoolController extends Controller
     }
 
     /**
-     * Update the name of a fishery pool owned by the authenticated user.
+     * Update the name of a fishery pool that the authenticated user has access to.
      *
      * URL: { id: int }
      * Body: { "name": string }
@@ -101,7 +109,7 @@ class FisheryPoolController extends Controller
         if (! $pool) {
             return response()->json([
                 'success' => false,
-                'message' => 'Kolam tidak ditemukan.',
+                'message' => 'Kolam tidak ditemukan atau Anda tidak memiliki akses.',
             ], 404);
         }
 
@@ -117,7 +125,7 @@ class FisheryPoolController extends Controller
     }
 
     /**
-     * Soft delete a fishery pool for the authenticated user.
+     * Soft delete a fishery pool that the authenticated user has access to.
      *
      * URL: { id: int }
      */
@@ -131,7 +139,7 @@ class FisheryPoolController extends Controller
         if (! $pool) {
             return response()->json([
                 'success' => false,
-                'message' => 'Kolam tidak ditemukan.',
+                'message' => 'Kolam tidak ditemukan atau Anda tidak memiliki akses.',
             ], 404);
         }
 
@@ -140,6 +148,96 @@ class FisheryPoolController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Kolam berhasil dihapus.',
+        ]);
+    }
+
+    /**
+     * Get all users that manage a fishery pool.
+     *
+     * URL: { id: int }
+     */
+    public function showUsers(Request $request, int $id): JsonResponse
+    {
+        $pool = $request->user()
+            ->fisheryPools()
+            ->whereKey($id)
+            ->first();
+
+        if (! $pool) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Kolam tidak ditemukan atau Anda tidak memiliki akses.',
+            ], 404);
+        }
+
+        return response()->json([
+            'success' => true,
+            'data' => $pool->users,
+        ]);
+    }
+
+    /**
+     * Add a user to a fishery pool.
+     *
+     * URL: { id: int }
+     * Query: { user_id: int }
+     */
+    public function addUser(Request $request, int $id): JsonResponse
+    {
+        $validated = $request->validate([
+            'user_id' => 'required|exists:users,id',
+        ]);
+
+        $pool = $request->user()
+            ->fisheryPools()
+            ->whereKey($id)
+            ->first();
+
+        if (! $pool) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Kolam tidak ditemukan atau Anda tidak memiliki akses.',
+            ], 404);
+        }
+
+        $pool->users()->attach($validated['user_id']);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Pengelola kolam berhasil ditambahkan.',
+            'data' => $pool->users,
+        ]);
+    }
+
+    /**
+     * Remove a user from a fishery pool.
+     *
+     * URL: { id: int }
+     * Query: { user_id: int }
+     */
+    public function removeUser(Request $request, int $id): JsonResponse
+    {
+        $validated = $request->validate([
+            'user_id' => 'required|exists:users,id',
+        ]);
+
+        $pool = $request->user()
+            ->fisheryPools()
+            ->whereKey($id)
+            ->first();
+
+        if (! $pool) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Kolam tidak ditemukan atau Anda tidak memiliki akses.',
+            ], 404);
+        }
+
+        $pool->users()->detach($validated['user_id']);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Pengelola kolam berhasil dihapus.',
         ]);
     }
 }

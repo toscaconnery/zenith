@@ -6,23 +6,23 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-#[Fillable(['name', 'user_id', 'status'])]
+#[Fillable(['name', 'status'])]
 class FisheryPool extends Model
 {
     use SoftDeletes;
 
     /**
-     * Get the user that owns the fishery pool.
+     * Get the users that manage this fishery pool.
      *
-     * @return BelongsTo<User, $this>
+     * @return BelongsToMany<User, $this>
      */
-    public function user()
+    public function users()
     {
-        return $this->belongsTo(User::class, 'user_id');
+        return $this->belongsToMany(User::class, 'fishery_pool_user', 'pool_id', 'user_id');
     }
 
     /**
