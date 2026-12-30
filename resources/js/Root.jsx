@@ -23,6 +23,8 @@ import AuthRegister from './pages/auth/AuthRegister';
 import AuthLogin from './pages/auth/AuthLogin';
 import RequireAuth from './components/RequireAuth';
 import FisheryLaunch from './pages/FisheryLaunch';
+import FisheryAssignUserToPool from './pages/fishery/FisheryAssignUserToPool';
+import FisheryAssignUser from './pages/fishery/FisheryAssignUser';
 
 import AuthForgotPassword from './pages/auth/AuthForgotPassword';
 import AuthResetPassword from './pages/auth/AuthResetPassword';
@@ -55,6 +57,7 @@ export default function Root() {
                     <Route path="pool/list" element={<FisheryPoolList />} />
                     <Route path="pool/add" element={<FisheryPoolAdd />} />
                     <Route path="pool/edit/:id" element={<FisheryPoolEdit />} />
+                    <Route path="pool/assign/:id" element={<FisheryAssignUser />} />
                     <Route path="pool/:id" element={<FisheryPoolDetail />} />
 
                     <Route path="feed" element={<FisheryFeedList />} />
@@ -76,6 +79,10 @@ export default function Root() {
                     <Route path="user/profile" element={<FisheryUserProfile />} />
                     <Route path="user/update-profile" element={<FisheryUserUpdateProfile />} />
                     <Route path="user/update-password" element={<FisheryUserUpdatePassword />} />
+
+                    <Route path="assign-user" element={<FisheryAssignUserToPool />} />
+                    <Route path="assign" element={<FisheryAssignUser />} />
+                    {/* FisheryAssignUser */}
                     
                     
 

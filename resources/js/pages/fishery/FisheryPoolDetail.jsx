@@ -1,9 +1,13 @@
 import { useState, useEffect } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
+
 import FisheryHeader from '../../components/FisheryHeader';
+import FxButton from '../../components/Misc/FxButton';
+import { UserPlus } from 'lucide-react';
 
 
 export default function FisheryPoolDetail() {
+  const navigate = useNavigate();
   const { id } = useParams();
   const [pool, setPool] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -23,6 +27,10 @@ export default function FisheryPoolDetail() {
   useEffect(() => {
     document.title = 'Detail Kolam';
   }, [])
+
+  const goToAssignUserToPoolPage = () => {
+
+  }
 
 
   return (
@@ -51,6 +59,15 @@ export default function FisheryPoolDetail() {
                 <span>Dibuat pada</span>
                 <span>{new Date(pool.created_at).toLocaleDateString('id-ID')}</span>
               </div>
+
+              <FxButton
+                label={"Tambahkan hak akses"}
+                action={() => navigate(`/fishery/pool/assign/${id}`)}
+                icon={<UserPlus size={15}/>}
+                additionalClass={"mt-2"}
+                // type={"danger"}
+              />
+              
             </div>
           </div>
         ) : (

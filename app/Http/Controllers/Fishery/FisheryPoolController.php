@@ -240,4 +240,59 @@ class FisheryPoolController extends Controller
             'message' => 'Pengelola kolam berhasil dihapus.',
         ]);
     }
+
+    /**
+     * Add selected user(s) to pool manager list
+     *
+     * URL: POST /v1/fishery/pool/assign-user
+     * Body: { "pool_id": int, "email": string } - can be multiple emails
+     */
+    public function assignUserToPool(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'pool_id' => ['required', 'exists:fishery_pools,id'],
+            'email' => ['required', 'string', 'email', 'max:255'],
+        ]);
+
+        // Check if current logged in user has access to this pool_id
+        $pool = $request->user()
+            ->fisheryPools()
+            ->whereKey($validated['pool_id'])
+            ->first();
+
+        if (!$pool) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Kolam tidak ditemukan atau Anda tidak memiliki akses.',
+            ], 404);
+        }
+
+        // Check if user with that email exists in the users table
+        $email = $request->input('email');
+        $user = \App\Models\User::where('email', $email)->first();
+
+        if (!$user) {
+            return response()->json([
+                'success' => false,
+                'message' => 'User dengan email tersebut tidak ditemukan.',
+            ], 404);
+        }
+
+        // Check if user is already in the pool
+        if ($pool->users->contains($user)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'User sudah merupakan pengelola kolam.',
+            ], 422);
+        }
+
+        // Add user with that email to this pool
+        $pool->users()->attach($user->id);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'User berhasil ditambahkan ke kolam.',
+            'data' => $pool->users,
+        ], 200);
+    }
 }

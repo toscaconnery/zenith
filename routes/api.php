@@ -29,6 +29,7 @@ Route::prefix('v1/auth')->group(function () {
 Route::prefix('v1/fishery')->middleware('auth:sanctum')->group(function () {
     // Fishery pool endpoints
     Route::prefix('pool')->group(function () {
+        Route::post('/assign-user', [FisheryPoolController::class, 'assignUserToPool']);
         Route::get('/list', [FisheryPoolController::class, 'index']);
         Route::get('/{id}', [FisheryPoolController::class, 'show']);
         Route::post('/add', [FisheryPoolController::class, 'store']);
