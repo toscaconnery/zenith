@@ -20,6 +20,7 @@ class FisheryPoolController extends Controller
         $pool = $request->user()
             ->fisheryPools()
             ->whereKey($id)
+            ->with('poolCycles')
             ->first();
 
         if (! $pool) {

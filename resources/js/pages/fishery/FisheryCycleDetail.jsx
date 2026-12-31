@@ -1,12 +1,12 @@
 import { useState, useEffect, useCallback } from 'react';
-import { useParams } from 'react-router-dom';
-import FisheryHeader from '../../components/FisheryHeader';
+// import { useParams } from 'react-router-dom';
+// import FisheryHeader from '../../components/FisheryHeader';
 import FisheryCycleInfoTab from '../../components/FisheryComp/Cycle/FisheryCycleInfoTab';
 import FisheryCycleExpenseTab from '../../components/FisheryComp/Cycle/FisheryCycleExpenseTab';
 import FisheryCycleHarvestTab from '../../components/FisheryComp/Cycle/FisheryCycleHarvestTab';
 
-export default function FisheryCycleDetail() {
-  const { id } = useParams();
+export default function FisheryCycleDetail({cycleId}) {
+//   const { id } = useParams();
 
   const [activeTab, setActiveTab] = useState('info');
 
@@ -97,12 +97,7 @@ export default function FisheryCycleDetail() {
 
   return (
     <>
-      <FisheryHeader backTo="/fishery/cycle"/>
-      <div className="fishery-page">
-        <div className="fishery-header mb-20">
-          <h2 className="underline">{tabData.info.cycle?.label}</h2>
-        </div>
-
+      <div>
         {
           tabData.info.cycle?.end_date && (
             <>
@@ -141,7 +136,7 @@ export default function FisheryCycleDetail() {
         {activeTab === 'info' && (
           <>
             <FisheryCycleInfoTab
-              cycleId={id}
+              cycleId={cycleId}
               pool={tabData.info.pool}
               cycle={tabData.info.cycle}
               feed={tabData.info.feed}
@@ -154,7 +149,7 @@ export default function FisheryCycleDetail() {
         {activeTab === 'biaya' && (
           <>
             <FisheryCycleExpenseTab
-              cycleId={id}
+              cycleId={cycleId}
               expenses={tabData.expenses}
               onDataLoaded={handleExpensesDataLoaded}
               onFeedUpdated={handleFeedUpdated}
@@ -165,7 +160,7 @@ export default function FisheryCycleDetail() {
         {activeTab === 'panen' && (
           <>
             <FisheryCycleHarvestTab
-              cycleId={id}
+              cycleId={cycleId}
               harvests={tabData.harvests}
               harvestItems={tabData.harvestItems}
               onHarvestsLoaded={handleHarvestsDataLoaded}

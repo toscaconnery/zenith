@@ -82,14 +82,14 @@ export default function FisheryHeader({ backTo, compact }) {
           >
             Pakan
           </button>
-          <button 
+          {/* <button 
             className={`fishery-navbar-link ${
               currentPath.startsWith('/fishery/cycle') ? 'fishery-navbar-active' : ''
             }`} 
             onClick={() => navigate('/fishery/cycle')}
           >
             Siklus
-          </button>
+          </button> */}
           <button 
             className={`fishery-navbar-link ${
               currentPath.startsWith('/fishery/period') ? 'fishery-navbar-active' : ''
