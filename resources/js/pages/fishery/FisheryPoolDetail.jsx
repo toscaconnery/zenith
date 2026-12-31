@@ -4,7 +4,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import FisheryHeader from '../../components/FisheryHeader';
 import FxButton from '../../components/Misc/FxButton';
 import FisheryCycleDetail from './FisheryCycleDetail';
-import { UserPlus } from 'lucide-react';
+import { Settings } from 'lucide-react';
 
 export default function FisheryPoolDetail() {
   const navigate = useNavigate();
@@ -43,8 +43,8 @@ export default function FisheryPoolDetail() {
   return (
     <>
       <FisheryHeader backTo="/fishery/pool"/>
-      <div className="fishery-page">
-        <div className="fishery-header mb-20">
+      <div className="fishery-page pt-2">
+        <div className="fishery-header">
           <h1>{pool?.name}</h1>
         </div>
 
@@ -52,12 +52,14 @@ export default function FisheryPoolDetail() {
           <p className="fishery-empty">Loading...</p>
         ) : pool?.name ? (
           <div className="fishery-grid">
-            <FxButton
-              label={"Tambahkan hak akses"}
-              action={() => navigate(`/fishery/pool/assign/${id}`)}
-              icon={<UserPlus size={15}/>}
-              additionalClass={"mt-2"}
-            />
+            <div className="w-48">
+              <FxButton
+                label={"Konfigurasi"}
+                action={() => navigate(`/fishery/pool/configs/${id}`)}
+                icon={<Settings size={15} />}
+                additionalClass={"mt-2"}
+              />
+            </div>
 
             {
               activeCycleId ? (<>
