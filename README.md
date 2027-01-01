@@ -40,6 +40,21 @@ Patinvo is designed with a **mobile-first approach**, since smartphones are the 
 | Spreadsheet Generation | PhpSpreadsheet |
 | Database | SQLite (default), MySQL, or PostgreSQL |
 
+## Screenshots
+
+<table>
+  <tr>
+    <td width="50%">
+      <img src="screenshots/pool_detail.png" width="100%" alt="Dashboard">
+      <p align="center"><b>Pool detail</b></p>
+    </td>
+    <td width="50%">
+      <img src="screenshots/expense_tracking.png" width="100%" alt="Pool Management">
+      <p align="center"><b>Expense tracking</b></p>
+    </td>
+  </tr>
+</table>
+
 ## Getting Started
 
 ### Requirements
