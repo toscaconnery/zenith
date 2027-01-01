@@ -26,9 +26,9 @@ _ide_helper.php
 Homestead.json
 Homestead.yaml
 Thumbs.db
-/tests/Feature/*
-/tests/Unit/*
-/excel/*
+/tests/Feature/
+/tests/Unit/
+/excel/
 .mcp.json
 boost.json
 .github/skills/
